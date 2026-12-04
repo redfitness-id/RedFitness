@@ -1,5 +1,5 @@
 import { approvedContainer, createAnalytics } from './events';
-import { listenForAnalyticsConsent } from './consent';
+import { listenForAnalyticsConsent, readAnalyticsChoice } from './consent';
 
 type Layer = unknown[];
 type AnalyticsWindow = Window & { dataLayer?: Layer };
@@ -36,37 +36,32 @@ export function isAnalyticsEnabled() {
 }
 
 function setAnalyticsConsent(value: 'granted' | 'denied') {
-  if (value === consent) return;
-  const id = configuredContainer();
-  if (!id) return;
-
-  if (value === 'denied') {
-    consent = value;
-    analytics.setConsent(value);
-    layer?.push(consentCommand('update', false));
-    return;
-  }
-
-  if (!layer) {
-    const target = window as AnalyticsWindow;
-    if (document.querySelector('script[src^="https://www.googletagmanager.com/gtm.js"]')
-      || (target.dataLayer !== undefined && !Array.isArray(target.dataLayer))) return;
-    target.dataLayer = target.dataLayer ?? [];
-    layer = target.dataLayer;
-    layer.push(consentCommand('default', false), consentCommand('update', true));
-    layer.push({ event: 'gtm.js', 'gtm.start': Date.now() });
-    const script = document.createElement('script');
-    script.async = true;
-    script.referrerPolicy = 'no-referrer';
-    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
-    document.head.appendChild(script);
-  } else if (layer) {
-    layer.push(consentCommand('update', true));
-  }
-
+  if (!layer || value === consent) return;
   consent = value;
+  layer.push(consentCommand('update', value === 'granted'));
   analytics.setConsent(value);
 }
 
-// Listen as soon as the app module initializes, before its route observer mounts.
+function installContainer() {
+  const id = configuredContainer();
+  if (!id) return;
+
+  const target = window as AnalyticsWindow;
+  if (document.querySelector('script[src^="https://www.googletagmanager.com/gtm.js"]')
+    || (target.dataLayer !== undefined && !Array.isArray(target.dataLayer))) return;
+
+  target.dataLayer = target.dataLayer ?? [];
+  layer = target.dataLayer;
+  layer.push(consentCommand('default', false));
+  if (readAnalyticsChoice() === 'granted') setAnalyticsConsent('granted');
+
+  layer.push({ event: 'gtm.js', 'gtm.start': Date.now() });
+  const script = document.createElement('script');
+  script.async = true;
+  script.referrerPolicy = 'no-referrer';
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
+  document.head.appendChild(script);
+}
+
+installContainer();
 listenForAnalyticsConsent(window, setAnalyticsConsent);

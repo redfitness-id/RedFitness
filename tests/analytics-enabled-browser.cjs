@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   assert.ok(['127.0.0.1', 'localhost'].includes(fixture.hostname));
   const browser = await chromium.launch({ executablePath: process.env.MKT_CHROMIUM_PATH });
   try {
-    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: Number(process.env.MKT_VIEWPORT_WIDTH || 1440), height: 900 } });
     const origin = 'https://www.redfitness.co.id';
     const loaders = [];
     let attempts = 0;
@@ -32,12 +32,24 @@ const { chromium } = require('playwright');
     });
     const page=await context.newPage();
     const items=()=>page.evaluate(()=>window.dataLayer?.filter(e=>typeof e.event==='string') ?? []);
-    await page.goto(origin + '/?email=secret%40example.invalid');
+    await page.goto(origin + '/?gtm_debug=1&email=secret%40example.invalid');
     const allow=page.getByRole('button',{name:'Allow analytics'});
     const decline=page.getByRole('button',{name:'Decline analytics'});
+    await page.waitForFunction(() => window.dataLayer?.some(e => e.event === 'gtm.js'));
+    await page.waitForLoadState('networkidle');
+    assert.deepEqual(loaders, ['GTM-KZL3DGV9']);
+    assert.deepEqual((await items()).map(e => e.event), ['gtm.js']);
+    const consentCommands = () => page.evaluate(() => window.dataLayer
+      .filter(entry => entry[0] === 'consent')
+      .map(entry => [entry[1], entry[2]]));
+    const denied = {
+      analytics_storage: 'denied', ad_storage: 'denied',
+      ad_user_data: 'denied', ad_personalization: 'denied',
+    };
+    assert.deepEqual((await consentCommands())[0], ['default', denied]);
+    assert.equal(await page.evaluate(() => window.dataLayer[0][1]), 'default');
     await decline.click();
-    assert.deepEqual(await items(),[]);
-    assert.deepEqual(loaders,[]);
+    assert.deepEqual((await items()).map(e => e.event), ['gtm.js']);
     await allow.click();
     await allow.click();
     await page.waitForFunction(()=>window.dataLayer?.some(e=>e.event==='page_view'));
@@ -57,6 +69,9 @@ const { chromium } = require('playwright');
     const whatsapp=page.getByRole('link',{name:'Buka WhatsApp'});
     await whatsapp.click();
     const events=await items();
+    assert.deepEqual(await consentCommands(), [
+      ['default', denied], ['update', { ...denied, analytics_storage: 'granted' }],
+    ]);
     assert.deepEqual(loaders,['GTM-KZL3DGV9']);
     assert.deepEqual(events.filter(e=>e.event==='page_view').map(e=>e.page_path),['/','/clubs']);
     const clicks=events.filter(e=>e.event==='whatsapp_click');
@@ -69,6 +84,15 @@ const { chromium } = require('playwright');
     await decline.click();
     await whatsapp.click();
     assert.deepEqual(await items(),events);
-    console.log('PASS enabled build: default denied, one loader, two SPA page views, one mocked success and one safe WhatsApp click, withdrawal stops events');
+    assert.deepEqual((await consentCommands()).at(-1), ['update', denied]);
+    await page.reload({ waitUntil: 'networkidle' });
+    assert.equal(await decline.getAttribute('aria-pressed'), 'true');
+    assert.deepEqual((await items()).map(e => e.event), ['gtm.js']);
+    await allow.click();
+    await page.reload({ waitUntil: 'networkidle' });
+    assert.equal(await allow.getAttribute('aria-pressed'), 'true');
+    assert.deepEqual((await items()).filter(e => e.event === 'page_view').map(e => e.page_path), ['/clubs']);
+    assert.deepEqual(loaders, Array(3).fill('GTM-KZL3DGV9'));
+    console.log('PASS enabled build: default denied, one startup loader per document, persisted Allow and Decline, two SPA page views, one mocked success and one safe WhatsApp click, withdrawal stops events');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});
