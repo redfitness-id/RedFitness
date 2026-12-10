@@ -1,4 +1,5 @@
 // @ts-check
+import { articlePath, articles, getArticle } from '../content/articles/index.mjs';
 export const SITE_ORIGIN = 'https://www.redfitness.co.id';
 export const SITE_NAME = 'RED FITNESS';
 export const SITE_LOGO = `${SITE_ORIGIN}/logo/logo_full.svg`;
@@ -41,6 +42,10 @@ const publicPages = new Map([
     title: 'Reformer Pilates in Jakarta & Nearby | RED FITNESS',
     description: 'Explore Reformer Pilates with RED FITNESS. Ask the Pilates Performer team at Citra 8, Green Pramuka, Cileungsi or Graha Raya Bintaro about sessions.',
   }],
+  ['/articles', {
+    title: 'Panduan Gym, Pilates & Latihan | RED FITNESS',
+    description: 'Baca panduan RED FITNESS untuk memilih gym dan membership, mencoba personal training atau Pilates, serta menyusun rutinitas latihan.',
+  }],
   ['/red-seitai', {
     title: 'RED Seitai Therapy | RED FITNESS Indonesia',
     description: 'Explore RED Seitai, a Japanese bodywork service, and learn about its treatment options.',
@@ -51,13 +56,16 @@ const publicPages = new Map([
 export function getPublicMetadata(pathname) {
   // Match React Router's case-insensitive paths and optional trailing slash.
   const path = pathname.replace(/\/+$/, '').toLowerCase() || '/';
-  const metadata = publicPages.get(path);
+  const article = path.startsWith('/articles/') ? getArticle(path.slice('/articles/'.length)) : undefined;
+  const metadata = article ? { title: `${article.title} | RED FITNESS`, description: article.description } : publicPages.get(path);
+  const language = article || path === '/articles' ? 'id' : 'en';
 
-  return metadata ? { ...metadata, path, canonical: `${SITE_ORIGIN}${path}` } : undefined;
+  return metadata ? { ...metadata, path, canonical: `${SITE_ORIGIN}${path}`, language, article } : undefined;
 }
 
 export function buildSitemap() {
-  const urls = Array.from(publicPages.keys(), (path) => `  <url><loc>${SITE_ORIGIN}${path}</loc></url>`);
+  const paths = [...Array.from(publicPages.keys()), ...articles.map(article => articlePath(article.slug))];
+  const urls = paths.map(path => `  <url><loc>${SITE_ORIGIN}${path}</loc></url>`);
 
   return ['<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

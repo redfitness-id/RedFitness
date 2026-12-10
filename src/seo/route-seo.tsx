@@ -17,35 +17,49 @@ export default function RouteSeo() {
 
   if (!metadata) {
     return (
-      <Helmet>
+      <Helmet htmlAttributes={{ lang: 'en' }}>
         <title>{`${SITE_NAME} Indonesia`}</title>
         <meta name="robots" content="noindex" />
       </Helmet>
     );
   }
 
-  const { title, description, canonical, path } = metadata;
+  const { title, description, canonical, path, language, article } = metadata;
+  const socialImage = article ? `${SITE_ORIGIN}${article.image}` : SOCIAL_IMAGE;
+  const articleSchema = article && {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description,
+    image: [socialImage],
+    url: canonical,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+    inLanguage: language,
+    author: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+    publisher: organization,
+  };
 
   return (
-    <Helmet>
+    <Helmet htmlAttributes={{ lang: language }}>
       <title>{title}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={canonical} />
-      <meta property="og:type" content="website" />
+      <meta property="og:type" content={article ? 'article' : 'website'} />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical} />
-      <meta property="og:image" content={SOCIAL_IMAGE} />
-      <meta property="og:image:type" content="image/png" />
-      <meta property="og:image:width" content="512" />
-      <meta property="og:image:height" content="512" />
-      <meta property="og:image:alt" content="RED FITNESS logo" />
-      <meta name="twitter:card" content="summary" />
+      <meta property="og:image" content={socialImage} />
+      {!article && <meta property="og:image:type" content="image/png" />}
+      {!article && <meta property="og:image:width" content="512" />}
+      {!article && <meta property="og:image:height" content="512" />}
+      {!article && <meta property="og:image:alt" content="RED FITNESS logo" />}
+      <meta name="twitter:card" content={article ? 'summary_large_image' : 'summary'} />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={SOCIAL_IMAGE} />
-      <meta name="twitter:image:alt" content="RED FITNESS logo" />
+      <meta name="twitter:image" content={socialImage} />
+      {!article && <meta name="twitter:image:alt" content="RED FITNESS logo" />}
+      {articleSchema && <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>}
       {path === '/' && <script type="application/ld+json">{JSON.stringify(organization)}</script>}
     </Helmet>
   );

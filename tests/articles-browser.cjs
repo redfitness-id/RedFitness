@@ -1,0 +1,107 @@
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+
+const base = new URL(process.env.ARTICLES_TEST_URL || 'http://127.0.0.1:4199').origin;
+assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
+
+(async () => {
+  const { articlePath, articles, rubrics } = await import('../src/content/articles/index.mjs');
+  const { SITE_ORIGIN } = await import('../src/seo/routes.mjs');
+  const browser = await chromium.launch({ executablePath: process.env.ARTICLES_CHROMIUM_PATH });
+  const destinations = {
+    membership: ['/membership', 'Lihat Pilihan Membership'],
+    clubs: ['/clubs', 'Cari Klub RED FITNESS'],
+    training: ['/personal-training', 'Lihat Personal Training'],
+    pilates: ['/pilates-performer', 'Lihat Pilates Performer'],
+  };
+  try {
+    for (const width of [1440, 390]) {
+      const context = await browser.newContext({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
+      await context.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.origin === base) return route.continue();
+        if (url.hostname === 'fixture.invalid') {
+          return route.fulfill({ json: route.request().headers().accept?.includes('vnd.pgrst.object') ? null : [] });
+        }
+        return route.abort();
+      });
+      const page = await context.newPage();
+      const open = path => page.goto(base + path, { waitUntil: 'domcontentloaded' });
+      const checkHead = async (path, description) => {
+        const canonical = page.locator('link[rel="canonical"]');
+        await page.waitForFunction(expected =>
+          document.querySelector('link[rel="canonical"]')?.href === expected, SITE_ORIGIN + path);
+        assert.equal(await canonical.count(), 1);
+        assert.equal(await canonical.getAttribute('href'), SITE_ORIGIN + path);
+        assert.equal(await page.locator('meta[name="robots"]').count(), 0);
+        assert.equal(await page.locator('html').getAttribute('lang'), 'id');
+        if (description) assert.equal(await page.locator('meta[name="description"]').getAttribute('content'), description);
+      };
+      const noOverflow = async () => {
+        assert.ok(await page.locator('main').evaluate(main => main.scrollWidth <= main.clientWidth + 1));
+      };
+      await open('/articles?utm_source=fixture');
+      await checkHead('/articles');
+      const cards = page.locator('main article');
+      await cards.first().waitFor();
+      assert.equal(await cards.count(), articles.length);
+      for (const [key, label] of Object.entries(rubrics)) {
+        const filter = page.getByRole('group', { name: 'Filter rubrik' }).getByRole('button', { name: label, exact: true });
+        await filter.click();
+        assert.equal(await filter.getAttribute('aria-pressed'), 'true');
+        const expected = articles.filter(article => article.rubric === key);
+        assert.deepEqual(await cards.locator('h2').allTextContents(), expected.map(article => article.title));
+        assert.equal(new URL(page.url()).pathname, '/articles');
+      }
+      await page.getByRole('button', { name: 'Semua', exact: true }).click();
+      assert.equal(await cards.count(), articles.length);
+      await noOverflow();
+      if (process.env.ARTICLES_QA_DIR) await page.screenshot({ path: `${process.env.ARTICLES_QA_DIR}/hub-${width}.png` });
+      for (const article of articles) {
+        const path = articlePath(article.slug);
+        const response = await open(path + '?utm_source=fixture&email=discard');
+        assert.equal(response.status(), 200);
+        await checkHead(path, article.description);
+        await page.getByRole('heading', { name: article.title, exact: true, level: 1 }).waitFor();
+        const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+        assert.equal(schema['@type'], 'Article');
+        assert.equal(schema.headline, article.title);
+        assert.equal(schema.mainEntityOfPage['@id'], SITE_ORIGIN + path);
+        const image = page.locator('main article img');
+        await image.evaluate(node => node.decode());
+        assert.equal(await page.getByRole('region', { name: 'Artikel terkait' }).getByRole('link').count(), article.related.length);
+        await noOverflow();
+        const [destination, cta] = destinations[article.destination];
+        const link = page.getByRole('link', { name: cta, exact: true });
+        assert.equal(await link.getAttribute('href'), destination + '?utm_source=fixture');
+        await link.click();
+        await page.waitForURL(base + destination + '?utm_source=fixture');
+        await page.waitForFunction(() => document.documentElement.lang === 'en');
+        assert.equal(await page.locator('script[type="application/ld+json"]').count(), 0);
+      }
+      await open('/articles/' + articles[0].slug);
+      if (process.env.ARTICLES_QA_DIR) {
+        await page.getByRole('heading', { level: 1, name: articles[0].title, exact: true }).waitFor();
+        await page.screenshot({ path: `${process.env.ARTICLES_QA_DIR}/detail-${width}.png` });
+      }
+      for (const [destination, slug] of [
+        ['/membership', articles[0].slug],
+        ['/clubs', articles[1].slug],
+        ['/personal-training', articles[2].slug],
+        ['/pilates-performer', articles[3].slug],
+      ]) {
+        await open(destination);
+        const promo = page.locator(`main a[href="${articlePath(slug)}"]`);
+        await promo.click();
+        await page.waitForURL(base + articlePath(slug));
+        await checkHead(articlePath(slug));
+      }
+      await open('/articles/unknown');
+      await page.getByRole('heading', { name: 'Artikel tidak ditemukan' }).waitFor();
+      assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
+      assert.equal(await page.locator('link[rel="canonical"]').count(), 0);
+      console.log(`PASS ${width}px: filters, eight article routes, metadata, schema, related links, CTAs and unknown slug`);
+      await context.close();
+    }
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

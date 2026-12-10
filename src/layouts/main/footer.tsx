@@ -42,6 +42,7 @@ const NAV_LINKS = [
       { name: 'Classes', href: paths.classes },
       { name: 'Club Finder', href: paths.clubs },
       { name: 'Timetable', href: paths.timetable },
+      { name: 'Artikel', href: paths.articles },
     ],
   },
   {

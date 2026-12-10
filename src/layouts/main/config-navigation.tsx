@@ -19,6 +19,7 @@ export const navConfig = [
   { title: 'Pilates Performer', path: paths.pilatesPerformer },
   { title: 'Red Seitai Therapy', path: paths.redSeitai },
   { title: 'Highlights', path: paths.highligth },
+  { title: 'Artikel', path: paths.articles },
   // { title: 'Careers', path: paths.career },
   // { title: 'Payment', path: paths.payment },
   // { title: 'Maintenance', path: paths.maintenance },

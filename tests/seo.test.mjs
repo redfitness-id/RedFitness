@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildSitemap, getPublicMetadata, SITE_ORIGIN } from '../src/seo/routes.mjs';
+import { articlePath, articles } from '../src/content/articles/index.mjs';
 
 const publicPaths = [
   '/', '/membership', '/personal-training', '/clubs', '/classes', '/timetable',
-  '/highligth', '/career', '/pilates-performer', '/red-seitai',
+  '/highligth', '/career', '/pilates-performer', '/articles', '/red-seitai',
+  ...articles.map(article => articlePath(article.slug)),
 ];
 
 test('sitemap contains exactly the confirmed public canonical URLs once', () => {
@@ -42,7 +44,7 @@ test('public routes have distinct titles, descriptions, and clean canonicals', (
 
 test('admin, legacy, errors, and unknown routes have no public metadata', () => {
   for (const path of ['/rf-admin', '/rf-admin/login', '/rf-admin/registrations',
-    '/dashboard', '/join/payment', '/login', '/404', '/maintenance', '/clubs/unlisted', '/unknown']) {
+    '/dashboard', '/join/payment', '/login', '/404', '/maintenance', '/clubs/unlisted', '/articles/unlisted', '/articles/pilates/unlisted', '/unknown']) {
     assert.equal(getPublicMetadata(path), undefined, path);
   }
 });

@@ -29,6 +29,7 @@ export const paths = {
   highligth: '/highligth',
   timetable: '/timetable',
   clubs: '/clubs',
+  articles: '/articles',
   pilatesPerformer: '/pilates-performer',
   redSeitai: '/red-seitai',
   join: {
