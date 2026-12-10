@@ -12,7 +12,7 @@ export default function ArticlePromo({ slug }: { slug: string }) {
 
   return (
     <Box component="section" lang="id" sx={{ bgcolor: '#080808', color: '#fff', py: { xs: 4, md: 6 } }}>
-      <Container maxWidth="lg">
+      <Container maxWidth="lg" sx={{ pr: { xs: 8, lg: 3 } }}>
         <Box sx={{ borderLeft: '3px solid #DF2026', pl: 2.5, py: 0.5 }}>
           <Typography component="h2" variant="overline" sx={{ display: 'block', color: '#c9c9c9', mb: 0.5 }}>
             Panduan latihan

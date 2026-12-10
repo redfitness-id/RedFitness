@@ -22,7 +22,7 @@ export default function ArticlesPage() {
         borderBottom: '1px solid #482022',
         background: 'linear-gradient(90deg, #080808 18%, rgba(8,8,8,.88) 48%, rgba(8,8,8,.45)), url(/assets/background/home/9.webp) center 45% / cover',
       }}>
-        <Container maxWidth="lg" sx={{ py: { xs: 6, sm: 9, md: 11 } }}>
+        <Container maxWidth="lg" sx={{ py: { xs: 6, sm: 9, md: 11 }, pr: { xs: 8, lg: 3 } }}>
           <Typography variant="h1" sx={{ maxWidth: 760, fontSize: { xs: '2.75rem', sm: '4.4rem' }, fontWeight: 900, lineHeight: 1.02 }}>
             Panduan <Box component="span" sx={{ color: '#f34d51', fontStyle: 'italic' }}>Latihan</Box>
           </Typography>
@@ -31,7 +31,7 @@ export default function ArticlesPage() {
           </Typography>
         </Container>
       </Box>
-      <Container maxWidth="lg" sx={{ pt: { xs: 3, md: 5 }, pb: { xs: 10, md: 12 } }}>
+      <Container maxWidth="lg" sx={{ pt: { xs: 3, md: 5 }, pb: { xs: 10, md: 12 }, pr: { xs: 8, lg: 3 } }}>
         <Stack direction="row" useFlexGap flexWrap="wrap" gap={1} role="group" aria-label="Filter rubrik">
           {[['', 'Semua'], ...filterOptions].map(([value, label]) => (
             <Chip

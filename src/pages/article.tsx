@@ -22,7 +22,7 @@ export default function ArticlePage() {
   const article = getArticle(slug ?? '');
   if (!article) {
     return (
-      <Container sx={{ py: 10 }}>
+      <Container sx={{ py: 10, pr: { xs: 8, lg: 3 } }}>
         <Typography variant="h2" component="h1">Artikel tidak ditemukan</Typography>
         <Link component={RouterLink} to="/articles">Kembali ke semua artikel</Link>
       </Container>
@@ -33,7 +33,7 @@ export default function ArticlePage() {
 
   return (
     <Box sx={{ bgcolor: '#080808', color: '#fff' }}>
-      <Container maxWidth="md" component="article" sx={{ py: { xs: 4, md: 8 } }}>
+      <Container maxWidth="md" component="article" sx={{ py: { xs: 4, md: 8 }, pr: { xs: 8, lg: 3 } }}>
         <Link component={RouterLink} to="/articles" color="inherit" underline="always" variant="body2">
           ← Semua artikel
         </Link>
