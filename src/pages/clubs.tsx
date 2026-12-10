@@ -7,7 +7,7 @@ export default function ClubsPage() {
   return (
     <>
       <CLubsView />
-      <ArticlePromo slug="cara-memilih-gym-dekat-rumah-atau-kantor" />
+      <ArticlePromo page="/clubs" />
     </>
   );
 }

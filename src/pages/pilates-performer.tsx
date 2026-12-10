@@ -8,7 +8,7 @@ export default function PilatesPerformerPage() {
   return (
     <>
       <PilatesPerformerView />
-      <ArticlePromo slug="persiapan-reformer-pilates-pertama" />
+      <ArticlePromo page="/pilates-performer" />
     </>
   );
 }

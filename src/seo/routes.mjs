@@ -1,5 +1,7 @@
 // @ts-check
 import { articlePath, articles, getArticle } from '../content/articles/index.mjs';
+import { authorPath, authors, getAuthor } from '../content/articles/authors.mjs';
+
 export const SITE_ORIGIN = 'https://www.redfitness.co.id';
 export const SITE_NAME = 'RED FITNESS';
 export const SITE_LOGO = `${SITE_ORIGIN}/logo/logo_full.svg`;
@@ -57,14 +59,26 @@ export function getPublicMetadata(pathname) {
   // Match React Router's case-insensitive paths and optional trailing slash.
   const path = pathname.replace(/\/+$/, '').toLowerCase() || '/';
   const article = path.startsWith('/articles/') ? getArticle(path.slice('/articles/'.length)) : undefined;
-  const metadata = article ? { title: `${article.title} | RED FITNESS`, description: article.description } : publicPages.get(path);
-  const language = article || path === '/articles' ? 'id' : 'en';
+  const author = path.startsWith('/authors/') ? getAuthor(path.slice('/authors/'.length)) : undefined;
+  const metadata = article ? { title: `${article.title} | RED FITNESS`, description: article.description }
+    : author ? { title: `${author.name} | Profil Penulis Panduan Latihan`, description: author.biography }
+      : publicPages.get(path);
+  const language = article || author || path === '/articles' ? 'id' : 'en';
 
-  return metadata ? { ...metadata, path, canonical: `${SITE_ORIGIN}${path}`, language, article } : undefined;
+  return metadata ? { ...metadata, path, canonical: `${SITE_ORIGIN}${path}`, language, article, author } : undefined;
+}
+
+export function editorialPaths() {
+  return ['/articles', ...articles.map(article => articlePath(article.slug)),
+    ...Object.values(authors).map(author => authorPath(author.slug))];
+}
+
+export function publicPaths() {
+  return [...Array.from(publicPages.keys()).filter(path => path !== '/articles'), ...editorialPaths()];
 }
 
 export function buildSitemap() {
-  const paths = [...Array.from(publicPages.keys()), ...articles.map(article => articlePath(article.slug))];
+  const paths = publicPaths();
   const urls = paths.map(path => `  <url><loc>${SITE_ORIGIN}${path}</loc></url>`);
 
   return ['<?xml version="1.0" encoding="UTF-8"?>',

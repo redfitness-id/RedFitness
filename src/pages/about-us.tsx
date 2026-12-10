@@ -8,7 +8,7 @@ export default function AboutPage() {
   return (
     <>
       <AboutView />
-      <ArticlePromo slug="pertanyaan-sebelum-daftar-membership-gym" />
+      <ArticlePromo page="/membership" />
     </>
   );
 }

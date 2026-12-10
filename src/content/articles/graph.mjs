@@ -1,0 +1,126 @@
+// @ts-check
+import { articlePath, articles, getArticle, rubrics } from './index.mjs';
+import { authorPath, authors } from './authors.mjs';
+
+export const pillars = {
+  '/membership': { label: 'Lihat Pilihan Membership', guide: 'pertanyaan-sebelum-daftar-membership-gym' },
+  '/clubs': { label: 'Cari Klub RED FITNESS', guide: 'cara-memilih-gym-dekat-rumah-atau-kantor' },
+  '/personal-training': { label: 'Lihat Personal Training', guide: 'persiapan-sesi-pertama-personal-trainer' },
+  '/pilates-performer': { label: 'Lihat Pilates Performer', guide: 'persiapan-reformer-pilates-pertama' },
+};
+
+export const commercialGuides = {
+  '/membership': pillars['/membership'].guide,
+  '/clubs': pillars['/clubs'].guide,
+  '/personal-training': pillars['/personal-training'].guide,
+  '/pilates-performer': pillars['/pilates-performer'].guide,
+  '/classes': 'cara-baca-jadwal-kelas-gym',
+};
+
+/** @typedef {(typeof articles)[number]} Article */
+
+/** @param {Article} source @param {Article} target */
+function relevance(source, target) {
+  const sameRubric = source.rubric === target.rubric;
+  const sameCluster = source.topicCluster === target.topicCluster;
+  const samePillar = source.pillarPage === target.pillarPage;
+  if (!sameRubric && !sameCluster && !samePillar) return 0;
+  return Number(sameCluster) * 8 + Number(sameRubric) * 4 + Number(samePillar) * 2
+    + Number(source.searchIntent === target.searchIntent);
+}
+
+/** @param {Article} article */
+export function relatedArticleIds(article) {
+  if (article.relatedArticleIds) return article.relatedArticleIds;
+
+  return articles
+    .filter(candidate => candidate.slug !== article.slug && !article.internalLinkTargets.includes(articlePath(candidate.slug)))
+    .map(candidate => ({ slug: candidate.slug, score: relevance(article, candidate) }))
+    .filter(candidate => candidate.score > 0)
+    .sort((left, right) => right.score - left.score || (left.slug < right.slug ? -1 : 1))
+    .slice(0, 2)
+    .map(candidate => candidate.slug);
+}
+
+/** @param {Article} article */
+export function articleLinks(article) {
+  return {
+    author: authors[article.authorId],
+    pillar: { href: article.pillarPage, label: pillars[article.pillarPage].label },
+    related: relatedArticleIds(article).map(slug => {
+      const target = getArticle(slug);
+      if (!target) throw new Error(`Unknown related article ${slug} on ${article.slug}`);
+      return target;
+    }),
+  };
+}
+
+/** @param {(typeof authors)[string]} author */
+export const articlesByAuthor = author => articles.filter(article => authors[article.authorId] === author);
+
+/** @param {string[]} publicPaths */
+export function buildLinkCoverage(publicPaths) {
+  const known = new Set(publicPaths);
+  const articleUrls = articles.map(article => articlePath(article.slug));
+  const guideEdges = Object.entries(commercialGuides).map(([from, slug]) => [from, articlePath(slug)]);
+  const edges = [
+    ...articleUrls.map(to => ['/articles', to]),
+    ...guideEdges,
+  ];
+  const contextualInbound = new Map(articleUrls.map(url => [url, 0]));
+  for (const [, to] of guideEdges) contextualInbound.set(to, (contextualInbound.get(to) ?? 0) + 1);
+
+  for (const [id, author] of Object.entries(authors)) {
+    const works = articlesByAuthor(author);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(author.slug) || !author.name.trim() || !author.role.trim()
+      || !author.biography.trim() || !works.length) throw new Error(`Invalid or unused author: ${id}`);
+    edges.push([authorPath(author.slug), '/articles']);
+    for (const work of works) edges.push([authorPath(author.slug), articlePath(work.slug)]);
+  }
+
+  const details = articles.map(article => {
+    const from = articlePath(article.slug);
+    if (!authors[article.authorId] || !Object.hasOwn(rubrics, article.rubric)
+      || !Object.hasOwn(pillars, article.pillarPage) || !article.topicCluster.trim()
+      || !article.primaryKeyword.trim() || !article.secondaryKeywords.length || !article.directAnswer.trim()) {
+      throw new Error(`Invalid article metadata: ${from}`);
+    }
+    if (article.reviewedByAuthorId && (!authors[article.reviewedByAuthorId] || article.reviewedByAuthorId === article.authorId)) {
+      throw new Error(`Invalid reviewer: ${from}`);
+    }
+    for (const date of [article.datePublished, article.dateModified].filter(Boolean)) {
+      if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || new Date(date).toISOString().slice(0, 10) !== date) {
+        throw new Error(`Invalid editorial date: ${from}`);
+      }
+    }
+    if (article.datePublished && article.dateModified && article.dateModified < article.datePublished) {
+      throw new Error(`Update precedes publication: ${from}`);
+    }
+
+    const inline = Array.from(article.body.matchAll(/\]\(([^)]+)\)/g)).map(match => match[1]).filter(target => target.startsWith('/'));
+    if (inline.join('\n') !== article.internalLinkTargets.join('\n')) throw new Error(`Undeclared or unused inline links: ${from}`);
+    const { author, pillar, related } = articleLinks(article);
+    const contextual = [...inline, ...related.map(item => articlePath(item.slug))];
+    for (const to of contextual) if (contextualInbound.has(to)) contextualInbound.set(to, (contextualInbound.get(to) ?? 0) + 1);
+    const reviewer = article.reviewedByAuthorId && authors[article.reviewedByAuthorId];
+    edges.push(...['/articles', authorPath(author.slug), pillar.href, ...contextual].map(to => [from, to]));
+    if (reviewer) edges.push([from, authorPath(reviewer.slug)]);
+    return { path: from, author: authorPath(author.slug), pillar: pillar.href,
+      related: related.map(item => item.slug), selection: article.relatedArticleIds ? 'curated' : 'ranked' };
+  });
+
+  // A hub and an author profile provide guaranteed discovery. Require at least one
+  // contextual inbound link as well so articles are discoverable from relevant pages.
+  const orphanArticles = articleUrls.filter(path => !contextualInbound.get(path));
+  const unique = new Set();
+  for (const [from, to] of edges) {
+    const key = `${from} -> ${to}`;
+    if (!known.has(from) || !known.has(to) || from === to || unique.has(key)) throw new Error(`Invalid editorial link: ${key}`);
+    unique.add(key);
+  }
+  if (orphanArticles.length) throw new Error(`Articles without contextual inbound links: ${orphanArticles.join(', ')}`);
+
+  return { articleCount: articleUrls.length, authorCount: Object.keys(authors).length,
+    commercialGuideCount: guideEdges.length, linkCount: unique.size, orphanArticles,
+    articles: details.map(item => ({ ...item, contextualInbound: contextualInbound.get(item.path) })) };
+}

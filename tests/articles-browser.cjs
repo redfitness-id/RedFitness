@@ -7,13 +7,8 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
 (async () => {
   const { articlePath, articles, rubrics } = await import('../src/content/articles/index.mjs');
   const { SITE_ORIGIN } = await import('../src/seo/routes.mjs');
+  const { articleLinks, commercialGuides } = await import('../src/content/articles/graph.mjs');
   const browser = await chromium.launch({ executablePath: process.env.ARTICLES_CHROMIUM_PATH });
-  const destinations = {
-    membership: ['/membership', 'Lihat Pilihan Membership'],
-    clubs: ['/clubs', 'Cari Klub RED FITNESS'],
-    training: ['/personal-training', 'Lihat Personal Training'],
-    pilates: ['/pilates-performer', 'Lihat Pilates Performer'],
-  };
   try {
     for (const width of [1440, 390]) {
       const context = await browser.newContext({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
@@ -26,7 +21,11 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
         return route.abort();
       });
       const page = await context.newPage();
-      const open = path => page.goto(base + path, { waitUntil: 'domcontentloaded' });
+      const open = async path => {
+        const response = await page.goto(base + path, { waitUntil: 'domcontentloaded' });
+        await page.locator('.editorial-static').waitFor({ state: 'detached' });
+        return response;
+      };
       const checkHead = async (path, description) => {
         const canonical = page.locator('link[rel="canonical"]');
         await page.waitForFunction(expected =>
@@ -71,12 +70,14 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
         const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
         assert.equal(schema['@type'], 'Article');
         assert.equal(schema.headline, article.title);
+        assert.equal(schema.author.url, SITE_ORIGIN + '/authors/red-fitness');
+        assert.equal(await page.locator('main a[href="/authors/red-fitness"]').textContent(), 'RED FITNESS');
         assert.equal(schema.mainEntityOfPage['@id'], SITE_ORIGIN + path);
         const image = page.locator('main article img');
         await image.evaluate(node => node.decode());
-        assert.equal(await page.getByRole('region', { name: 'Artikel terkait' }).getByRole('link').count(), article.related.length);
+        assert.equal(await page.getByRole('region', { name: 'Artikel terkait' }).getByRole('link').count(), articleLinks(article).related.length);
         await noOverflow();
-        const [destination, cta] = destinations[article.destination];
+        const { href: destination, label: cta } = articleLinks(article).pillar;
         const link = page.getByRole('link', { name: cta, exact: true });
         assert.equal(await link.getAttribute('href'), destination + '?utm_source=fixture');
         await link.click();
@@ -89,12 +90,14 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
         await page.getByRole('heading', { level: 1, name: articles[0].title, exact: true }).waitFor();
         await page.screenshot({ path: `${process.env.ARTICLES_QA_DIR}/detail-${width}.png` });
       }
-      for (const [destination, slug] of [
-        ['/membership', articles[0].slug],
-        ['/clubs', articles[1].slug],
-        ['/personal-training', articles[2].slug],
-        ['/pilates-performer', articles[3].slug],
-      ]) {
+      await page.locator('main a[href="/authors/red-fitness"]').click();
+      await page.waitForURL(base + '/authors/red-fitness');
+      await checkHead('/authors/red-fitness');
+      await page.getByRole('heading', { level: 1, name: 'RED FITNESS', exact: true }).waitFor();
+      assert.equal(await page.locator('main a[href^="/articles/"]').count(), articles.length);
+      await noOverflow();
+      if (process.env.ARTICLES_QA_DIR) await page.screenshot({ path: `${process.env.ARTICLES_QA_DIR}/author-${width}.png` });
+      for (const [destination, slug] of Object.entries(commercialGuides)) {
         await open(destination);
         const promo = page.locator(`main a[href="${articlePath(slug)}"]`);
         await promo.click();
@@ -105,7 +108,10 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
       await page.getByRole('heading', { name: 'Artikel tidak ditemukan' }).waitFor();
       assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
       assert.equal(await page.locator('link[rel="canonical"]').count(), 0);
-      console.log(`PASS ${width}px: filters, eight article routes, metadata, schema, related links, CTAs and unknown slug`);
+      await open('/authors/unknown');
+      await page.getByRole('heading', { name: 'Penulis tidak ditemukan' }).waitFor();
+      assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
+      console.log(`PASS ${width}px: filters, eight article routes, author profile, metadata, schema, graph links, CTAs and unknown slugs`);
       await context.close();
     }
   } finally { await browser.close(); }

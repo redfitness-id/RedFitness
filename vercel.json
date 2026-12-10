@@ -1,6 +1,18 @@
 {
   "rewrites": [
     {
+      "source": "/articles",
+      "destination": "/articles.html"
+    },
+    {
+      "source": "/articles/:slug",
+      "destination": "/articles/:slug.html"
+    },
+    {
+      "source": "/authors/:slug",
+      "destination": "/authors/:slug.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/"
     }

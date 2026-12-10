@@ -1,15 +1,9 @@
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 // eslint-disable-next-line import/extensions -- Explicit ESM path shared with Vite and Node.
-import { getPublicMetadata, SITE_LOGO, SITE_NAME, SITE_ORIGIN, SOCIAL_IMAGE } from './routes.mjs';
+import { getPublicMetadata, SITE_NAME, SITE_ORIGIN, SOCIAL_IMAGE } from './routes.mjs';
 
-const organization = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: SITE_NAME,
-  url: `${SITE_ORIGIN}/`,
-  logo: SITE_LOGO,
-};
+import { editorialSchema, organization } from './editorial-schema.mjs';
 
 export default function RouteSeo() {
   const { pathname } = useLocation();
@@ -26,18 +20,7 @@ export default function RouteSeo() {
 
   const { title, description, canonical, path, language, article } = metadata;
   const socialImage = article ? `${SITE_ORIGIN}${article.image}` : SOCIAL_IMAGE;
-  const articleSchema = article && {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: article.title,
-    description,
-    image: [socialImage],
-    url: canonical,
-    mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
-    inLanguage: language,
-    author: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_ORIGIN}/` },
-    publisher: organization,
-  };
+  const schema = editorialSchema(metadata) ?? (path === '/' ? { '@context': 'https://schema.org', ...organization } : undefined);
 
   return (
     <Helmet htmlAttributes={{ lang: language }}>
@@ -59,8 +42,7 @@ export default function RouteSeo() {
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={socialImage} />
       {!article && <meta name="twitter:image:alt" content="RED FITNESS logo" />}
-      {articleSchema && <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>}
-      {path === '/' && <script type="application/ld+json">{JSON.stringify(organization)}</script>}
+      {schema && <script type="application/ld+json">{JSON.stringify(schema)}</script>}
     </Helmet>
   );
 }

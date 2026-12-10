@@ -6,7 +6,10 @@ import Typography from '@mui/material/Typography';
 
 import { articlePath, getArticle } from 'src/content/articles/index.mjs';
 
-export default function ArticlePromo({ slug }: { slug: string }) {
+import { commercialGuides } from 'src/content/articles/graph.mjs';
+
+export default function ArticlePromo({ page }: { page: keyof typeof commercialGuides }) {
+  const slug = commercialGuides[page];
   const article = getArticle(slug);
   if (!article) return null;
 

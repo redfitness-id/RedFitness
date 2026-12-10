@@ -1,0 +1,31 @@
+// @ts-check
+
+/**
+ * @typedef {{
+ *   slug: string,
+ *   name: string,
+ *   type: 'Person' | 'Organization',
+ *   role: string,
+ *   biography: string,
+ *   image?: string,
+ *   sameAs?: string[],
+ * }} Author
+ */
+
+/** @type {Record<string, Author>} */
+export const authors = {
+  'red-fitness': {
+    slug: 'red-fitness',
+    name: 'RED FITNESS',
+    type: 'Organization',
+    role: 'Penerbit Panduan Latihan',
+    biography: 'RED FITNESS menerbitkan panduan tentang cara memilih klub dan membership, menyiapkan sesi Personal Training atau Pilates, serta menggunakan jadwal kelas dan direktori klub.',
+    image: '/logo/logo_full.svg',
+  },
+};
+
+/** @param {string} slug */
+export const authorPath = slug => `/authors/${slug}`;
+
+/** @param {string} slug */
+export const getAuthor = slug => Object.values(authors).find(author => author.slug === slug.toLowerCase());

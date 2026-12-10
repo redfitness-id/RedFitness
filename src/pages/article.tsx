@@ -10,12 +10,9 @@ import Typography from '@mui/material/Typography';
 import { articlePath, getArticle, rubrics } from 'src/content/articles/index.mjs';
 import InquiryInfoLink from 'src/routes/components/inquiry-info-link';
 
-const destinations = {
-  membership: { href: '/membership', label: 'Lihat Pilihan Membership' },
-  clubs: { href: '/clubs', label: 'Cari Klub RED FITNESS' },
-  training: { href: '/personal-training', label: 'Lihat Personal Training' },
-  pilates: { href: '/pilates-performer', label: 'Lihat Pilates Performer' },
-} as const;
+import { authorPath, authors } from 'src/content/articles/authors.mjs';
+import { articleLinks } from 'src/content/articles/graph.mjs';
+import { formatEditorialDate } from 'src/content/articles/dates.mjs';
 
 export default function ArticlePage() {
   const { slug } = useParams();
@@ -29,7 +26,8 @@ export default function ArticlePage() {
     );
   }
 
-  const destination = destinations[article.destination];
+  const { author, pillar, related } = articleLinks(article);
+  const reviewer = article.reviewedByAuthorId && authors[article.reviewedByAuthorId];
 
   return (
     <Box sx={{ bgcolor: '#080808', color: '#fff' }}>
@@ -42,19 +40,37 @@ export default function ArticlePage() {
           {article.title}
         </Typography>
         <Typography sx={{ mt: 2, mb: 1.5, color: '#dedede', fontSize: { xs: '1.05rem', md: '1.2rem' } }}>{article.description}</Typography>
-        <Typography variant="body2" sx={{ color: '#bcbcbc' }}>Oleh RED FITNESS</Typography>
+        <Box sx={{ color: '#cbcbcb', pb: 1 }}>
+          <Typography variant="body2">
+            Oleh <Link component={RouterLink} to={authorPath(author.slug)} color="inherit">{author.name}</Link>
+            {' · '}{author.role}
+          </Typography>
+          <Typography variant="body2" sx={{ mt: 0.75, maxWidth: 680 }}>{author.biography}</Typography>
+          {article.datePublished && <Typography variant="body2">Terbit <time dateTime={article.datePublished}>{formatEditorialDate(article.datePublished)}</time></Typography>}
+          {article.dateModified && <Typography variant="body2">Diperbarui <time dateTime={article.dateModified}>{formatEditorialDate(article.dateModified)}</time></Typography>}
+          {reviewer && <Typography variant="body2">Ditinjau oleh <Link component={RouterLink} to={authorPath(reviewer.slug)} color="inherit">{reviewer.name}</Link></Typography>}
+        </Box>
         <Box component="img" src={article.image} alt="" sx={{ display: 'block', width: 1, aspectRatio: '16 / 7', objectFit: 'cover', mt: 3 }} />
+        <Typography sx={{ mt: 3, p: 2.5, borderLeft: '3px solid #DF2026', bgcolor: '#171111', lineHeight: 1.7 }}>
+          {article.directAnswer}
+        </Typography>
         <Box sx={{
           color: '#dedede', fontSize: { xs: '1rem', md: '1.0625rem' }, lineHeight: 1.8,
           '& h2': { color: '#fff', fontSize: { xs: '1.375rem', md: '1.625rem' }, lineHeight: 1.3, mt: 4, mb: 1 },
+          '& h3': { color: '#fff', fontSize: '1.15rem', mt: 2.5, mb: 0.75 },
           '& p': { my: 1.5 },
           '& li': { mb: 0.75 },
           '& ul, & ol': { pl: 3 },
         }}>
           <ReactMarkdown components={{
-            a: ({ href, children }) => (
-              <Link component={RouterLink} to={href ?? '/articles'} sx={{ color: '#ff8486' }}>{children}</Link>
-            ),
+            a: ({ href, children }) => {
+              if (!href) return <>{children}</>;
+              return href.startsWith('/') ? (
+                <Link component={RouterLink} to={href} sx={{ color: '#ff8486' }}>{children}</Link>
+              ) : (
+                <Link href={href} sx={{ color: '#ff8486' }}>{children}</Link>
+              );
+            },
           }}>
             {article.body.trim()}
           </ReactMarkdown>
@@ -62,26 +78,23 @@ export default function ArticlePage() {
         <Box sx={{ mt: 5, p: { xs: 2.5, md: 4 }, bgcolor: '#171111', borderLeft: '3px solid #DF2026' }}>
           <Button
             component={InquiryInfoLink}
-            href={destination.href}
+            href={pillar.href}
             variant="contained"
             sx={{ bgcolor: '#b51b20', color: '#fff', '&:hover': { bgcolor: '#8f1419' }, whiteSpace: 'normal' }}
           >
-            {destination.label}
+            {pillar.label}
           </Button>
         </Box>
-        <Box component="section" sx={{ mt: 5 }} aria-labelledby="related-articles">
+        {related.length > 0 && <Box component="section" sx={{ mt: 5 }} aria-labelledby="related-articles">
           <Typography id="related-articles" variant="h5" component="h2">Artikel terkait</Typography>
           <Stack component="ul" spacing={1} sx={{ pl: 2.5, color: '#ff8486' }}>
-            {article.related.map(relatedSlug => {
-              const related = getArticle(relatedSlug);
-              return related && (
-                <li key={relatedSlug}>
-                  <Link component={RouterLink} to={articlePath(relatedSlug)} sx={{ color: '#ff8486' }}>{related.title}</Link>
-                </li>
-              );
-            })}
+            {related.map(item => (
+              <li key={item.slug}>
+                <Link component={RouterLink} to={articlePath(item.slug)} sx={{ color: '#ff8486' }}>{item.title}</Link>
+              </li>
+            ))}
           </Stack>
-        </Box>
+        </Box>}
       </Container>
     </Box>
   );

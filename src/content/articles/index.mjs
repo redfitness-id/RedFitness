@@ -16,11 +16,20 @@ export const rubrics = {
  *   slug: string,
  *   rubric: keyof typeof rubrics,
  *   title: string,
- *   keyword: string,
+ *   authorId: string,
+ *   topicCluster: string,
+ *   primaryKeyword: string,
+ *   secondaryKeywords: string[],
+ *   searchIntent: 'compare' | 'prepare' | 'plan',
+ *   pillarPage: '/membership' | '/clubs' | '/personal-training' | '/pilates-performer',
+ *   relatedArticleIds?: string[],
+ *   internalLinkTargets: string[],
+ *   datePublished?: string,
+ *   dateModified?: string,
+ *   reviewedByAuthorId?: string,
+ *   directAnswer: string,
  *   description: string,
  *   image: string,
- *   destination: 'membership' | 'clubs' | 'training' | 'pilates',
- *   related: string[],
  *   body: string
  * }} Article
  */
@@ -31,11 +40,17 @@ export const articles = [
     slug: 'pertanyaan-sebelum-daftar-membership-gym',
     rubric: 'membership',
     title: '7 Pertanyaan Sebelum Daftar Membership Gym',
-    keyword: 'pertanyaan sebelum daftar membership gym',
+    primaryKeyword: 'pertanyaan sebelum daftar membership gym',
     description: 'Bandingkan pilihan membership gym dari akses cabang, biaya awal, dan aturan kelas hingga cara mengubah keanggotaan.',
     image: '/assets/background/member.webp',
-    destination: 'membership',
-    related: ['cara-memilih-gym-dekat-rumah-atau-kantor', 'cara-baca-jadwal-kelas-gym'],
+    authorId: 'red-fitness',
+    topicCluster: 'membership',
+    secondaryKeywords: ['cek ketentuan membership gym', 'biaya awal dan akses cabang'],
+    searchIntent: 'compare',
+    pillarPage: '/membership',
+    internalLinkTargets: ['/articles/cara-baca-jadwal-kelas-gym'],
+    relatedArticleIds: ['cara-memilih-gym-dekat-rumah-atau-kantor', 'rutinitas-gym-untuk-pekerja-kantoran'],
+    directAnswer: 'Sebelum mendaftar membership gym, minta rincian tertulis tentang cabang yang bisa diakses, biaya awal dan berkala, masa berlaku, akses kelas, serta aturan perubahan atau pembatalan. Bandingkan ketentuannya dengan dua jadwal latihan yang realistis.',
     body: `
 ## Mulai dari dua jadwal kunjungan yang realistis
 
@@ -51,6 +66,10 @@ Bayangkan dua hari biasa dalam seminggu. Tentukan kapan Anda bisa datang, dari m
 6. **Kapan waktu terbaik untuk melihat klub?** Minta waktu kunjungan yang mendekati jam latihan Anda. Perjalanan dan suasana pada jam tersebut akan membantu menilai apakah rutinitasnya masuk akal.
 7. **Siapa yang bisa menjawab pertanyaan setelah saya bergabung?** Simpan kanal resmi klub untuk menanyakan akses, jadwal, atau perubahan keanggotaan.
 
+## Apakah akses cabang atau kelas otomatis termasuk?
+
+Cek ketentuan paket yang Anda pilih dengan menyebutkan cabang dan kelas yang ingin digunakan. Simpan jawaban tertulis dari klub agar Anda bisa membandingkan penawaran yang berbeda.
+
 ## Bandingkan pilihan dalam satu catatan
 
 Buat satu baris untuk setiap opsi dengan kolom cabang, jam kunjungan, aktivitas utama, total awal, biaya berikutnya, dan aturan perubahan. Biarkan kolom yang belum jelas kosong dan tanyakan kembali. Jika kelas menjadi penentu, gunakan [panduan membaca jadwal kelas](/articles/cara-baca-jadwal-kelas-gym) untuk menyiapkan pertanyaan yang lebih spesifik.
@@ -62,11 +81,16 @@ Saat bertanya ke RED FITNESS, sebutkan cabang dan dua jadwal kunjungan Anda terl
     slug: 'cara-memilih-gym-dekat-rumah-atau-kantor',
     rubric: 'location',
     title: 'Gym Dekat Rumah atau Kantor? Cara Membandingkan Lokasinya',
-    keyword: 'pilih gym dekat rumah atau kantor',
+    primaryKeyword: 'pilih gym dekat rumah atau kantor',
     description: 'Uji rute pada jam latihan, bandingkan hambatan perjalanan, dan pilih cabang gym yang bisa Anda kunjungi secara rutin.',
     image: '/assets/background/home/9.webp',
-    destination: 'clubs',
-    related: ['pertanyaan-sebelum-daftar-membership-gym', 'rutinitas-gym-untuk-pekerja-kantoran'],
+    authorId: 'red-fitness',
+    topicCluster: 'location',
+    secondaryKeywords: ['bandingkan lokasi gym', 'cek rute gym pada jam latihan'],
+    searchIntent: 'compare',
+    pillarPage: '/clubs',
+    internalLinkTargets: ['/articles/rutinitas-gym-untuk-pekerja-kantoran'],
+    directAnswer: 'Pilih lokasi yang bisa Anda datangi pada hari biasa dan pada hari ketika jadwal berubah. Bandingkan perjalanan dari pintu ke pintu pada jam latihan, lalu cek alamat serta layanan yang ingin Anda tanyakan pada cabang tersebut.',
     body: `
 ## Ukur perjalanan dari pintu ke pintu
 
@@ -91,11 +115,17 @@ Untuk setiap cabang, tulis waktu perjalanan yang paling sering terjadi, satu ham
     slug: 'persiapan-sesi-pertama-personal-trainer',
     rubric: 'training',
     title: 'Apa yang Perlu Disiapkan untuk Sesi Pertama dengan Personal Trainer?',
-    keyword: 'persiapan sesi pertama personal trainer',
+    primaryKeyword: 'persiapan sesi pertama personal trainer',
     description: 'Siapkan tujuan, riwayat latihan, dan pertanyaan untuk sesi pertama dengan personal trainer agar Anda bisa menilai kecocokan program.',
     image: '/assets/background/TRAINER/16.webp',
-    destination: 'training',
-    related: ['rencana-gym-minggu-pertama-untuk-pemula', 'catatan-latihan-dan-hari-istirahat'],
+    authorId: 'red-fitness',
+    topicCluster: 'coaching',
+    secondaryKeywords: ['apa yang ditanyakan ke personal trainer', 'tujuan asesmen personal training'],
+    searchIntent: 'prepare',
+    pillarPage: '/personal-training',
+    internalLinkTargets: ['/articles/rencana-gym-minggu-pertama-untuk-pemula'],
+    relatedArticleIds: ['catatan-latihan-dan-hari-istirahat'],
+    directAnswer: 'Siapkan satu tujuan yang bisa diamati, ringkasan pengalaman latihan, jadwal yang benar-benar tersedia, dan pertanyaan tentang asesmen. Sampaikan batasan gerak yang relevan kepada trainer sebelum sesi dimulai.',
     body: `
 ## Tulis tujuan yang bisa dibicarakan dalam satu menit
 
@@ -124,11 +154,17 @@ Sebelum selesai, ulangi kesepakatan dengan bahasa Anda sendiri: kapan berlatih b
     slug: 'persiapan-reformer-pilates-pertama',
     rubric: 'pilates',
     title: 'Pertama Kali Reformer Pilates? Ini yang Perlu Anda Tanyakan ke Studio',
-    keyword: 'persiapan reformer pilates pertama',
+    primaryKeyword: 'persiapan reformer pilates pertama',
     description: 'Siapkan pertanyaan tentang format, perlengkapan, dan jadwal sebelum mencoba sesi Reformer Pilates pertama.',
     image: '/assets/background/1.webp',
-    destination: 'pilates',
-    related: ['cara-memilih-gym-dekat-rumah-atau-kantor', 'catatan-latihan-dan-hari-istirahat'],
+    authorId: 'red-fitness',
+    topicCluster: 'pilates',
+    secondaryKeywords: ['pertanyaan studio sebelum reformer pilates', 'apa yang dibawa saat reformer pilates'],
+    searchIntent: 'prepare',
+    pillarPage: '/pilates-performer',
+    internalLinkTargets: ['/articles/cara-memilih-gym-dekat-rumah-atau-kantor'],
+    relatedArticleIds: ['catatan-latihan-dan-hari-istirahat', 'persiapan-sesi-pertama-personal-trainer'],
+    directAnswer: 'Saat menghubungi studio, sampaikan bahwa ini sesi pertama Anda. Tanyakan format yang tersedia, cara reservasi, jam tiba, dan aturan perlengkapan. Minta instruktur menjelaskan cara naik, turun, dan menggunakan Reformer sebelum sesi dimulai.',
     body: `
 ## Kenali alat dan format sesi
 
@@ -144,6 +180,16 @@ Untuk menanyakan Pilates Performer di RED FITNESS, kanal klub tersedia untuk Cit
 
 Jika petunjuk terasa terlalu cepat, minta instruktur mengulang satu langkah. Anda bisa bertanya, “Kapan saya perlu berhenti supaya posisi alat bisa diperiksa?” atau “Bisakah saya melihat contoh gerakan sekali lagi?” Hindari mengubah pegas tanpa petunjuk. Setelah sesi, catat petunjuk yang membantu, waktu perjalanan, dan pertanyaan yang belum terjawab.
 
+## Pertanyaan tentang sesi pertama
+
+### Apakah panduan Pilates pemula sama dengan sesi Reformer?
+
+[NHS menjelaskan Pilates pemula lewat panduan latihan yang bisa dilakukan dengan matras](https://www.nhs.uk/live-well/exercise/pilates-and-yoga/pilates-for-beginners/). Untuk sesi Reformer, pastikan studio menyediakan pengarahan tentang alat dan format yang sesuai dengan tingkat pengalaman Anda.
+
+### Apakah perlu membawa kaus kaki khusus?
+
+Tanyakan langsung ke cabang saat memesan sesi karena persyaratan perlengkapan ditentukan oleh studio.
+
 ## Contoh pesan untuk kunjungan pertama
 
 “Halo, saya baru pertama kali ingin mencoba Reformer Pilates. Apakah ada sesi yang sesuai di cabang ini? Saya bisa datang pada dua waktu berikut. Mohon info cara reservasi, perlengkapan, dan jam tiba yang disarankan.” Tambahkan preferensi bila Anda ingin bertanya tentang sesi individu atau kelompok. Jawaban dari klub akan membantu Anda menentukan satu sesi yang cocok untuk dicoba.
@@ -153,11 +199,17 @@ Jika petunjuk terasa terlalu cepat, minta instruktur mengulang satu langkah. And
     slug: 'cara-baca-jadwal-kelas-gym',
     rubric: 'classes',
     title: 'Cara Membaca Jadwal Kelas Gym Sebelum Ikut Kelas Pertama',
-    keyword: 'cara membaca jadwal kelas gym',
+    primaryKeyword: 'cara membaca jadwal kelas gym',
     description: 'Gunakan jadwal kelas gym untuk memilih cabang, jam, dan pilihan cadangan, lalu cek cara reservasi sebelum berangkat.',
     image: '/assets/background/CLASSES/21.webp',
-    destination: 'clubs',
-    related: ['pertanyaan-sebelum-daftar-membership-gym', 'rencana-gym-minggu-pertama-untuk-pemula'],
+    authorId: 'red-fitness',
+    topicCluster: 'classes',
+    secondaryKeywords: ['cara memilih kelas gym pertama', 'cek jadwal kelas per cabang'],
+    searchIntent: 'prepare',
+    pillarPage: '/clubs',
+    internalLinkTargets: ['/timetable', '/articles/pertanyaan-sebelum-daftar-membership-gym'],
+    relatedArticleIds: ['rencana-gym-minggu-pertama-untuk-pemula'],
+    directAnswer: 'Mulai dari cabang dan hari yang bisa Anda datangi, lalu catat jam, format kelas, dan satu jadwal cadangan. Konfirmasikan reservasi, perlengkapan, dan aturan kedatangan ke klub sebelum berangkat.',
     body: `
 ## Baca jadwal berdasarkan cabang dan hari
 
@@ -186,15 +238,20 @@ Sesudah kunjungan, tulis apakah waktunya pas, apakah instruksi mudah diikuti, da
     slug: 'rencana-gym-minggu-pertama-untuk-pemula',
     rubric: 'goals',
     title: 'Rencana Gym Minggu Pertama untuk Pemula',
-    keyword: 'rencana gym minggu pertama untuk pemula',
+    primaryKeyword: 'rencana gym minggu pertama untuk pemula',
     description: 'Susun kunjungan gym pertama dengan target sederhana, catatan latihan, dan cara memilih langkah berikutnya.',
     image: '/assets/images/asian-athletic-man-with-rope-doing-exercise-in-fitness-gym-free-photo.webp',
-    destination: 'training',
-    related: ['persiapan-sesi-pertama-personal-trainer', 'catatan-latihan-dan-hari-istirahat'],
+    authorId: 'red-fitness',
+    topicCluster: 'coaching',
+    secondaryKeywords: ['kunjungan gym pertama', 'target latihan pemula'],
+    searchIntent: 'plan',
+    pillarPage: '/personal-training',
+    internalLinkTargets: ['/articles/persiapan-sesi-pertama-personal-trainer'],
+    directAnswer: 'Untuk minggu pertama, jadwalkan kunjungan yang realistis, pelajari alur klub, dan catat satu aktivitas yang bisa Anda ulangi. Bila belum mengenal peralatan, minta petunjuk sebelum menggunakannya.',
     body: `
 ## Tentukan apa yang ingin Anda pelajari
 
-Tulis tujuan untuk minggu pertama dalam bentuk tindakan, misalnya mengenal alur kunjungan, mengetahui cara meminta bantuan, dan mencatat latihan yang Anda pahami. Tetapkan dua waktu yang realistis, dengan satu waktu cadangan. Sisakan waktu untuk menemukan area yang akan Anda gunakan dan bertanya sebelum mulai. Anda bisa menyesuaikan jumlah kunjungan dengan jadwal dan pengalaman sendiri.
+Tulis tujuan untuk minggu pertama dalam bentuk tindakan, misalnya mengenal alur kunjungan, mengetahui cara meminta bantuan, dan mencatat latihan yang Anda pahami. Tetapkan dua waktu yang realistis, dengan satu waktu cadangan. Sisakan waktu untuk menemukan area yang akan Anda gunakan dan bertanya sebelum mulai. Anda bisa menyesuaikan jumlah kunjungan dengan jadwal dan pengalaman sendiri. Untuk melihat bagaimana latihan aerobik dan penguatan otot dibahas secara umum, lihat [panduan aktivitas fisik untuk orang dewasa dari CDC](https://www.cdc.gov/physical-activity-basics/guidelines/adults.html).
 
 ## Kunjungan pertama: kenali alur dan catat instruksi
 
@@ -215,11 +272,16 @@ Contoh tujuan yang bisa Anda sampaikan ke RED FITNESS: “Saya bisa datang dua k
     slug: 'catatan-latihan-dan-hari-istirahat',
     rubric: 'recovery',
     title: 'Cara Mencatat Latihan dan Menjadwalkan Hari Istirahat',
-    keyword: 'cara mengatur jadwal istirahat latihan gym',
+    primaryKeyword: 'cara mengatur jadwal istirahat latihan gym',
     description: 'Buat catatan latihan yang mudah ditinjau, sisakan waktu istirahat, dan siapkan pertanyaan tentang jadwal untuk personal trainer.',
     image: '/assets/background/TRAINER/17.webp',
-    destination: 'training',
-    related: ['rencana-gym-minggu-pertama-untuk-pemula', 'persiapan-sesi-pertama-personal-trainer'],
+    authorId: 'red-fitness',
+    topicCluster: 'coaching',
+    secondaryKeywords: ['cara mencatat sesi latihan', 'hari cadangan latihan gym'],
+    searchIntent: 'plan',
+    pillarPage: '/personal-training',
+    internalLinkTargets: ['/articles/rencana-gym-minggu-pertama-untuk-pemula'],
+    directAnswer: 'Catat tanggal, aktivitas, durasi, dan apa yang terasa mudah atau sulit diulang. Sisakan hari istirahat dan satu waktu cadangan di kalender, lalu gunakan catatan beberapa sesi untuk meninjau rencana Anda.',
     body: `
 ## Gunakan catatan yang bisa diisi dalam satu menit
 
@@ -244,11 +306,17 @@ Saat menghubungi tim Personal Training RED FITNESS, Anda bisa bertanya tentang s
     slug: 'rutinitas-gym-untuk-pekerja-kantoran',
     rubric: 'lifestyle',
     title: 'Cara Menjaga Rutinitas Gym Saat Jadwal Kerja Berubah',
-    keyword: 'rutinitas gym untuk pekerja kantoran',
+    primaryKeyword: 'rutinitas gym untuk pekerja kantoran',
     description: 'Pasangkan jadwal gym dengan pola kerja, siapkan waktu cadangan, dan uji apakah rencana Anda mudah dijalankan saat pekan sibuk.',
     image: '/assets/background/home/8.webp',
-    destination: 'membership',
-    related: ['cara-memilih-gym-dekat-rumah-atau-kantor', 'pertanyaan-sebelum-daftar-membership-gym'],
+    authorId: 'red-fitness',
+    topicCluster: 'membership',
+    secondaryKeywords: ['jadwal gym saat kerja hibrida', 'cara tetap rutin ke gym saat sibuk'],
+    searchIntent: 'plan',
+    pillarPage: '/membership',
+    internalLinkTargets: ['/articles/cara-memilih-gym-dekat-rumah-atau-kantor', '/articles/pertanyaan-sebelum-daftar-membership-gym'],
+    relatedArticleIds: ['rencana-gym-minggu-pertama-untuk-pemula'],
+    directAnswer: 'Pasangkan satu kunjungan dengan agenda yang sudah rutin dan simpan satu waktu cadangan. Untuk jadwal hibrida, hitung perjalanan dari kantor dan rumah secara terpisah sebelum memilih cabang atau akses membership.',
     body: `
 ## Kaitkan kunjungan dengan agenda yang sudah ada
 

@@ -6,8 +6,9 @@ import { articlePath, articles } from '../src/content/articles/index.mjs';
 
 const publicPaths = [
   '/', '/membership', '/personal-training', '/clubs', '/classes', '/timetable',
-  '/highligth', '/career', '/pilates-performer', '/articles', '/red-seitai',
+  '/highligth', '/career', '/pilates-performer', '/red-seitai', '/articles',
   ...articles.map(article => articlePath(article.slug)),
+  '/authors/red-fitness',
 ];
 
 test('sitemap contains exactly the confirmed public canonical URLs once', () => {

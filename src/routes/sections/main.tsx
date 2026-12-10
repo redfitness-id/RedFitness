@@ -24,6 +24,7 @@ const ClasessPage = lazy(() => import('src/pages/classes'));
 const CareerPage = lazy(() => import('src/pages/career'));
 const TimetablePage = lazy(() => import('src/pages/timetable'));
 const ArticlesPage = lazy(() => import('src/pages/articles'));
+const AuthorPage = lazy(() => import('src/pages/author'));
 const ArticlePage = lazy(() => import('src/pages/article'));
 const ClubsPage = lazy(() => import('src/pages/clubs'));
 const HighligthPage = lazy(() => import('src/pages/hightligth'));
@@ -68,6 +69,7 @@ export const mainRoutes = [
       { path: 'timetable', element: <TimetablePage /> },
       { path: 'articles', element: <ArticlesPage /> },
       { path: 'articles/:slug', element: <ArticlePage /> },
+      { path: 'authors/:slug', element: <AuthorPage /> },
       { path: 'clubs', element: <ClubsPage /> },
       { path: 'pilates-performer', element: <PilatesPerformerPage /> },
       { path: 'red-seitai', element: <RedSeitaiPage /> },

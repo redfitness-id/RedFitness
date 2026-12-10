@@ -8,7 +8,7 @@ export default function ContactPage() {
   return (
     <>
       <ContactView />
-      <ArticlePromo slug="persiapan-sesi-pertama-personal-trainer" />
+      <ArticlePromo page="/personal-training" />
     </>
   );
 }
