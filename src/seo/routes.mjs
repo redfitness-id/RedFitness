@@ -10,16 +10,16 @@ const publicPages = new Map([
     description: 'Explore RED FITNESS gym membership, personal training and group classes. Find a club and explore Pilates Performer and RED Seitai.',
   }],
   ['/membership', {
-    title: 'Gym Membership | RED FITNESS Indonesia',
-    description: 'Explore RED FITNESS gym membership and learn about facilities, group classes and personal training.',
+    title: 'Gym Membership in Jakarta & Nearby | RED FITNESS',
+    description: 'Explore RED FITNESS gym membership in Jakarta, Bogor, Bekasi and South Tangerang. Choose a club and ask about membership options on WhatsApp.',
   }],
   ['/personal-training', {
-    title: 'Personal Training | RED FITNESS Indonesia',
-    description: 'Learn how RED FITNESS personal training works, from fitness assessments and goal setting to personalized coaching.',
+    title: 'Personal Training in Jakarta & Nearby | RED FITNESS',
+    description: 'Learn how RED FITNESS personal training works, from fitness assessments to one-on-one coaching. Ask your preferred club about sessions on WhatsApp.',
   }],
   ['/clubs', {
-    title: 'Find a Gym Club | RED FITNESS Indonesia',
-    description: 'Explore the RED FITNESS club directory to find gym locations and addresses.',
+    title: 'Gym Locations in Jakarta & Nearby | RED FITNESS',
+    description: 'Find RED FITNESS gyms in Jakarta, Bogor, Bekasi and South Tangerang. Check branch addresses and ask about membership, personal training or Pilates.',
   }],
   ['/classes', {
     title: 'Group Fitness Classes | RED FITNESS Indonesia',
@@ -38,8 +38,8 @@ const publicPages = new Map([
     description: 'Explore career areas and find application information at RED FITNESS Indonesia.',
   }],
   ['/pilates-performer', {
-    title: 'Pilates Performer | RED FITNESS Indonesia',
-    description: 'Explore Pilates Performer programs and learn about reformer Pilates at RED FITNESS.',
+    title: 'Reformer Pilates in Jakarta & Nearby | RED FITNESS',
+    description: 'Explore Reformer Pilates with RED FITNESS. Ask the Pilates Performer team at Citra 8, Green Pramuka, Cileungsi or Graha Raya Bintaro about sessions.',
   }],
   ['/red-seitai', {
     title: 'RED Seitai Therapy | RED FITNESS Indonesia',

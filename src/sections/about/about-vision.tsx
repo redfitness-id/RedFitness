@@ -154,7 +154,7 @@ export default function HomeRockstarWorkouts() {
                     <Box sx={{ pt: 3 }}>
                         <Button
                             component={InquiryInfoLink}
-                            href="/clubs"
+                            href="/timetable"
                             variant="contained"
                             size="large"
                             endIcon={<Iconify icon="solar:arrow-right-up-bold" />}
@@ -173,7 +173,7 @@ export default function HomeRockstarWorkouts() {
                                 '&:hover': { bgcolor: RED_DARK, boxShadow: 'none' }
                             }}
                         >
-                            View Club Directory
+                            View Group Class Timetables
                         </Button>
                     </Box>
                   </Stack>

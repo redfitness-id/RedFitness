@@ -17,9 +17,9 @@ export const pilatesContent: PageContentSchema = {
       ],
       defaults: {
         eyebrow: 'Premium Program',
-        title: 'Pilates',
-        title_highlight: 'Performer.',
-        description: 'Elevate your core strength, flexibility, and posture with our exclusive Pilates Performer program — designed for all levels.',
+        title: 'Reformer',
+        title_highlight: 'Pilates',
+        description: 'Explore Reformer Pilates with Pilates Performer at RED FITNESS. Ask a participating club about session formats and availability.',
         button: 'Join Now',
       },
     },
@@ -93,8 +93,8 @@ export const pilatesContent: PageContentSchema = {
       ],
       defaults: {
         eyebrow: 'Our Programs',
-        title: 'Choose Your',
-        title_highlight: 'Program.',
+        title: 'Explore Pilates',
+        title_highlight: 'Programs',
         subtitle: 'From beginner mat classes to advanced reformer sessions — find the program that fits your level and goals.',
         prog1_title: 'Reformer Pilates',
         prog1_level: 'All Levels',

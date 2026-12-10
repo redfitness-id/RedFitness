@@ -1,15 +1,26 @@
 import { forwardRef } from 'react';
 import { Link, LinkProps, useLocation } from 'react-router-dom';
+import type { Service } from 'src/sections/clubs/whatsapp-routing';
 import { getCampaignSearch } from '../campaign-search';
 
 interface InquiryInfoLinkProps extends Omit<LinkProps, 'to'> {
-  href: '/clubs' | '/personal-training';
+  href: '/clubs' | '/personal-training' | '/membership' | '/pilates-performer' | '/timetable';
+  service?: Service;
 }
 
-const InquiryInfoLink = forwardRef<HTMLAnchorElement, InquiryInfoLinkProps>(({ href, ...props }, ref) => {
+const InquiryInfoLink = forwardRef<HTMLAnchorElement, InquiryInfoLinkProps>(({ href, service, ...props }, ref) => {
   const { search } = useLocation();
 
-  return <Link ref={ref} to={{ pathname: href, search: getCampaignSearch(search) }} {...props} />;
+  const campaign = new URLSearchParams(getCampaignSearch(search));
+  if (service) campaign.set('service', service);
+
+  return (
+    <Link
+      ref={ref}
+      to={{ pathname: href, search: campaign.toString(), hash: service ? 'club-inquiry' : '' }}
+      {...props}
+    />
+  );
 });
 
 export default InquiryInfoLink;

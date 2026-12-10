@@ -9,6 +9,7 @@ const clubs = [
   { id: '12345678-1234-4567-9abc-123456789abc', name: 'Fixture Central', city: 'North', address: '1 Test Road' },
   { id: '98765432-4321-4321-abcd-123456789abc', name: 'Fixture South', city: 'South', address: '2 Sample Street' },
   { id: '11111111-1111-4111-8111-111111111111', name: 'Fixture Unlisted', city: 'North', address: '' },
+  { id: '22222222-2222-4222-8222-222222222222', name: 'Red Fitness Citra 8', city: 'Jakarta Barat', address: 'Fixture Address' },
 ];
 
 (async () => {
@@ -36,6 +37,11 @@ const clubs = [
             return route.fulfill({ headers, json: width === 320 ? {} : { success: true } });
           }
           if (url.pathname.endsWith('/clubs')) return route.fulfill({ headers, json: clubs });
+          if (url.searchParams.get('page_key') === 'eq.membership' && url.searchParams.get('section_key') === 'eq.hero') {
+            return route.fulfill({ headers, json: { content: {
+              title_line1: 'GET YOUR', title_line2: 'STAR POWER', title_line3: 'ON.',
+            } } });
+          }
           const object = request.headers().accept?.includes('vnd.pgrst.object');
           return route.fulfill({ headers, json: object ? null : [] });
         }
@@ -52,20 +58,45 @@ const clubs = [
         assert.equal(new URL(page.url()).search, incoming);
       };
 
-      await open('/membership');
+      const inquiry = async (label, service, selected, expectedClubCount) => {
+        const destination = '/clubs' + campaign + '&service=' + service + '#club-inquiry';
+        assert.equal(await link(label).getAttribute('href'), destination);
+        await link(label).click();
+        await page.waitForURL(origin + destination);
+        const form = page.locator('#club-inquiry');
+        await form.getByText(selected, { exact: true }).waitFor();
+        await page.waitForFunction(() => {
+          const top = document.querySelector('#club-inquiry')?.getBoundingClientRect().top;
+          return top >= 0 && top < window.innerHeight;
+        });
+        await form.locator('[aria-haspopup=listbox]').nth(1).click();
+        assert.equal(await page.getByRole('option').count(), expectedClubCount);
+        await page.getByRole('option', { name: 'Citra 8 JKT' }).click();
+        const url = new URL(await form.getByRole('link', { name: 'Buka WhatsApp' }).getAttribute('href'));
+        assert.equal(url.origin, 'https://wa.me');
+        assert.equal(url.pathname, '/6281717717706');
+        assert.ok(url.searchParams.get('text').includes(selected));
+      };
+
+      await Promise.all([
+        page.waitForResponse(response => response.url().includes('page_key=eq.membership') && response.url().includes('section_key=eq.hero')),
+        open('/membership'),
+      ]);
+      await page.getByRole('heading', { name: 'GYM MEMBERSHIP', exact: true }).waitFor();
       assert.equal(await page.locator('main').getByRole('button', { name: /try now|check out now/i }).count(), 0);
-      assert.equal(await link('View Club Directory').getAttribute('href'), '/clubs' + campaign);
+      await inquiry('Ask About Gym Membership', 'membership', 'Membership', 8);
+      await open('/membership');
       await link('Explore Personal Training').click();
       await page.waitForURL(origin + '/personal-training' + campaign);
       await open('/personal-training');
-      await visitSection('View PT Location Information', 'pt-inquiry-options');
+      await visitSection('See Personal Training Inquiry Options', 'pt-inquiry-options');
       assert.equal(await page.locator('main input[type=email]').count(), 0);
-      assert.equal(await link('View Club Directory').getAttribute('href'), '/clubs' + campaign);
+      await inquiry('Ask About Personal Training', 'personalTraining', 'Personal Training', 8);
 
       await open('/pilates-performer');
       await visitSection('Explore Pilates Programs', 'pilates-programs');
       assert.equal(await page.getByRole('button', { name: 'Start Your Program', exact: true }).count(), 0);
-      assert.equal(await link('View Club Directory').getAttribute('href'), '/clubs' + campaign);
+      await inquiry('Ask About Pilates', 'pilates', 'Pilates Performer', 4);
 
       await open('/red-seitai');
       await visitSection('Explore Treatments', 'seitai-treatments');
@@ -73,7 +104,13 @@ const clubs = [
       await link('View Club Directory').click();
       await page.waitForURL(origin + '/clubs' + campaign);
       await page.getByText('Fixture Central', { exact: true }).waitFor();
-      await page.getByText(/does not confirm service availability/).waitFor();
+      await page.getByText('Inquire about Membership · Personal Training · Pilates Performer').waitFor();
+      const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+      assert.equal(schema['@type'], 'ItemList');
+      assert.deepEqual(schema.itemListElement.at(-1).item, {
+        '@type': 'HealthClub', name: 'Red Fitness Citra 8', address: 'Fixture Address',
+      });
+      assert.equal(schema.itemListElement.some(({ item }) => item.name === 'Fixture Unlisted'), false);
       assert.equal(await page.locator('main').getByRole('button', { name: /virtual tour|claim free trial|get proposal/i }).count(), 0);
       const map = page.getByRole('link', { name: /address of Fixture Central on Google Maps/ });
       const mapUrl = new URL(await map.getAttribute('href'));

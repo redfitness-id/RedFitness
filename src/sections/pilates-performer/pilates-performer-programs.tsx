@@ -202,10 +202,10 @@ export default function PilatesPerformerPrograms() {
         {/* CTA */}
         <Box sx={{ textAlign: 'center', mt: 10 }}>
           <Typography variant="body2" sx={{ mt: 2, color: alpha('#fff', 0.72) }}>
-            Browse club locations. The directory does not confirm Pilates availability or accept bookings.
+            Contact the Pilates Performer team at Citra 8, Green Pramuka, Cileungsi or Graha Raya Bintaro to ask about session formats and availability.
           </Typography>
-          <Button component={InquiryInfoLink} href="/clubs" variant="outlined" sx={{ mt: 2 }}>
-            View Club Directory
+          <Button component={InquiryInfoLink} href="/clubs" service="pilates" variant="outlined" sx={{ mt: 2 }}>
+            Ask About Pilates
           </Button>
         </Box>
       </Container>

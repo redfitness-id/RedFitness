@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import MenuItem from '@mui/material/MenuItem';
@@ -13,16 +14,32 @@ import { eligibleClubs, Service, services, whatsappUrl } from './whatsapp-routin
 const availableServices = (Object.keys(services) as Service[]).filter(service => eligibleClubs(service).length);
 
 export default function ClubWhatsAppInquiry() {
-  const [service, setService] = useState<Service | ''>('');
+  const { search, hash } = useLocation();
+  const inquiryRef = useRef<HTMLElement>(null);
+  const requestedService = new URLSearchParams(search).get('service');
+  const initialService = availableServices.find(option => option === requestedService) ?? '';
+  const [service, setService] = useState<Service | ''>(initialService);
   const [clubName, setClubName] = useState('');
   const clubs = service ? eligibleClubs(service) : [];
   const club = clubs.find(contact => contact.name === clubName);
   const url = club && service ? whatsappUrl(club, service) : null;
 
+  useEffect(() => {
+    setService(initialService);
+    setClubName('');
+  }, [initialService]);
+
+  useEffect(() => {
+    if (hash !== '#club-inquiry') return undefined;
+
+    const frame = window.requestAnimationFrame(() => inquiryRef.current?.scrollIntoView());
+    return () => window.cancelAnimationFrame(frame);
+  }, [hash]);
+
   if (!availableServices.length) return null;
 
   return (
-    <Container component="section" maxWidth="md" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container component="section" ref={inquiryRef} id="club-inquiry" maxWidth="md" sx={{ py: { xs: 4, md: 6 }, scrollMarginTop: 100 }}>
       <Stack spacing={2}>
         <Typography variant="h4" component="h2">Hubungi Klub via WhatsApp</Typography>
         <Stack

@@ -142,7 +142,7 @@ export default function PersonalTrainingHero() {
                   }
                 }}
               >
-                View PT Location Information
+                See Personal Training Inquiry Options
               </Button>
             </m.div>
           </Grid>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { m } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 // @mui
 import { alpha } from '@mui/material/styles';
 import Box from '@mui/material/Box';
@@ -17,14 +18,34 @@ import Image from 'src/components/image';
 import Iconify from 'src/components/iconify';
 import { MotionViewport, varFade } from 'src/components/animate';
 import { supabase } from 'src/utils/supabase';
+import InquiryInfoLink from 'src/routes/components/inquiry-info-link';
+import { eligibleClubs, services } from './whatsapp-routing';
 
 // ----------------------------------------------------------------------
 
 const RED = '#DF2026';
 const BLACK = '#060606';
 
+type DirectoryClub = {
+  id: string;
+  name: string;
+  city: string | null;
+  address: string | null;
+  image_url: string;
+};
+
+const contactAliases: Record<string, string> = {
+  'citra 8': 'citra 8 jkt',
+  'green pramuka': 'green pramuka square',
+};
+
+const inquiryServices = (Object.keys(services) as (keyof typeof services)[]).map(service => ({
+  label: services[service],
+  clubs: new Set(eligibleClubs(service).map(club => club.name.toLowerCase())),
+}));
+
 export default function ClubsGrid() {
-  const [clubs, setClubs] = useState<any[]>([]);
+  const [clubs, setClubs] = useState<DirectoryClub[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
 
@@ -44,14 +65,43 @@ export default function ClubsGrid() {
   }, []);
 
   const query = search.trim().toLowerCase();
-  const matchingClubs = clubs.filter((club) =>
-    [club.name, club.city, club.address].some((value) =>
+  const matchingClubs = clubs
+    .filter(club => [club.name, club.city, club.address].some(value =>
       typeof value === 'string' && value.toLowerCase().includes(query)
-    )
-  );
+    ))
+    .map(club => {
+      const directoryName = (club.name ?? '').trim().toLowerCase().replace(/^red fitness\s+/, '');
+      const contactName = contactAliases[directoryName] ?? directoryName;
+      const serviceLabels = inquiryServices
+        .filter(({ clubs: contacts }) => contacts.has(contactName))
+        .map(({ label }) => label);
+      return { club, serviceLabels };
+    });
+
+  const directoryItems = clubs
+    .filter(club => club.name?.trim() && club.address?.trim())
+    .map((club, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'HealthClub',
+        name: club.name.trim(),
+        address: club.address?.trim(),
+      },
+    }));
 
   return (
     <Box id="club-locations" sx={{ scrollMarginTop: 100, bgcolor: BLACK, py: { xs: 10, md: 15 }, color: '#fff', borderTop: `1px solid ${alpha(RED, 0.15)}` }}>
+      {directoryItems.length > 0 && (
+        <Helmet>
+          <script type="application/ld+json">{JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            name: 'RED FITNESS Gym Locations',
+            itemListElement: directoryItems,
+          })}</script>
+        </Helmet>
+      )}
       <Container component={MotionViewport}>
         
         {/* HEADER & SEARCH */}
@@ -65,13 +115,16 @@ export default function ClubsGrid() {
               <Box sx={{ width: 28, height: 2, bgcolor: RED }} />
             </Stack>
             <Typography variant="h2" sx={{ fontWeight: 800, textTransform: 'uppercase', textAlign: 'center', fontFamily: "'Poppins', sans-serif", letterSpacing: -2, lineHeight: 0.9 }}>
-              All Gym <Box component="span" sx={{ color: RED, fontStyle: 'italic' }}>Clubs.</Box>
+              Gym <Box component="span" sx={{ color: RED, fontStyle: 'italic' }}>Locations</Box>
             </Typography>
           </m.div>
 
           <Typography variant="body2" sx={{ textAlign: 'center', maxWidth: 520 }}>
-            Search for club locations and addresses. This directory does not confirm service availability
-            or accept Sales inquiries or bookings.
+            Search by club, city or address. Compare{' '}
+            <Link component={InquiryInfoLink} href="/membership" color="inherit">gym membership</Link>,{' '}
+            <Link component={InquiryInfoLink} href="/personal-training" color="inherit">personal training</Link> and{' '}
+            <Link component={InquiryInfoLink} href="/pilates-performer" color="inherit">Pilates Performer</Link>,
+            then ask your preferred club about availability.
           </Typography>
           <m.div variants={varFade().inUp}>
             <TextField
@@ -124,7 +177,7 @@ export default function ClubsGrid() {
                 </Typography>
               </Grid>
             )}
-            {matchingClubs.map((club, index) => (
+            {matchingClubs.map(({ club, serviceLabels }, index) => (
               <Grid key={club.id || index} xs={12} sm={6} md={3}>
                 <m.div 
                   initial={{ opacity: 0, y: 30 }}
@@ -175,12 +228,17 @@ export default function ClubsGrid() {
                           <Typography variant="overline" sx={{ color: RED, fontFamily: 'monospace', mb: 0.5, display: 'block', letterSpacing: 2 }}>
                             {club.city || 'LOCATION'}
                           </Typography>
-                          <Typography variant="h5" sx={{ fontWeight: 800, textTransform: 'uppercase', mb: 1, lineHeight: 1.1, fontFamily: "'Poppins', sans-serif" }}>
+                          <Typography variant="h5" component="h3" sx={{ fontWeight: 800, textTransform: 'uppercase', mb: 1, lineHeight: 1.1, fontFamily: "'Poppins', sans-serif" }}>
                             {club.name}
                           </Typography>
                           <Typography variant="caption" sx={{ color: alpha('#fff', 0.5), lineHeight: 1.5, mb: 3, display: 'block', fontFamily: 'monospace' }}>
                             {club.address}
                           </Typography>
+                          {serviceLabels.length > 0 && (
+                            <Typography variant="body2" sx={{ mb: 2 }}>
+                              Inquire about {serviceLabels.join(' · ')}
+                            </Typography>
+                          )}
                       </Box>
                       {typeof club.address === 'string' && club.address.trim() && (
                         <Link

@@ -139,7 +139,7 @@ const campaign = '?utm_source=fixture&gclid=fixture';
         // link for the same destination and check the header target separately.
         await page.locator('footer').getByRole('link',{name:'Club Finder',exact:true}).click();
         await page.waitForURL(`${base}/clubs${campaign}`);
-        await page.waitForFunction(() => document.title.startsWith('Find a Gym Club'));
+        await page.waitForFunction(() => document.title.startsWith('Gym Locations'));
       }
 
       // Simulate a browser-history transition so the same mounted head manager

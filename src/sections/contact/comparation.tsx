@@ -129,7 +129,7 @@ export default function PersonalTrainingComparison() {
                     '&:hover': { bgcolor: RED_DARK, boxShadow: 'none' } 
                 }}
             >
-              View PT Location Information
+              See Personal Training Inquiry Options
             </Button>
           </m.div>
         </Box>

@@ -7,6 +7,7 @@ import Container from '@mui/material/Container';
 import Grid from '@mui/material/Unstable_Grid2';
 import Box, { BoxProps } from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
+import { getSectionDefaults } from 'src/content';
 import InquiryInfoLink from 'src/routes/components/inquiry-info-link';
 // components
 import Image from 'src/components/image';
@@ -27,6 +28,13 @@ export default function AboutHero() {
   const theme = useTheme();
   const bannerUrl = useBanner('membership');
   const content = useSectionContent('membership', 'hero');
+  const defaults = getSectionDefaults('membership', 'hero');
+  // The published CMS still stores the original template copy.
+  const hasLegacyTitle = content.title_line1 === 'GET YOUR'
+    && content.title_line2 === 'STAR POWER' && content.title_line3 === 'ON.';
+  const { title_line1, title_line2, title_line3 } = hasLegacyTitle ? defaults : content;
+  const description = content.description === "You're in charge. Get pumped with your choice of classes. Experience elite training tailored to your goals."
+    ? defaults.description : content.description;
 
   return (
     <Box
@@ -69,9 +77,9 @@ export default function AboutHero() {
                 </Stack>
             </m.div>
 
-            <Box component="h1" sx={{ mt: 2, mb: 3, mx: 0, fontSize: 'inherit', fontWeight: 'inherit' }}>
+            <Box component="h1" aria-label={[title_line1, title_line2, title_line3].filter(Boolean).join(' ')} sx={{ mt: 2, mb: 3, mx: 0, fontSize: 'inherit', fontWeight: 'inherit' }}>
               <TextAnimate
-                text={content.title_line1}
+                text={title_line1}
                 variants={varFade().inRight}
                 sx={{ color: '#fff', display: 'block', fontFamily: "'Poppins', sans-serif", letterSpacing: -2, lineHeight: 1 }}
               />
@@ -82,8 +90,8 @@ export default function AboutHero() {
                 direction={{ xs: 'column', md: 'row' }}
                 sx={{ color: '#fff' }}
               >
-                <TextAnimate text={content.title_line2} sx={{ color: RED, fontFamily: "'Poppins', sans-serif", letterSpacing: -2, lineHeight: 1, fontStyle: 'italic' }} />
-                <TextAnimate text={content.title_line3} sx={{ color: '#fff', fontFamily: "'Poppins', sans-serif", letterSpacing: -2, lineHeight: 1 }} />
+                <TextAnimate text={title_line2} sx={{ color: RED, fontFamily: "'Poppins', sans-serif", letterSpacing: -2, lineHeight: 1, fontSize: title_line2 === defaults.title_line2 ? { xs: 'clamp(1.9rem, 9vw, 4rem)', md: 'clamp(2.5rem, 4.5vw, 4rem)' } : undefined, fontStyle: 'italic' }} />
+                {title_line3 && <TextAnimate text={title_line3} sx={{ color: '#fff', fontFamily: "'Poppins', sans-serif", letterSpacing: -2, lineHeight: 1 }} />}
               </Stack>
             </Box>
 
@@ -97,7 +105,7 @@ export default function AboutHero() {
                   mx: { xs: 'auto', md: 'unset' }
                 }}
               >
-                {content.description}
+                {description}
               </Typography>
             </m.div>
 
@@ -105,6 +113,7 @@ export default function AboutHero() {
               <Button
                 component={InquiryInfoLink}
                 href="/clubs"
+                service="membership"
                 variant="contained"
                 size="large"
                 endIcon={<Iconify icon="solar:arrow-right-up-bold" />}
@@ -127,7 +136,7 @@ export default function AboutHero() {
                   },
                 }}
               >
-                View Club Directory
+                Ask About Gym Membership
               </Button>
             </m.div>
           </Grid>

@@ -24,11 +24,11 @@ export const membershipContent: PageContentSchema = {
       ],
       defaults: {
         eyebrow: 'Membership',
-        title_line1: 'GET YOUR',
-        title_line2: 'STAR POWER',
-        title_line3: 'ON.',
+        title_line1: 'GYM',
+        title_line2: 'MEMBERSHIP',
+        title_line3: '',
         description:
-          "You're in charge. Get pumped with your choice of classes. Experience elite training tailored to your goals.",
+          "Explore RED FITNESS gym membership, group fitness classes and personal training. Choose a nearby club and ask its team about membership options.",
         button: 'LEARN MORE',
       },
     },

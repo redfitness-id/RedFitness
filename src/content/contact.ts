@@ -17,9 +17,9 @@ export const contactContent: PageContentSchema = {
       ],
       defaults: {
         eyebrow: 'Personal Training',
-        title: 'Train Like',
-        title_highlight: 'A Star.',
-        description: 'Get maximum results with our StarMakers. Elevate your potential with a customized plan just for you.',
+        title: 'Personal',
+        title_highlight: 'Training',
+        description: 'Work with a personal trainer on a plan tailored to your fitness goals. Learn how assessments and coaching work, then contact your preferred RED FITNESS club about sessions.',
         button: 'Get Your Trainer',
       },
     },

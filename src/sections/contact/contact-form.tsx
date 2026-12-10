@@ -51,20 +51,21 @@ export default function PersonalTrainingFinal() {
                 }}
               >
                 <Typography variant="h4" component="h2" sx={{ mb: 2 }}>
-                  Personal Training Location Information
+                  Ask a Club About Personal Training
                 </Typography>
                 <Typography variant="body2" sx={{ mb: 3, color: alpha('#fff', 0.72) }}>
-                  Online PT inquiries are currently unavailable. Browse club locations and addresses in the directory.
+                  Choose a RED FITNESS club and ask about trainer availability or what to expect at your first assessment.
                 </Typography>
                 <Button
                   component={InquiryInfoLink}
                   href="/clubs"
+                  service="personalTraining"
                   variant="contained"
                   size="large"
                   endIcon={<Iconify icon="solar:arrow-right-up-bold" />}
                   sx={{ borderRadius: 0, bgcolor: RED, '&:hover': { bgcolor: RED_DARK } }}
                 >
-                  View Club Directory
+                  Ask About Personal Training
                 </Button>
               </Box>
             </m.div>
