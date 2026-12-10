@@ -1,10 +1,10 @@
 // @ts-check
 import { articlePath, articles, getArticle } from '../content/articles/index.mjs';
-import { authorPath, authors, getAuthor } from '../content/articles/authors.mjs';
+import { authorPath, authors, getAuthor, RED_FITNESS_LOGO } from '../content/articles/authors.mjs';
 
 export const SITE_ORIGIN = 'https://www.redfitness.co.id';
 export const SITE_NAME = 'RED FITNESS';
-export const SITE_LOGO = `${SITE_ORIGIN}/logo/logo_full.svg`;
+export const SITE_LOGO = SITE_ORIGIN + RED_FITNESS_LOGO;
 export const SOCIAL_IMAGE = `${SITE_ORIGIN}/logo/favicon.png`;
 
 const publicPages = new Map([

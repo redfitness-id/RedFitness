@@ -50,6 +50,8 @@ test('article bylines and profile schema share the verified Organization identit
   const identity = editorialSchema(profile).mainEntity;
   assert.equal(identity['@type'], 'Organization');
   assert.equal(identity.url, SITE_ORIGIN + '/authors/red-fitness');
+  assert.equal(identity.logo, SITE_ORIGIN + '/assets/Asset%201.webp');
+  assert.ok(existsSync(new URL('../public' + author.image, import.meta.url)));
   assert.equal(editorialSchema(profile)['@type'], 'ProfilePage');
   for (const article of articles) {
     const schema = editorialSchema(getPublicMetadata(articlePath(article.slug)));

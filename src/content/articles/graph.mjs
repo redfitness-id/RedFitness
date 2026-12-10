@@ -61,6 +61,7 @@ export const articlesByAuthor = author => articles.filter(article => authors[art
 /** @param {string[]} publicPaths */
 export function buildLinkCoverage(publicPaths) {
   const known = new Set(publicPaths);
+  if (known.size !== publicPaths.length) throw new Error('Duplicate public editorial URL');
   const articleUrls = articles.map(article => articlePath(article.slug));
   const guideEdges = Object.entries(commercialGuides).map(([from, slug]) => [from, articlePath(slug)]);
   const edges = [

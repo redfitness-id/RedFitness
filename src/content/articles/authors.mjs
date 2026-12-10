@@ -1,5 +1,7 @@
 // @ts-check
 
+export const RED_FITNESS_LOGO = '/assets/Asset%201.webp';
+
 /**
  * @typedef {{
  *   slug: string,
@@ -20,7 +22,7 @@ export const authors = {
     type: 'Organization',
     role: 'Penerbit Panduan Latihan',
     biography: 'RED FITNESS menerbitkan panduan tentang cara memilih klub dan membership, menyiapkan sesi Personal Training atau Pilates, serta menggunakan jadwal kelas dan direktori klub.',
-    image: '/logo/logo_full.svg',
+    image: RED_FITNESS_LOGO,
   },
 };
 

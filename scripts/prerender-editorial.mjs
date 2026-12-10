@@ -77,12 +77,12 @@ export async function renderEditorialHtml(shell, path) {
   if (!shell.includes(root) || !titlePattern.test(shell)) throw new Error('Unexpected editorial HTML shell');
 
   const schema = editorialSchema(metadata);
-  const head = renderToStaticMarkup(h('title', null, metadata.title))
+  const head = renderToStaticMarkup(h('style', null, fallbackStyle))
+    + renderToStaticMarkup(h('title', null, metadata.title))
     + renderToStaticMarkup(h('meta', { name: 'description', content: metadata.description, 'data-rh': 'true' }))
     + renderToStaticMarkup(h('link', { rel: 'canonical', href: metadata.canonical, 'data-rh': 'true' }))
     + (schema ? `<script type="application/ld+json" data-rh="true">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>` : '');
   const content = renderToStaticMarkup(h('div', { className: 'editorial-static' },
-    h('style', null, fallbackStyle),
     path !== '/articles' && h('nav', { 'aria-label': 'Panduan latihan' }, anchor('/articles', '← Semua artikel')),
     h('main', null, await editorialBody(metadata))));
 
