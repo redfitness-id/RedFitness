@@ -5,7 +5,7 @@ const base = new URL(process.env.ARTICLES_TEST_URL || 'http://127.0.0.1:4199').o
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
 
 (async () => {
-  const { articlePath, articles, rubrics } = await import('../src/content/articles/index.mjs');
+  const { articlePath, articles, getArticle, rubricPath, rubrics } = await import('../src/content/articles/index.mjs');
   const { SITE_ORIGIN } = await import('../src/seo/routes.mjs');
   const { articleLinks, commercialGuides } = await import('../src/content/articles/graph.mjs');
   const browser = await chromium.launch({ executablePath: process.env.ARTICLES_CHROMIUM_PATH });
@@ -55,19 +55,25 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
         assert.equal(await filter.getAttribute('aria-pressed'), 'true');
         const expected = articles.filter(article => article.rubric === key);
         assert.deepEqual(await cards.locator('h2').allTextContents(), expected.map(article => article.title));
-        assert.equal(new URL(page.url()).pathname, '/articles');
+        assert.equal(new URL(page.url()).pathname + '?rubric=' + new URL(page.url()).searchParams.get('rubric'), rubricPath(key));
       }
       await page.getByRole('button', { name: 'Semua', exact: true }).click();
       assert.equal(await cards.count(), articles.length);
       await noOverflow();
       if (process.env.ARTICLES_QA_DIR) await page.screenshot({ path: `${process.env.ARTICLES_QA_DIR}/hub-${width}.png` });
       for (const article of articles) {
-        const path = articlePath(article.slug);
+        const path = articlePath(article);
         const response = await open(path + '?utm_source=fixture&email=discard');
         assert.equal(response.status(), 200);
         await checkHead(path, article.description);
         await page.getByRole('heading', { name: article.title, exact: true, level: 1 }).waitFor();
-        const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+        const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(JSON.parse);
+        assert.equal(schemas.length, 2);
+        const schema = schemas.find(entry => entry['@type'] === 'Article');
+        const breadcrumbs = schemas.find(entry => entry['@type'] === 'BreadcrumbList');
+        assert.equal(breadcrumbs.itemListElement.at(-1).item, SITE_ORIGIN + path);
+        assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), SITE_ORIGIN + path);
+        assert.equal(await page.locator('main nav a').last().getAttribute('href'), rubricPath(article.rubric));
         assert.equal(schema['@type'], 'Article');
         assert.equal(schema.headline, article.title);
         assert.equal(schema.author.url, SITE_ORIGIN + '/authors/red-fitness');
@@ -85,11 +91,16 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
         await page.waitForFunction(() => document.documentElement.lang === 'en');
         assert.equal(await page.locator('script[type="application/ld+json"]').count(), 0);
       }
-      await open('/articles/' + articles[0].slug);
+      await open(articlePath(articles[0]));
       if (process.env.ARTICLES_QA_DIR) {
         await page.getByRole('heading', { level: 1, name: articles[0].title, exact: true }).waitFor();
         await page.screenshot({ path: `${process.env.ARTICLES_QA_DIR}/detail-${width}.png` });
       }
+      await page.locator('main nav').getByRole('link', { name: rubrics[articles[0].rubric] }).click();
+      await page.waitForURL(base + rubricPath(articles[0].rubric));
+      await page.getByRole('group', { name: 'Filter rubrik' }).getByRole('button', { name: rubrics[articles[0].rubric] }).waitFor();
+      assert.equal(await page.getByRole('group', { name: 'Filter rubrik' }).getByRole('button', { name: rubrics[articles[0].rubric] }).getAttribute('aria-pressed'), 'true');
+      await open(articlePath(articles[0]));
       await page.locator('main a[href="/authors/red-fitness"]').click();
       await page.waitForURL(base + '/authors/red-fitness');
       await checkHead('/authors/red-fitness');
@@ -97,14 +108,14 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
       assert.equal(await page.locator('main a[href^="/articles/"]').count(), articles.length);
       await noOverflow();
       if (process.env.ARTICLES_QA_DIR) await page.screenshot({ path: `${process.env.ARTICLES_QA_DIR}/author-${width}.png` });
-      for (const [destination, slug] of Object.entries(commercialGuides)) {
+      for (const [destination, id] of Object.entries(commercialGuides)) {
         await open(destination);
-        const promo = page.locator(`main a[href="${articlePath(slug)}"]`);
+        const promo = page.locator(`main a[href="${articlePath(getArticle(id))}"]`);
         await promo.click();
-        await page.waitForURL(base + articlePath(slug));
-        await checkHead(articlePath(slug));
+        await page.waitForURL(base + articlePath(getArticle(id)));
+        await checkHead(articlePath(getArticle(id)));
       }
-      await open('/articles/unknown');
+      await open('/articles/gym-membership/a9999/unknown');
       await page.getByRole('heading', { name: 'Artikel tidak ditemukan' }).waitFor();
       assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
       assert.equal(await page.locator('link[rel="canonical"]').count(), 0);

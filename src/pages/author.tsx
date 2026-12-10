@@ -26,8 +26,8 @@ export default function AuthorPage() {
             <Typography component="h2" variant="h5" sx={{ mt: 5 }}>Artikel oleh {author.name}</Typography>
             <Stack component="ul" spacing={1.5} sx={{ pl: 2.5 }}>
               {articlesByAuthor(author).map(article => (
-                <li key={article.slug}>
-                  <Link component={RouterLink} to={articlePath(article.slug)} sx={{ color: '#ff8486' }}>{article.title}</Link>
+                <li key={article.articleId}>
+                  <Link component={RouterLink} to={articlePath(article)} sx={{ color: '#ff8486' }}>{article.title}</Link>
                 </li>
               ))}
             </Stack>

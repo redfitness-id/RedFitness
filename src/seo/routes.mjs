@@ -1,5 +1,6 @@
 // @ts-check
-import { articlePath, articles, getArticle } from '../content/articles/index.mjs';
+import { articlePath, articles, getArticleByPath } from '../content/articles/index.mjs';
+import { editorialUpdate } from '../content/articles/dates.mjs';
 import { authorPath, authors, getAuthor, RED_FITNESS_LOGO } from '../content/articles/authors.mjs';
 
 export const SITE_ORIGIN = 'https://www.redfitness.co.id';
@@ -58,7 +59,7 @@ const publicPages = new Map([
 export function getPublicMetadata(pathname) {
   // Match React Router's case-insensitive paths and optional trailing slash.
   const path = pathname.replace(/\/+$/, '').toLowerCase() || '/';
-  const article = path.startsWith('/articles/') ? getArticle(path.slice('/articles/'.length)) : undefined;
+  const article = path.startsWith('/articles/') ? getArticleByPath(path) : undefined;
   const author = path.startsWith('/authors/') ? getAuthor(path.slice('/authors/'.length)) : undefined;
   const metadata = article ? { title: `${article.title} | RED FITNESS`, description: article.description }
     : author ? { title: `${author.name} | Profil Penulis Panduan Latihan`, description: author.biography }
@@ -69,7 +70,7 @@ export function getPublicMetadata(pathname) {
 }
 
 export function editorialPaths() {
-  return ['/articles', ...articles.map(article => articlePath(article.slug)),
+  return ['/articles', ...articles.map(articlePath),
     ...Object.values(authors).map(author => authorPath(author.slug))];
 }
 
@@ -79,7 +80,11 @@ export function publicPaths() {
 
 export function buildSitemap() {
   const paths = publicPaths();
-  const urls = paths.map(path => `  <url><loc>${SITE_ORIGIN}${path}</loc></url>`);
+  const urls = paths.map(path => {
+    const article = getArticleByPath(path);
+    const lastmod = article && editorialUpdate(article);
+    return `  <url><loc>${SITE_ORIGIN}${path}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`;
+  });
 
   return ['<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

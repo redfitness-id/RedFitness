@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 // eslint-disable-next-line import/extensions -- Explicit ESM path shared with Vite and Node.
 import { getPublicMetadata, SITE_NAME, SITE_ORIGIN, SOCIAL_IMAGE } from './routes.mjs';
 
-import { editorialSchema, organization } from './editorial-schema.mjs';
+import { breadcrumbSchema, editorialSchema, organization } from './editorial-schema.mjs';
 
 export default function RouteSeo() {
   const { pathname } = useLocation();
@@ -43,6 +43,7 @@ export default function RouteSeo() {
       <meta name="twitter:image" content={socialImage} />
       {!article && <meta name="twitter:image:alt" content="RED FITNESS logo" />}
       {schema && <script type="application/ld+json">{JSON.stringify(schema)}</script>}
+      {article && <script type="application/ld+json">{JSON.stringify(breadcrumbSchema(article))}</script>}
     </Helmet>
   );
 }

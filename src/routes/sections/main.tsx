@@ -68,7 +68,7 @@ export const mainRoutes = [
       { path: 'career', element: <CareerPage /> },
       { path: 'timetable', element: <TimetablePage /> },
       { path: 'articles', element: <ArticlesPage /> },
-      { path: 'articles/:slug', element: <ArticlePage /> },
+      { path: 'articles/:rubric/:id/:slug', element: <ArticlePage /> },
       { path: 'authors/:slug', element: <AuthorPage /> },
       { path: 'clubs', element: <ClubsPage /> },
       { path: 'pilates-performer', element: <PilatesPerformerPage /> },

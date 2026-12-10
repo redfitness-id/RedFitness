@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Container from '@mui/material/Container';
@@ -7,13 +6,14 @@ import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
-import { articlePath, articles, rubrics } from 'src/content/articles/index.mjs';
+import { articlePath, articles, rubrics, rubricSlugs } from 'src/content/articles/index.mjs';
 
 type Rubric = keyof typeof rubrics;
 const filterOptions = Object.entries(rubrics) as [Rubric, string][];
 
 export default function ArticlesPage() {
-  const [rubric, setRubric] = useState<Rubric | ''>('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rubric = filterOptions.find(([key]) => rubricSlugs[key] === searchParams.get('rubric'))?.[0] ?? '';
   const visibleArticles = rubric ? articles.filter(article => article.rubric === rubric) : articles;
 
   return (
@@ -40,7 +40,12 @@ export default function ArticlesPage() {
               type="button"
               label={label}
               aria-pressed={rubric === value}
-              onClick={() => setRubric(value as Rubric | '')}
+              onClick={() => {
+                const next = new URLSearchParams(searchParams);
+                if (value) next.set('rubric', rubricSlugs[value as Rubric]);
+                else next.delete('rubric');
+                setSearchParams(next, { preventScrollReset: true });
+              }}
               sx={{
                 borderRadius: 1,
                 minHeight: 36,
@@ -59,12 +64,12 @@ export default function ArticlesPage() {
         </Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' }, gap: 3 }}>
           {visibleArticles.map(article => (
-            <Box key={article.slug} component="article" sx={{ bgcolor: '#111', border: '1px solid #292929', overflow: 'hidden' }}>
+            <Box key={article.articleId} component="article" sx={{ bgcolor: '#111', border: '1px solid #292929', overflow: 'hidden' }}>
               <Box component="img" loading="lazy" src={article.image} alt="" sx={{ width: 1, aspectRatio: '16 / 8', display: 'block', objectFit: 'cover' }} />
               <Box sx={{ p: 3 }}>
                 <Typography variant="overline" sx={{ color: '#ff777a' }}>{rubrics[article.rubric]}</Typography>
                 <Typography variant="h5" component="h2" sx={{ mt: 0.5, mb: 1 }}>
-                  <Link component={RouterLink} to={articlePath(article.slug)} color="inherit" underline="hover">
+                  <Link component={RouterLink} to={articlePath(article)} color="inherit" underline="hover">
                     {article.title}
                   </Link>
                 </Typography>

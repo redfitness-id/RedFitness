@@ -1,12 +1,54 @@
 {
+  "redirects": [
+    {
+      "source": "/articles/pertanyaan-sebelum-daftar-membership-gym",
+      "destination": "/articles/gym-membership/a0001/pertanyaan-sebelum-daftar-membership-gym",
+      "permanent": true
+    },
+    {
+      "source": "/articles/cara-memilih-gym-dekat-rumah-atau-kantor",
+      "destination": "/articles/gym-near-you/a0002/cara-memilih-gym-dekat-rumah-atau-kantor",
+      "permanent": true
+    },
+    {
+      "source": "/articles/persiapan-sesi-pertama-personal-trainer",
+      "destination": "/articles/personal-training/a0003/persiapan-sesi-pertama-personal-trainer",
+      "permanent": true
+    },
+    {
+      "source": "/articles/persiapan-reformer-pilates-pertama",
+      "destination": "/articles/pilates-studio/a0004/persiapan-reformer-pilates-pertama",
+      "permanent": true
+    },
+    {
+      "source": "/articles/cara-baca-jadwal-kelas-gym",
+      "destination": "/articles/classes-programs/a0005/cara-baca-jadwal-kelas-gym",
+      "permanent": true
+    },
+    {
+      "source": "/articles/rencana-gym-minggu-pertama-untuk-pemula",
+      "destination": "/articles/fitness-goals-workouts/a0006/rencana-gym-minggu-pertama-untuk-pemula",
+      "permanent": true
+    },
+    {
+      "source": "/articles/catatan-latihan-dan-hari-istirahat",
+      "destination": "/articles/wellness-recovery/a0007/catatan-latihan-dan-hari-istirahat",
+      "permanent": true
+    },
+    {
+      "source": "/articles/rutinitas-gym-untuk-pekerja-kantoran",
+      "destination": "/articles/lifestyle-fitness-trends/a0008/rutinitas-gym-untuk-pekerja-kantoran",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/articles",
       "destination": "/articles.html"
     },
     {
-      "source": "/articles/:slug",
-      "destination": "/articles/:slug.html"
+      "source": "/articles/:rubric/:id/:slug",
+      "destination": "/articles/:rubric/:id/:slug.html"
     },
     {
       "source": "/authors/:slug",

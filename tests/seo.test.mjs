@@ -7,7 +7,7 @@ import { articlePath, articles } from '../src/content/articles/index.mjs';
 const publicPaths = [
   '/', '/membership', '/personal-training', '/clubs', '/classes', '/timetable',
   '/highligth', '/career', '/pilates-performer', '/red-seitai', '/articles',
-  ...articles.map(article => articlePath(article.slug)),
+  ...articles.map(articlePath),
   '/authors/red-fitness',
 ];
 

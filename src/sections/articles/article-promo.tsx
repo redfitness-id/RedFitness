@@ -9,8 +9,8 @@ import { articlePath, getArticle } from 'src/content/articles/index.mjs';
 import { commercialGuides } from 'src/content/articles/graph.mjs';
 
 export default function ArticlePromo({ page }: { page: keyof typeof commercialGuides }) {
-  const slug = commercialGuides[page];
-  const article = getArticle(slug);
+  const id = commercialGuides[page];
+  const article = getArticle(id);
   if (!article) return null;
 
   return (
@@ -20,7 +20,7 @@ export default function ArticlePromo({ page }: { page: keyof typeof commercialGu
           <Typography component="h2" variant="overline" sx={{ display: 'block', color: '#c9c9c9', mb: 0.5 }}>
             Panduan latihan
           </Typography>
-          <Link component={RouterLink} to={articlePath(slug)} color="inherit" variant="h6" underline="always">
+          <Link component={RouterLink} to={articlePath(article)} color="inherit" variant="h6" underline="always">
             {article.title}
           </Link>
         </Box>

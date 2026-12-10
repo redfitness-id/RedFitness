@@ -1,4 +1,6 @@
 // @ts-check
+import { articleBreadcrumbs } from '../content/articles/breadcrumbs.mjs';
+import { editorialUpdate } from '../content/articles/dates.mjs';
 import { authorPath, authors } from '../content/articles/authors.mjs';
 import { getPublicMetadata, SITE_LOGO, SITE_NAME, SITE_ORIGIN } from './routes.mjs';
 
@@ -27,6 +29,7 @@ function authorIdentity(author) {
 /** @param {NonNullable<ReturnType<typeof getPublicMetadata>>} metadata */
 export function editorialSchema({ article, author, canonical, description, language }) {
   if (article) {
+    const updated = editorialUpdate(article);
     const identity = authorIdentity(authors[article.authorId]);
     return {
       '@context': 'https://schema.org',
@@ -40,7 +43,7 @@ export function editorialSchema({ article, author, canonical, description, langu
       author: identity,
       publisher: identity['@id'] === organization['@id'] ? { '@id': organization['@id'] } : organization,
       ...(article.datePublished && { datePublished: article.datePublished }),
-      ...(article.dateModified && { dateModified: article.dateModified }),
+      ...(updated && { dateModified: updated }),
     };
   }
   if (author) {
@@ -53,4 +56,18 @@ export function editorialSchema({ article, author, canonical, description, langu
     };
   }
   return undefined;
+}
+
+/** @param {(typeof import('../content/articles/index.mjs').articles)[number]} article */
+export function breadcrumbSchema(article) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: articleBreadcrumbs(article).map(({ label, path }, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: label,
+      item: SITE_ORIGIN + path,
+    })),
+  };
 }
