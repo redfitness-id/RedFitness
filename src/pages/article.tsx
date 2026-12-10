@@ -35,7 +35,12 @@ export default function ArticlePage() {
   return (
     <Box sx={{ bgcolor: '#080808', color: '#fff' }}>
       <Container maxWidth="md" component="article" sx={{ py: { xs: 4, md: 8 }, pr: { xs: 8, lg: 3 } }}>
-        <Breadcrumbs aria-label="Jejak navigasi" sx={{ color: '#cbcbcb', fontSize: '0.875rem' }} separator="›">
+        <Breadcrumbs aria-label="Jejak navigasi" separator="›" sx={{
+          color: '#cbcbcb',
+          fontSize: '0.875rem',
+          '& .MuiBreadcrumbs-li:last-child': { flexBasis: { xs: '100%', sm: 'auto' } },
+          '& .MuiBreadcrumbs-separator:nth-last-child(2)': { display: { xs: 'none', sm: 'flex' } },
+        }}>
           {articleBreadcrumbs(article).map(({ label, path }, index, crumbs) =>
             index === crumbs.length - 1 ? (
               <Typography key={path} component="span" variant="body2" aria-current="page">{label}</Typography>
