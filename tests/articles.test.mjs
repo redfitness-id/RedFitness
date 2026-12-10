@@ -4,6 +4,7 @@ import test from 'node:test';
 import { articlePath, articles, rubrics } from '../src/content/articles/index.mjs';
 import { authorPath, authors, getAuthor } from '../src/content/articles/authors.mjs';
 import { articleLinks, articlesByAuthor, buildLinkCoverage, commercialGuides, relatedArticleIds } from '../src/content/articles/graph.mjs';
+import { editorialUpdate } from '../src/content/articles/dates.mjs';
 import { articleRedirects } from '../src/content/articles/redirects.mjs';
 import { articleAnalytics } from '../src/content/articles/identity.mjs';
 import { articleBreadcrumbs } from '../src/content/articles/breadcrumbs.mjs';
@@ -64,7 +65,9 @@ test('article bylines and profile schema share the verified Organization identit
     assert.deepEqual(schema.author, identity);
     assert.equal(schema.publisher['@id'], identity['@id']);
     assert.equal(articleLinks(article).author, author);
-    for (const field of ['datePublished', 'dateModified', 'reviewedBy']) assert.equal(schema[field], undefined);
+    assert.equal(schema.datePublished, article.datePublished);
+    assert.equal(schema.dateModified, editorialUpdate(article));
+    assert.equal(schema.reviewedBy, undefined);
   }
   assert.equal(getPublicMetadata('/authors/unknown'), undefined);
 });
@@ -96,6 +99,7 @@ test('verified date fixtures stay consistent across semantic HTML, schema and si
   const article = articles[0];
   const path = articlePath(article);
   const shell = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const { datePublished, dateModified } = article;
   try {
     article.datePublished = '2026-01-03';
     article.dateModified = article.datePublished;
@@ -111,7 +115,9 @@ test('verified date fixtures stay consistent across semantic HTML, schema and si
     assert.match(html, /"dateModified":"2026-01-08"/);
     assert.ok(buildSitemap().includes(`<loc>${SITE_ORIGIN}${path}</loc><lastmod>2026-01-08</lastmod>`));
   } finally {
-    delete article.datePublished;
-    delete article.dateModified;
+    if (datePublished === undefined) delete article.datePublished;
+    else article.datePublished = datePublished;
+    if (dateModified === undefined) delete article.dateModified;
+    else article.dateModified = dateModified;
   }
 });
