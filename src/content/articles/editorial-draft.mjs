@@ -1,5 +1,14 @@
 // @ts-check
 
+/**
+ * @typedef {{
+ *   id: string,
+ *   articles: import('./index.mjs').Article[],
+ *   authors: Record<string, import('./authors.mjs').Author>,
+ *   history: Record<string, { rubricSlug: string, keywordSlug: string, datePublished?: string, dateModified?: string }>
+ * }} EditorialSnapshot
+ */
+
 /** @param {string} url */
 export function isEditorialImage(url) {
   if (/^\/(assets|logo)\/[a-zA-Z0-9_/% .-]+$/.test(url) && !url.includes('..')) return true;

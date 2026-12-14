@@ -105,9 +105,9 @@ function prepare(request, date) {
   const used = new Set(articles.flatMap(article => [article.authorId, article.reviewedByAuthorId].filter(Boolean)));
   for (const id of Object.keys(authors)) if (!used.has(id)) delete authors[id];
   const coverage = buildLinkCoverage(publicPaths());
-  writeFileSync(snapshotFile, `// Generated from an approved editorial request.\nexport default ${JSON.stringify({
+  writeFileSync(snapshotFile, `// Generated from an approved editorial request.\nexport default /** @type {import('./editorial-draft.mjs').EditorialSnapshot} */ (${JSON.stringify({
     id: request.id, articles, authors, history,
-  }, null, 2)};\n`);
+  }, null, 2)});\n`);
   console.log(`Prepared ${request.operation} for ${request.article_id} in ${request.id}. Validated ${coverage.linkCount} links. Review and build before release.`);
 }
 
