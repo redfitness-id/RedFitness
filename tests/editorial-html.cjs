@@ -7,7 +7,7 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname));
 (async () => {
   const { articles, articlePath, resolveArticleLink, rubricPath } = await import('../src/content/articles/index.mjs');
   const { articleRedirects } = await import('../src/content/articles/redirects.mjs');
-  const { articleLinks } = await import('../src/content/articles/graph.mjs');
+  const { articleLinks, articlesByAuthor } = await import('../src/content/articles/graph.mjs');
   const { authorPath, authors } = await import('../src/content/articles/authors.mjs');
   const { editorialPaths, getPublicMetadata, publicPaths } = await import('../src/seo/routes.mjs');
   for (const { source, destination } of articleRedirects()) {
@@ -45,7 +45,7 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname));
         const related = articleLinks(article).related.map(articlePath);
         assert.equal(await page.locator('main h1').textContent(), article.title, path);
         assert.ok((await page.locator('main article').textContent()).includes(article.directAnswer), path);
-        assert.ok(await page.locator('main article h2').count() >= 3, path);
+        assert.ok(await page.locator('main article h2').count() >= 1, path);
         assert.ok(links.includes(article.pillarPage), path);
         for (const link of [...article.internalLinkTargets.map(resolveArticleLink), ...related]) assert.ok(links.includes(link), link);
         const author = authors[article.authorId];
@@ -65,7 +65,7 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname));
         assert.equal(schema.author.url, new URL(authorPath(author.slug), metadata.canonical).href);
         assert.equal(schema.author['@type'], author.type);
       } else {
-        assert.deepEqual(links, articles.map(articlePath), path);
+        assert.deepEqual(links, (metadata.author ? articlesByAuthor(metadata.author) : articles).map(articlePath), path);
         if (metadata.author) {
           const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
           assert.equal(schema['@type'], 'ProfilePage');

@@ -40,6 +40,8 @@ const AdminClubsPage = lazy(() => import('src/pages/admin/clubs'));
 const AdminClassesPage = lazy(() => import('src/pages/admin/classes'));
 const AdminSchedulesPage = lazy(() => import('src/pages/admin/schedules'));
 const AdminBannersPage = lazy(() => import('src/pages/admin/banners'));
+const AdminArticlesPage = lazy(() => import('src/pages/admin/articles'));
+const AdminAuthorsPage = lazy(() => import('src/pages/admin/authors'));
 const AdminContentPage = lazy(() => import('src/pages/admin/content'));
 const AdminRegistrationsPage = lazy(() => import('src/pages/admin/registrations'));
 
@@ -118,6 +120,8 @@ export const mainRoutes = [
           { path: 'classes', element: <AdminClassesPage /> },
           { path: 'schedules', element: <AdminSchedulesPage /> },
           { path: 'banners', element: <AdminBannersPage /> },
+          { path: 'articles', element: <AdminArticlesPage /> },
+          { path: 'authors', element: <AdminAuthorsPage /> },
           { path: 'content', element: <AdminContentPage /> },
           { path: 'registrations', element: <AdminRegistrationsPage /> },
         ],

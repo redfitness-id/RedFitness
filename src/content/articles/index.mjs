@@ -1,4 +1,5 @@
 // @ts-check
+import publishedSnapshot from './published-snapshot.mjs';
 
 export const rubrics = {
   membership: 'Gym & Membership',
@@ -52,7 +53,7 @@ export const rubricPath = rubric => `/articles?rubric=${rubricSlugs[rubric]}`;
  */
 
 /** @type {Article[]} */
-export const articles = [
+const repositoryArticles = [
   {
     articleId: 'a0001',
     rubricSlug: 'gym-membership',
@@ -379,6 +380,8 @@ Bawa satu contoh pekan kerja normal dan satu pekan sibuk ketika berbicara dengan
 `,
   },
 ];
+
+export const articles = publishedSnapshot?.articles ?? repositoryArticles;
 
 // Canonical URL segments are explicit and remain fixed when editorial titles,
 // targeting, or rubric assignments change. Update them only in an approved migration.

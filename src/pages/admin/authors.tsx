@@ -1,0 +1,101 @@
+import { useEffect, useState } from 'react';
+import { Alert, Box, Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import { supabase } from 'src/utils/supabase';
+import EditorialAccess from 'src/sections/admin-editorial/access';
+import { articles, articlePath } from 'src/content/articles/index.mjs';
+import { authors as publicAuthors } from 'src/content/articles/authors.mjs';
+import { isEditorialImage } from 'src/content/articles/editorial-draft.mjs';
+
+type Author = (typeof publicAuthors)[string];
+type Row = { author_id: string; revision: number; document: Author };
+const empty: Author = { slug: '', name: '', type: 'Person', role: '', biography: '', image: '' };
+
+function AuthorEditor() {
+  const [rows, setRows] = useState<Row[]>([]);
+  const [selected, setSelected] = useState<Row | null>(null);
+  const [draft, setDraft] = useState(empty);
+  const [message, setMessage] = useState('');
+  const [failure, setFailure] = useState('');
+  const [busy, setBusy] = useState(true);
+  const [ready, setReady] = useState(false);
+
+  async function load() {
+    const { data, error } = await supabase.from('editorial_authors').select('author_id,document,revision').order('author_id');
+    if (error) throw error;
+    setRows(data as Row[]);
+    setReady(true);
+  }
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setFailure('');
+    setMessage('');
+    try { await action(); }
+    catch (error) { setFailure((error as Error).message || 'The author request failed.'); }
+    finally { setBusy(false); }
+  }
+
+  useEffect(() => { void run(load); }, []);
+
+  function open(row: Row | null) {
+    setSelected(row);
+    setDraft(row ? { ...row.document, slug: row.author_id } : empty);
+  }
+
+  async function save() {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(draft.slug)
+      || !draft.name.trim() || !draft.role.trim() || !draft.biography.trim()) {
+      throw new Error('Enter a lowercase profile slug, name, role, and biography.');
+    }
+    if (draft.image && !isEditorialImage(draft.image)) throw new Error('Use a public HTTPS image URL or repository asset.');
+    const table = supabase.from('editorial_authors');
+    const result = await (selected
+      ? table.update({ document: draft }).eq('author_id', selected.author_id).eq('revision', selected.revision)
+      : table.insert({ author_id: draft.slug, document: draft })).select('author_id,document,revision').maybeSingle();
+    if (result.error) throw result.error;
+    if (!result.data) throw new Error('This profile changed in another session. Reload and reopen it.');
+    open(result.data as Row);
+    await load();
+    setMessage('Author saved. The profile is included when a linked article is published.');
+  }
+
+  const fields = { slug: 'Profile slug', name: 'Display name', role: 'Editorial role', biography: 'Biography', image: 'Profile image URL' } as const;
+  const linked = articles.filter(article => article.authorId === selected?.author_id);
+
+  return (
+    <Stack spacing={2.5}>
+      <Typography variant="h4">Authors</Typography>
+      {failure && <Alert severity="error">{failure}</Alert>}
+      {message && <Alert severity="success">{message}</Alert>}
+      <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1}>
+        <Button disabled={busy || !ready} variant="contained" onClick={() => open(null)}>New author</Button>
+        {rows.map(row => <Button key={row.author_id} variant="outlined" disabled={busy} onClick={() => open(row)}>{row.document.name}</Button>)}
+      </Stack>
+      {!ready && <Button disabled={busy} onClick={() => void run(load)}>Reload author data</Button>}
+      {ready && <Paper sx={{ p: 2.5 }}>
+        <Stack spacing={2}>
+          <Typography variant="h6">{selected ? `Edit ${selected.author_id}` : 'New author'}</Typography>
+          <TextField select label="Identity type" value={draft.type} disabled={selected?.author_id === 'red-fitness'}
+            onChange={event => setDraft({ ...draft, type: event.target.value as Author['type'] })}>
+            <MenuItem value="Person">Person</MenuItem>
+            <MenuItem value="Organization">Organization</MenuItem>
+          </TextField>
+          {(Object.keys(fields) as (keyof typeof fields)[]).map(key => (
+            <TextField key={key} label={fields[key]} value={draft[key] ?? ''} disabled={key === 'slug' && Boolean(selected)}
+              multiline={key === 'biography'} minRows={key === 'biography' ? 3 : undefined}
+              onChange={event => setDraft({ ...draft, [key]: event.target.value })} />
+          ))}
+          {draft.image && isEditorialImage(draft.image) && <Box component="img" src={draft.image} alt="Profile preview" sx={{ maxWidth: 180, maxHeight: 140 }} />}
+          {linked.length > 0 && <Box><Typography variant="subtitle2">Live articles</Typography>
+            {linked.map(article => <Typography key={article.articleId}><a href={articlePath(article)}>{article.title}</a></Typography>)}
+          </Box>}
+          <Button variant="contained" disabled={busy} onClick={() => void run(save)}>Save author</Button>
+        </Stack>
+      </Paper>}
+    </Stack>
+  );
+}
+
+export default function AdminAuthorsPage() {
+  return <EditorialAccess><AuthorEditor /></EditorialAccess>;
+}

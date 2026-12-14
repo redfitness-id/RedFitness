@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildSitemap, getPublicMetadata, SITE_ORIGIN } from '../src/seo/routes.mjs';
+import { authorPath, authors } from '../src/content/articles/authors.mjs';
 import { articlePath, articles } from '../src/content/articles/index.mjs';
 
 const publicPaths = [
   '/', '/membership', '/personal-training', '/clubs', '/classes', '/timetable',
   '/highligth', '/career', '/pilates-performer', '/red-seitai', '/articles',
   ...articles.map(articlePath),
-  '/authors/red-fitness',
+  ...Object.values(authors).map(author => authorPath(author.slug)),
 ];
 
 test('sitemap contains exactly the confirmed public canonical URLs once', () => {

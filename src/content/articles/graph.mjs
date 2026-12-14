@@ -66,6 +66,11 @@ export function buildLinkCoverage(publicPaths) {
   if (new Set(articles.map(article => article.articleId)).size !== articles.length) {
     throw new Error('Duplicate article ID');
   }
+  for (const field of /** @type {const} */ (['title', 'description', 'primaryKeyword'])) {
+    if (new Set(articles.map(article => article[field].trim().toLowerCase())).size !== articles.length) {
+      throw new Error(`Duplicate editorial ${field}`);
+    }
+  }
   const guideEdges = Object.entries(commercialGuides).map(([from, id]) => {
     const guide = getArticle(id);
     if (!guide) throw new Error(`Unknown guide: ${id}`);
@@ -81,7 +86,7 @@ export function buildLinkCoverage(publicPaths) {
   for (const [id, author] of Object.entries(authors)) {
     const works = articlesByAuthor(author);
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(author.slug) || !author.name.trim() || !author.role.trim()
-      || !author.biography.trim() || !works.length) throw new Error(`Invalid or unused author: ${id}`);
+      || !author.biography.trim() || (!works.length && !articles.some(article => article.reviewedByAuthorId === id))) throw new Error(`Invalid or unused author: ${id}`);
     edges.push([authorPath(author.slug), '/articles']);
     for (const work of works) edges.push([authorPath(author.slug), articlePath(work)]);
   }

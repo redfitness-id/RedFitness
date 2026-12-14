@@ -7,7 +7,7 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
 (async () => {
   const { articlePath, articles, getArticle, rubricPath, rubrics } = await import('../src/content/articles/index.mjs');
   const { SITE_ORIGIN } = await import('../src/seo/routes.mjs');
-  const { articleLinks, commercialGuides } = await import('../src/content/articles/graph.mjs');
+  const { articleLinks, articlesByAuthor, commercialGuides } = await import('../src/content/articles/graph.mjs');
   const browser = await chromium.launch({ executablePath: process.env.ARTICLES_CHROMIUM_PATH });
   try {
     for (const width of [1440, 390]) {
@@ -76,8 +76,9 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
         assert.equal(await page.locator('main nav a').last().getAttribute('href'), rubricPath(article.rubric));
         assert.equal(schema['@type'], 'Article');
         assert.equal(schema.headline, article.title);
-        assert.equal(schema.author.url, SITE_ORIGIN + '/authors/red-fitness');
-        assert.equal(await page.locator('main a[href="/authors/red-fitness"]').textContent(), 'RED FITNESS');
+        const author = articleLinks(article).author;
+        assert.equal(schema.author.url, SITE_ORIGIN + '/authors/' + author.slug);
+        assert.equal(await page.locator(`main a[href="/authors/${author.slug}"]`).textContent(), author.name);
         assert.equal(schema.mainEntityOfPage['@id'], SITE_ORIGIN + path);
         const image = page.locator('main article img');
         await image.evaluate(node => node.decode());
@@ -105,7 +106,7 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
       await page.waitForURL(base + '/authors/red-fitness');
       await checkHead('/authors/red-fitness');
       await page.getByRole('heading', { level: 1, name: 'RED FITNESS', exact: true }).waitFor();
-      assert.equal(await page.locator('main a[href^="/articles/"]').count(), articles.length);
+      assert.equal(await page.locator('main a[href^="/articles/"]').count(), articlesByAuthor(articleLinks(articles[0]).author).length);
       await noOverflow();
       if (process.env.ARTICLES_QA_DIR) await page.screenshot({ path: `${process.env.ARTICLES_QA_DIR}/author-${width}.png` });
       for (const [destination, id] of Object.entries(commercialGuides)) {

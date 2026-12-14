@@ -1,4 +1,5 @@
 // @ts-check
+import publishedSnapshot from './published-snapshot.mjs';
 
 export const RED_FITNESS_LOGO = '/assets/Asset%201.webp';
 
@@ -15,7 +16,7 @@ export const RED_FITNESS_LOGO = '/assets/Asset%201.webp';
  */
 
 /** @type {Record<string, Author>} */
-export const authors = {
+const repositoryAuthors = {
   'red-fitness': {
     slug: 'red-fitness',
     name: 'RED FITNESS',
@@ -25,6 +26,8 @@ export const authors = {
     image: RED_FITNESS_LOGO,
   },
 };
+
+export const authors = publishedSnapshot?.authors ?? repositoryAuthors;
 
 /** @param {string} slug */
 export const authorPath = slug => `/authors/${slug}`;
