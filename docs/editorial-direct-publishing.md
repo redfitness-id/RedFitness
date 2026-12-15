@@ -1,0 +1,22 @@
+# Editorial direct publishing
+
+Editors can save drafts and submit for review. Publishers can release reviewed revisions. Admins can also assign editorial roles and unpublish. Existing admins keep their access. An assignment requires the user ID of an existing Supabase Auth account. Marketing uses the Articles sidebar. A release ID identifies failures and retries.
+
+## Owner setup
+
+1. Review and approve the additive SQL migration `20261216090000_editorial_direct_publishing.sql`. Apply it to the existing project and confirm the seeded eight articles are still present. The migration keeps the legacy manual workflow available while the application flag is off.
+2. Install a dedicated GitHub App on this repository only, with Contents write access. Protect `main` with a GitHub ruleset requiring review for ordinary changes, blocking force pushes and deletions, and permitting the dedicated GitHub App to push validated editorial commits. Keep the app key inaccessible to other repositories and workflows. Configure the commit author and email to identify the approved automation account.
+3. Deploy the `editorial-publish` Edge Function with JWT gateway verification disabled as specified in `supabase/config.toml`. Its user path forwards the caller's bearer token to Supabase for JWT and role validation. Its worker path additionally requires its own high-entropy secret. Leave `EDITORIAL_PUBLISH_ENABLED` unset until rollout.
+4. Configure the Edge Function secrets `EDITORIAL_DISPATCH_TOKEN` (a short-expiry credential restricted to this repository with Actions write) and `EDITORIAL_WORKER_SECRET` (at least 32 random bytes). Supabase injects its own URL and keys into the Edge Function.
+5. Configure GitHub Actions secrets `EDITORIAL_WORKER_SECRET` (same value as Edge), `EDITORIAL_GIT_APP_PRIVATE_KEY`, and `EDITORIAL_VERCEL_TOKEN` (team-scoped credential used for read-only project deployment queries). Configure GitHub variables `EDITORIAL_EDGE_URL`, `EDITORIAL_GIT_APP_ID`, `EDITORIAL_GIT_INSTALLATION_ID`, `EDITORIAL_GIT_AUTHOR`, `EDITORIAL_GIT_EMAIL`, `EDITORIAL_VERCEL_TEAM`, and `EDITORIAL_VERCEL_PROJECT`. The Edge URL is the full project URL ending in `/functions/v1/editorial-publish`. Keep `EDITORIAL_PUBLISH_ENABLED` unset in GitHub until rollout.
+6. Release the reviewed V3 application through the normal owner-approved release. Set the browser flag `VITE_EDITORIAL_DIRECT_PUBLISHING=true` as part of that build when the Edge Function and database migration are ready. The browser flag contains no secret. Confirm the article catalog, aliases, and the new `/editorial-release.json` marker on Production.
+7. Approve activation and set `EDITORIAL_PUBLISH_ENABLED=true` in GitHub and Edge. Assign Marketing roles from Authors Management. Verify the app's protected push and Vercel integration with the first owner-observed legitimate release.
+
+## Operation and recovery
+
+- The workflow runs only from `main`. The database accepts one active request at a time. An identical retry uses the same frozen request ID. Workflow jobs claim it atomically.
+- The browser can read status but cannot report an automated outcome. The worker checks the Production alias, READY state, exact Git SHA, snapshot ID, canonical article and sitemap before reporting success.
+- A failed build leaves Git and the previously published site unchanged. A failed Vercel deployment can leave a snapshot commit ahead of Production. Retry the same release before attempting a different one. If retry is blocked by a changed draft or the wrong Production baseline, have the owner recover the Git/Vercel release first. Unrelated production releases should wait until the editorial release has settled.
+- When a worker is interrupted and still shows Publishing, rerun the same GitHub Actions workflow run. Its stable run ID can reclaim its existing lease. Check Production and the recorded request before manual recovery. An administrator can disable future starts through the Edge and GitHub enable flags.
+- The validator prevents removing an article if other published articles still link to it. Update those links first. Unpublished historical canonical URLs render a small noindex page without the original article. Legacy aliases remain stable. Existing public author profile changes require a separate release review.
+- Only the public snapshot is committed. Drafts, worker secrets, and frozen request JSON stay out of Git. Publication dates use the Jakarta date at release preparation.

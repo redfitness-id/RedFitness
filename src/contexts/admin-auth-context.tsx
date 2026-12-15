@@ -26,11 +26,14 @@ import type { User } from '@supabase/supabase-js';
 // ON CONFLICT (page_key) DO NOTHING;
 
 export type AdminRole = 'admin' | 'schedule_manager';
+export type EditorialRole = 'admin' | 'editor' | 'publisher';
+export const directPublishing = import.meta.env.VITE_EDITORIAL_DIRECT_PUBLISHING === 'true';
 
 interface AdminAuthState {
   user: User | null;
   role: AdminRole | null;
   loading: boolean;
+  editorialRole: EditorialRole | null;
 }
 
 interface AdminAuthContextType extends AdminAuthState {
@@ -45,12 +48,20 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     user: null,
     role: null,
     loading: true,
+    editorialRole: null,
   });
 
   const fetchRole = async (userId: string): Promise<AdminRole | null> => {
     const { data } = await supabase.from('admin_profiles').select('role').eq('id', userId).single();
     return (data?.role as AdminRole) || null;
   };
+
+  async function fetchEditorialRole(role: AdminRole | null): Promise<EditorialRole | null> {
+    if (role === 'admin') return role;
+    if (!directPublishing) return null;
+    const { data } = await supabase.rpc('editorial_role');
+    return data === 'editor' || data === 'publisher' ? data : null;
+  }
 
   useEffect(() => {
     let currentUserId: string | null = null;
@@ -59,9 +70,9 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
       if (session?.user) {
         currentUserId = session.user.id;
         const role = await fetchRole(session.user.id);
-        setState({ user: session.user, role, loading: false });
+        setState({ user: session.user, role, editorialRole: await fetchEditorialRole(role), loading: false });
       } else {
-        setState({ user: null, role: null, loading: false });
+        setState({ user: null, role: null, editorialRole: null, loading: false });
       }
     });
 
@@ -85,10 +96,10 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
           }
           currentUserId = session.user.id;
           const role = await fetchRole(session.user.id);
-          setState({ user: session.user, role, loading: false });
+          setState({ user: session.user, role, editorialRole: await fetchEditorialRole(role), loading: false });
         } else {
           currentUserId = null;
-          setState({ user: null, role: null, loading: false });
+          setState({ user: null, role: null, editorialRole: null, loading: false });
         }
       }, 0);
     });
