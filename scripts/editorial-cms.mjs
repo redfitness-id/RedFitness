@@ -30,6 +30,11 @@ function cleanArticle(input) {
     if (typeof input[field] !== 'string' || !input[field].trim()) throw new Error(`Missing ${field}`);
     return [field, input[field]];
   }));
+  for (const field of ['seoTitle', 'imageAlt', 'imageCaption']) {
+    if (input[field] === undefined || input[field] === '') continue;
+    if (typeof input[field] !== 'string' || input[field].length > 300) throw new Error(`Invalid ${field}`);
+    if (input[field].trim()) result[field] = input[field].trim();
+  }
   if (!isEditorialImage(result.image)) throw new Error('Use a public HTTPS cover URL or repository asset');
   if (!['compare', 'prepare', 'plan'].includes(result.searchIntent)) throw new Error('Invalid search intent');
   for (const field of ['secondaryKeywords', 'relatedArticleIds']) {

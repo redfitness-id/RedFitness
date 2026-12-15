@@ -35,9 +35,9 @@ const date = (value, label) => value && h('p', null, label, ' ', h('time', { dat
 /** @param {NonNullable<ReturnType<typeof getPublicMetadata>>} metadata */
 async function editorialBody({ author, article, description }) {
   if (article) {
-    const { default: ReactMarkdown } = await import('react-markdown');
+    const [{ default: ReactMarkdown }, { default: remarkGfm }] = await Promise.all([import('react-markdown'), import('remark-gfm')]);
     // The library's legacy propTypes allow null even though its declared input is a string.
-    const Markdown = /** @type {import('react').ComponentType<{ children: string }>} */ (/** @type {unknown} */ (ReactMarkdown));
+    const Markdown = /** @type {import('react').ComponentType<{ children: string, remarkPlugins: unknown[] }>} */ (/** @type {unknown} */ (ReactMarkdown));
     const links = articleLinks(article);
     const reviewer = article.reviewedByAuthorId && authors[article.reviewedByAuthorId];
     return h('article', null,
@@ -53,9 +53,10 @@ async function editorialBody({ author, article, description }) {
       h('p', null, links.author.biography),
       date(article.datePublished, 'Diterbitkan:'), date(editorialUpdate(article), 'Terakhir diperbarui:'),
       reviewer && h('p', null, 'Ditinjau oleh ', anchor(authorPath(reviewer.slug), reviewer.name)),
-      h('img', { src: article.image, alt: '', className: 'editorial-cover' }),
+      h('img', { src: article.image, alt: article.imageAlt ?? '', className: 'editorial-cover' }),
+      article.imageCaption && h('p', null, article.imageCaption),
       h('p', { className: 'editorial-answer' }, article.directAnswer),
-      h(Markdown, { children: articleMarkdown(article) }),
+      h(Markdown, { children: articleMarkdown(article), remarkPlugins: [remarkGfm] }),
       h('p', null, anchor(links.pillar.href, links.pillar.label)),
       links.related.length > 0 && h('section', null, h('h2', null, 'Artikel terkait'), articleList(links.related)));
   }

@@ -21,7 +21,7 @@ function authorIdentity(author) {
     name: author.name,
     url,
     description: author.biography,
-    ...(author.image && { [author.type === 'Organization' ? 'logo' : 'image']: SITE_ORIGIN + author.image }),
+    ...(author.image && { [author.type === 'Organization' ? 'logo' : 'image']: new URL(author.image, SITE_ORIGIN).href }),
     ...(author.sameAs?.length && { sameAs: author.sameAs }),
   };
 }
@@ -36,7 +36,7 @@ export function editorialSchema({ article, author, canonical, description, langu
       '@type': 'Article',
       headline: article.title,
       description,
-      image: [SITE_ORIGIN + article.image],
+      image: [new URL(article.image, SITE_ORIGIN).href],
       url: canonical,
       mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
       inLanguage: language,

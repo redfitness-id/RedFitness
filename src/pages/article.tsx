@@ -1,5 +1,6 @@
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import Box from '@mui/material/Box';
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Button from '@mui/material/Button';
@@ -64,7 +65,8 @@ export default function ArticlePage() {
           {updated && <Typography variant="body2">Terakhir diperbarui: <time dateTime={updated}>{formatEditorialDate(updated)}</time></Typography>}
           {reviewer && <Typography variant="body2">Ditinjau oleh <Link component={RouterLink} to={authorPath(reviewer.slug)} color="inherit">{reviewer.name}</Link></Typography>}
         </Box>
-        <Box component="img" src={article.image} alt="" sx={{ display: 'block', width: 1, aspectRatio: '16 / 7', objectFit: 'cover', mt: 3 }} />
+        <Box component="img" src={article.image} alt={article.imageAlt ?? ''} sx={{ display: 'block', width: 1, aspectRatio: '16 / 7', objectFit: 'cover', mt: 3 }} />
+        {article.imageCaption && <Typography variant="caption" component="p" sx={{ mt: 1, color: '#ccc' }}>{article.imageCaption}</Typography>}
         <Typography sx={{ mt: 3, p: 2.5, borderLeft: '3px solid #DF2026', bgcolor: '#171111', lineHeight: 1.7 }}>
           {article.directAnswer}
         </Typography>
@@ -76,7 +78,8 @@ export default function ArticlePage() {
           '& li': { mb: 0.75 },
           '& ul, & ol': { pl: 3 },
         }}>
-          <ReactMarkdown components={{
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={{
+            table: ({ children }) => <Box sx={{ overflowX: 'auto' }}><table>{children}</table></Box>,
             a: ({ href, children }) => {
               if (!href) return <>{children}</>;
               return href.startsWith('/') ? (

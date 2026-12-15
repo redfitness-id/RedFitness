@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Box, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText,
-  Typography, Button, Avatar, Stack, CircularProgress,
+  Typography, Button, Avatar, Stack, CircularProgress, useMediaQuery,
 } from '@mui/material';
 import Iconify from 'src/components/iconify';
+import { allowEditorialNavigation } from 'src/sections/admin-editorial/unsaved';
 import { useAdminAuth, type AdminRole } from 'src/contexts/admin-auth-context';
 
 const DRAWER_WIDTH = 260;
@@ -25,6 +26,8 @@ export default function AdminLayout() {
   const { user, role, loading, signOut } = useAdminAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const compact = useMediaQuery('(max-width: 899px)');
+  const [menu, setMenu] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -45,6 +48,7 @@ export default function AdminLayout() {
   const visibleItems = NAV_ITEMS.filter((item) => role && item.roles.includes(role));
 
   const handleSignOut = async () => {
+    if (!allowEditorialNavigation()) return;
     await signOut();
     navigate('/rf-admin/login', { replace: true });
   };
@@ -52,9 +56,11 @@ export default function AdminLayout() {
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: '#111' }}>
       <Drawer
-        variant="permanent"
+        variant={compact ? 'temporary' : 'permanent'}
+        open={!compact || menu}
+        onClose={() => setMenu(false)}
         sx={{
-          width: DRAWER_WIDTH,
+          width: compact ? undefined : DRAWER_WIDTH,
           flexShrink: 0,
           '& .MuiDrawer-paper': {
             width: DRAWER_WIDTH,
@@ -84,11 +90,15 @@ export default function AdminLayout() {
         <Box sx={{ flex: 1, py: 2 }}>
           <List disablePadding>
             {visibleItems.map((item) => {
-              const isActive = location.pathname === item.path;
+              const isActive = location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
               return (
                 <ListItem key={item.path} disablePadding sx={{ px: 1.5, mb: 0.5 }}>
                   <ListItemButton
-                    onClick={() => navigate(item.path)}
+                    onClick={() => {
+                      if (!allowEditorialNavigation()) return;
+                      setMenu(false);
+                      navigate(item.path);
+                    }}
                     sx={{
                       borderRadius: 1,
                       py: 1.25,
@@ -155,7 +165,10 @@ export default function AdminLayout() {
         </Box>
       </Drawer>
 
-      <Box component="main" sx={{ flex: 1, overflow: 'auto', minHeight: '100vh' }}>
+      <Box component="main" sx={{ flex: 1, minWidth: 0, overflow: 'auto', minHeight: '100vh' }}>
+        {compact && <Box sx={{ p: 1.5, bgcolor: '#0A0A0A' }}>
+          <Button onClick={() => setMenu(true)} startIcon={<Iconify icon="solar:hamburger-menu-linear" />}>Admin menu</Button>
+        </Box>}
         <Outlet />
       </Box>
     </Box>

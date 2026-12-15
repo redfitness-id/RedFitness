@@ -1,6 +1,7 @@
 // @ts-check
 import { articlePath, articles, getArticle, resolveArticleLink, rubricPath, rubrics } from './index.mjs';
 import { authorPath, authors } from './authors.mjs';
+import { editorialInternalLinks } from './editorial-draft.mjs';
 
 export const pillars = {
   '/membership': { label: 'Lihat Pilihan Membership', guide: 'a0001' },
@@ -112,7 +113,7 @@ export function buildLinkCoverage(publicPaths) {
       throw new Error(`Update precedes publication: ${from}`);
     }
 
-    const inline = Array.from(article.body.matchAll(/\]\(([^)]+)\)/g)).map(match => match[1]).filter(target => target.startsWith('/'));
+    const inline = editorialInternalLinks(article.body);
     if (inline.join('\n') !== article.internalLinkTargets.join('\n')) throw new Error(`Undeclared or unused inline links: ${from}`);
     const { author, pillar, related } = articleLinks(article);
     const contextual = [...inline.map(resolveArticleLink), ...related.map(articlePath)];

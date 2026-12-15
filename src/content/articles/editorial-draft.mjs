@@ -22,4 +22,6 @@ export function isEditorialImage(url) {
 
 /** @param {string} body */
 export const editorialInternalLinks = body =>
-  Array.from(body.matchAll(/\]\(([^)]+)\)/g), match => match[1]).filter(target => target.startsWith('/'));
+  Array.from(body.matchAll(/(!?)\[(?:\\.|[^\]\\])*\]\(([^)]+)\)/g))
+    .filter(match => !match[1] && match[2].startsWith('/'))
+    .map(match => match[2]);

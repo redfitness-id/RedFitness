@@ -19,7 +19,7 @@ export default function RouteSeo() {
   }
 
   const { title, description, canonical, path, language, article } = metadata;
-  const socialImage = article ? `${SITE_ORIGIN}${article.image}` : SOCIAL_IMAGE;
+  const socialImage = article ? new URL(article.image, SITE_ORIGIN).href : SOCIAL_IMAGE;
   const schema = editorialSchema(metadata) ?? (path === '/' ? { '@context': 'https://schema.org', ...organization } : undefined);
 
   return (
