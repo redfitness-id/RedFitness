@@ -4,15 +4,11 @@ import { alpha } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
-import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
-import Checkbox from '@mui/material/Checkbox';
-import TextField from '@mui/material/TextField';
 import Container from '@mui/material/Container';
 import Grid from '@mui/material/Unstable_Grid2';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
-import FormControlLabel from '@mui/material/FormControlLabel';
 // routes
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
@@ -37,23 +33,23 @@ const NAV_LINKS = [
     ],
   },
   {
-    headline: 'CLUBS & CLASSES',
+    headline: 'KLUB & KELAS',
     children: [
       { name: 'Classes', href: paths.classes },
-      { name: 'Club Finder', href: paths.clubs },
-      { name: 'Timetable', href: paths.timetable },
+      { name: 'Cari Klub', href: paths.clubs },
+      { name: 'Jadwal Kelas', href: paths.timetable },
       { name: 'Artikel', href: paths.articles },
     ],
   },
   {
-    headline: 'OUR COMPANY',
+    headline: 'RED FITNESS',
     children: [
-      { name: 'Why Red Fitness', href: paths.about },
-      { name: 'Highlights', href: paths.highligth },
+      { name: 'Tentang Membership', href: paths.about },
+      { name: 'Kegiatan', href: paths.highligth },
     ],
   },
   {
-    headline: 'GET IN TOUCH',
+    headline: 'HUBUNGI KAMI',
     children: [
       { name: 'Personal Training', href: paths.contact },
       { name: 'Careers', href: paths.career },
@@ -94,78 +90,6 @@ export default function Footer() {
                 <Logo />
               </Box>
               
-              <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.5 }}>
-                <Box sx={{ width: 24, height: 2, bgcolor: RED, flexShrink: 0 }} />
-                <Typography 
-                  variant="overline" 
-                  sx={{ 
-                    color: RED, 
-                    fontWeight: 800, 
-                    letterSpacing: 2, 
-                    display: 'block',
-                    fontFamily: 'monospace'
-                  }}
-                >
-                  GET THE LATEST UPDATES
-                </Typography>
-              </Stack>
-              
-              <Typography variant="body2" sx={{ color: alpha('#fff', 0.5), mb: 3, lineHeight: 1.8 }}>
-                Stay tuned for some exciting updates coming straight to you!
-              </Typography>
-
-              <Stack spacing={2.5}>
-                <TextField
-                  fullWidth
-                  hiddenLabel
-                  disabled
-                  placeholder="EMAIL ADDRESS"
-                  variant="filled"
-                  sx={{
-                    bgcolor: alpha('#fff', 0.03),
-                    borderRadius: 0, // Input tajam
-                    border: `1px solid ${alpha('#fff', 0.08)}`,
-                    '& .MuiFilledInput-root': { 
-                      color: 'common.white',
-                      bgcolor: 'transparent',
-                      borderRadius: 0,
-                      '&::before, &::after': { display: 'none' }, // Menghilangkan garis bawah bawaan MUI
-                    },
-                    '& .MuiFilledInput-input': {
-                      py: 1.5,
-                      fontFamily: "'Poppins', sans-serif",
-                      fontSize: '0.85rem'
-                    }
-                  }}
-                />
-                
-                <FormControlLabel
-                  control={<Checkbox disabled size="small" sx={{ color: alpha('#fff', 0.3), '&.Mui-checked': { color: RED } }} />}
-                  label={<Typography variant="caption" sx={{ color: alpha('#fff', 0.5) }}>Are you an existing customer?</Typography>}
-                  sx={{ ml: 0 }}
-                />
-
-                <Button
-                  variant="contained"
-                  disabled
-                  endIcon={<Iconify icon="solar:arrow-right-up-bold" width={18} />}
-                  sx={{
-                    bgcolor: RED,
-                    color: '#fff',
-                    fontWeight: 800,
-                    borderRadius: 0, // Tombol tajam
-                    px: 4,
-                    py: 1.75,
-                    fontFamily: 'monospace',
-                    letterSpacing: 2,
-                    fontSize: '0.75rem',
-                    boxShadow: 'none',
-                    '&:hover': { bgcolor: RED_DARK, boxShadow: 'none' },
-                  }}
-                >
-                  SUBSCRIBE NOW
-                </Button>
-              </Stack>
             </m.div>
           </Grid>
 
@@ -224,15 +148,14 @@ export default function Footer() {
           spacing={3}
         >
           <Typography variant="caption" sx={{ color: alpha('#fff', 0.3), textAlign: { xs: 'center', md: 'left' } }}>
-            Copyright © 2026 Red Fitness | Award Winning Fitness Chain in South East Asia. All rights reserved.
+            © {new Date().getFullYear()} RED FITNESS.
           </Typography>
 
           <Stack direction="row" spacing={1.5} alignItems="center">
-            <Typography variant="caption" sx={{ color: alpha('#fff', 0.4) }}>Terms & Conditions</Typography>
-            <Typography variant="caption" sx={{ color: alpha('#fff', 0.2) }}>|</Typography>
-            <Typography variant="caption" sx={{ color: alpha('#fff', 0.4) }}>Club Rules</Typography>
-            <Typography variant="caption" sx={{ color: alpha('#fff', 0.2) }}>|</Typography>
-            <Typography variant="caption" sx={{ color: alpha('#fff', 0.4) }}>Privacy Policy</Typography>
+
+
+
+
           </Stack>
 
           <Stack direction="row" spacing={0.5}>

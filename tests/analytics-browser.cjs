@@ -5,7 +5,7 @@ const origin = new URL(process.env.MKT_TEST_URL || 'http://127.0.0.1:4210').orig
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname));
 const mockTransport = process.env.MKT_MOCK_TRANSPORT === '1';
 const clubId = '12345678-1234-4567-9abc-123456789abc';
-const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whatsapp_number: '12345678' };
+const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whatsapp_number: '6281234567890' };
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.MKT_CHROMIUM_PATH });
@@ -114,26 +114,27 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
     await waitForEvent('club_view');
     await setRoute('/');
     await page.waitForFunction(() => window.__qaAnalytics.filter((e) => e.event === 'page_view').length === 4);
-    await page.getByRole('button', { name: 'Chat Now', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Chat Synthetic Club', exact: true }).first().click();
     await waitForEvent('whatsapp_click');
 
     // Inline input labels differ from the sticky labels. Limit by visible
     // copy to avoid selecting the off-screen sticky fields in this fixture.
-    const inlineEmail = page.getByLabel('Email Address *', { exact: true });
+    const inlineEmail = page.getByLabel(/^Email/);
     await inlineEmail.fill('person@example.invalid');
-    const inlineName = page.getByLabel('First Name *', { exact: true }).first();
+    const inlineName = page.getByLabel(/^Nama depan/).first();
     await inlineName.fill('Synthetic Firstname');
-    await page.getByRole('button', { name: 'Claim My Free Week', exact: true }).click();
+    await page.getByRole('checkbox', { name: /bersedia dihubungi/i }).check();
+    await page.getByRole('button', { name: 'Kirim Pengajuan Free Trial', exact: true }).click();
     await waitForEvent('free_trial_submit_success');
-    await page.getByText('TRY US FOR FREE', { exact: true }).click();
+    await page.getByText('AJUKAN FREE TRIAL', { exact: true }).click();
     const sticky = page.getByText('CLOSE', { exact: true }).locator('..');
-    await sticky.getByLabel('First Name *', { exact: true }).fill('Synthetic Sticky');
-    await sticky.getByLabel('Email *', { exact: true }).fill('sticky@example.invalid');
-    await sticky.getByRole('button', { name: 'Register Now', exact: true }).click();
+    await sticky.getByLabel(/^Nama depan/).fill('Synthetic Sticky');
+    await sticky.getByLabel(/^Email/).fill('sticky@example.invalid');
+    await sticky.getByRole('button', { name: 'Kirim Pengajuan Free Trial', exact: true }).click();
     await waitForEvent('form_submit_error');
-    await sticky.getByRole('alert').filter({ hasText: 'may already have been received' }).waitFor();
-    assert.equal(await sticky.getByLabel('Email *', { exact: true }).inputValue(), 'sticky@example.invalid');
-    assert.equal(await sticky.getByRole('button', { name: 'Register Now', exact: true }).isDisabled(), true);
+    await sticky.getByRole('alert').filter({ hasText: 'sebelum mengirim ulang' }).waitFor();
+    assert.equal(await sticky.getByLabel(/^Email/).inputValue(), 'sticky@example.invalid');
+    assert.equal(await sticky.getByRole('button', { name: 'Kirim Pengajuan Free Trial', exact: true }).isDisabled(), true);
 
     const result = await events();
     assert.deepEqual(result.filter((e) => e.event === 'page_view').map((e) => e.page_path), ['/', '/membership', '/clubs', '/']);
@@ -161,13 +162,14 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
       scenario = outcome;
       await page.goto(`${origin}/?replay=1`);
       await waitForEvent('page_view');
-      const email = page.getByLabel('Email Address *', { exact: true });
+      const email = page.getByLabel(/^Email/);
       await email.fill('fixture@example.invalid');
-      await page.getByLabel('First Name *', { exact: true }).first().fill('Fixture');
-      const submit = page.getByRole('button', { name: 'Claim My Free Week', exact: true });
+      await page.getByLabel(/^Nama depan/).first().fill('Fixture');
+      await page.getByRole('checkbox', { name: /bersedia dihubungi/i }).check();
+      const submit = page.getByRole('button', { name: 'Kirim Pengajuan Free Trial', exact: true });
       await submit.click();
       await waitForEvent('form_submit_error');
-      await page.getByRole('alert').filter({ hasText: 'may already have been received' }).waitFor();
+      await page.getByRole('alert').filter({ hasText: 'sebelum mengirim ulang' }).waitFor();
       assert.equal(await email.inputValue(), 'fixture@example.invalid');
       assert.equal(await submit.isDisabled(), true);
       assert.equal((await events()).at(-1).error_code, 'request_failed');
@@ -179,16 +181,17 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
     const requestHeld = new Promise((resolve) => { notifyRequestHeld = resolve; });
     await page.goto(`${origin}/?replay=1`);
     await waitForEvent('page_view');
-    await page.getByLabel('Email Address *', { exact: true }).fill('fixture@example.invalid');
-    await page.getByLabel('First Name *', { exact: true }).first().fill('Fixture');
-    await page.getByRole('button', { name: 'Claim My Free Week', exact: true }).click();
+    await page.getByLabel(/^Email/).fill('fixture@example.invalid');
+    await page.getByLabel(/^Nama depan/).first().fill('Fixture');
+    await page.getByRole('checkbox', { name: /bersedia dihubungi/i }).check();
+    await page.getByRole('button', { name: 'Kirim Pengajuan Free Trial', exact: true }).click();
     await waitForEvent('form_submit_attempt');
     await requestHeld;
     await setConsent('denied');
     await setConsent('granted');
     assert.deepEqual((await events()).filter((e) => e.event === 'page_view').map((e) => e.page_path), ['/', '/']);
     await releaseResponse();
-    await page.getByRole('button', { name: 'Register Again', exact: false }).first().waitFor();
+    await page.getByRole('button', { name: 'Ajukan Lagi', exact: false }).first().waitFor();
     assert.equal((await events()).some((e) => e.event === 'free_trial_submit_success' || e.event === 'form_submit_error'), false);
     assert.deepEqual(external, []);
     console.log('PASS mocked browser: trial success, missing acknowledgment, transport error, possible persistence before mail error, consent replay/withdrawal/regrant and in-flight suppression');

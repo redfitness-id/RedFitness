@@ -142,7 +142,7 @@ export default function PersonalTrainingHero() {
                   }
                 }}
               >
-                See Personal Training Inquiry Options
+                {content.button}
               </Button>
             </m.div>
           </Grid>

@@ -118,7 +118,7 @@ export default function HomeFeaturedClasses() {
                 fontFamily: 'monospace',
               }}
             >
-              What We Offer
+              Kelas di RED FITNESS
             </Typography>
           </Stack>
         </m.div>
@@ -136,7 +136,7 @@ export default function HomeFeaturedClasses() {
                 fontFamily: 'monospace',
               }}
             >
-              {String(featuredClasses.length).padStart(2, '0')} Programs
+              {String(featuredClasses.length).padStart(2, '0')} kelas pilihan
             </Typography>
           </m.div>
         )}
@@ -164,7 +164,7 @@ export default function HomeFeaturedClasses() {
               flexShrink: 0,
             }}
           >
-            Featured
+            Pilihan
             <Box
               component="span"
               display="block"
@@ -187,8 +187,7 @@ export default function HomeFeaturedClasses() {
                 lineHeight: 1.85,
               }}
             >
-              Dive into celebrity-inspired fitness. Fun, dynamic classes that&apos;ll get you
-              training like a star — sculpted by our world-class coaches.
+              Kenali pilihan kelas grup dan cek jadwal di klub pilihanmu.
             </Typography>
 
             <Button
@@ -213,7 +212,7 @@ export default function HomeFeaturedClasses() {
                 },
               }}
             >
-              Explore All
+              Lihat Semua Kelas
             </Button>
           </Box>
         </Stack>
@@ -233,7 +232,7 @@ export default function HomeFeaturedClasses() {
       ) : featuredClasses.length === 0 ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}>
           <Typography sx={{ color: alpha('#fff', 0.3), fontSize: '0.85rem', letterSpacing: 2 }}>
-            NO CLASSES AVAILABLE
+            Belum ada kelas pilihan.
           </Typography>
         </Box>
       ) : (
@@ -460,8 +459,8 @@ export default function HomeFeaturedClasses() {
                           fontFamily: 'monospace',
                         }}
                       >
-                        {item.duration ? `${item.duration} min · ` : ''}
-                        {item.level || 'All Levels'}
+                        {item.duration ? `${item.duration} menit · ` : ''}
+                        {item.level || 'Lihat Pilihan Kelas'}
                       </Typography>
                     </Box>
                   </Box>
@@ -484,66 +483,6 @@ export default function HomeFeaturedClasses() {
         spacing={3}
         sx={{ mt: 6, pt: 5, borderTop: `1px solid ${alpha('#fff', 0.06)}` }}
       >
-        {/* Left: stat pill */}
-        <Stack direction="row" alignItems="center" spacing={3}>
-          <Box>
-            <Typography
-              sx={{
-                fontSize: '1.6rem',
-                fontWeight: 900,
-                color: 'common.white',
-                lineHeight: 1,
-                fontFamily: "'Poppins', sans-serif",
-              }}
-            >
-              20+
-            </Typography>
-            <Typography
-              sx={{
-                fontSize: '0.6rem',
-                fontWeight: 700,
-                letterSpacing: 3,
-                textTransform: 'uppercase',
-                color: alpha('#fff', 0.28),
-                fontFamily: 'monospace',
-                mt: 0.5,
-              }}
-            >
-              Active Classes
-            </Typography>
-          </Box>
-
-          <Box sx={{ width: 1, height: 40, borderLeft: `1px solid ${alpha('#fff', 0.08)}` }} />
-
-          <Box>
-            <Typography
-              sx={{
-                fontSize: '1.6rem',
-                fontWeight: 900,
-                color: 'common.white',
-                lineHeight: 1,
-                fontFamily: "'Poppins', sans-serif",
-              }}
-            >
-              1K+
-            </Typography>
-            <Typography
-              sx={{
-                fontSize: '0.6rem',
-                fontWeight: 700,
-                letterSpacing: 3,
-                textTransform: 'uppercase',
-                color: alpha('#fff', 0.28),
-                fontFamily: 'monospace',
-                mt: 0.5,
-              }}
-            >
-              Members
-            </Typography>
-          </Box>
-        </Stack>
-
-        {/* Right: CTA */}
         <Button
           component={RouterLink}
           to="/classes"
@@ -568,7 +507,7 @@ export default function HomeFeaturedClasses() {
             },
           }}
         >
-          View All Classes
+          Lihat Semua Kelas
         </Button>
       </Stack>
     </m.div>

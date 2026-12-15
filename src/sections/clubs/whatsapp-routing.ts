@@ -25,7 +25,8 @@ export const clubContacts: readonly ClubContact[] = [
   { name: 'Graha Raya Bintaro', phone: '0878 177 177 38', active: true, services: ['membership', 'personalTraining', 'pilates'] },
 ];
 
-export function normalizePhone(phone: string) {
+export function normalizePhone(phone?: string | null) {
+  if (!phone) return null;
   const compact = phone.trim().replace(/[\s()-]/g, '');
   const international = compact.startsWith('0') ? `62${compact.slice(1)}` : compact.replace(/^\+/, '');
   return /^628\d{7,12}$/.test(international) ? international : null;

@@ -78,7 +78,7 @@ export default function HomeClubNearby() {
               fontFamily: 'monospace',
             }}
           >
-            Our Locations
+            Lokasi klub
           </Typography>
           <Box sx={{ width: 28, height: 2, bgcolor: RED, flexShrink: 0 }} />
         </Stack>
@@ -96,16 +96,16 @@ export default function HomeClubNearby() {
             fontSize: { xs: '2.5rem', md: '4rem' }
           }}
         >
-          Find the Best <br />
+          Cari Klub <br />
           <Box component="span" sx={{ color: RED, fontStyle: 'italic', display: 'block' }}>
-            Fitness Club Near You.
+            RED FITNESS
           </Box>
         </Typography>
       </m.div>
 
       <m.div variants={varFade().inDown}>
         <Typography sx={{ color: alpha('#fff', 0.45), maxWidth: 560, mx: 'auto', fontSize: '0.88rem', lineHeight: 1.85, mt: 2 }}>
-          Train with top-tier equipment, expert coaches, and an atmosphere that keeps you motivated.
+          Lihat alamat klub sebelum merencanakan kunjungan.
         </Typography>
       </m.div>
     </Stack>
@@ -214,7 +214,7 @@ export default function HomeClubNearby() {
               {currentClub.city}
             </Typography>
             <Typography
-              variant="h5"
+              variant="h5" component="h3"
               sx={{ mb: 0.75, fontWeight: 800, textTransform: 'uppercase', lineHeight: 1.2, fontFamily: "'Poppins', sans-serif" }}
             >
               {currentClub.name}
@@ -228,11 +228,15 @@ export default function HomeClubNearby() {
                 direction="row"
                 alignItems="center"
                 spacing={1}
-                sx={{ cursor: 'pointer', color: RED, '&:hover': { opacity: 0.75 } }}
+                component="a"
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(currentClub.address || currentClub.name)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                sx={{ textDecoration: 'none', cursor: 'pointer', color: RED, '&:hover': { opacity: 0.75 } }}
               >
                 <Iconify icon="solar:map-arrow-up-bold" width={18} />
                 <Typography variant="caption" sx={{ fontWeight: 800, letterSpacing: 1.5, fontSize: '0.68rem', fontFamily: 'monospace' }}>
-                  VIEW DETAILS
+                  Lihat Lokasi Klub
                 </Typography>
               </Stack>
               <Typography variant="caption" sx={{ color: alpha('#fff', 0.35), fontFamily: 'monospace' }}>
@@ -253,6 +257,7 @@ export default function HomeClubNearby() {
             }}
           >
             <IconButton
+              aria-label="Klub sebelumnya"
               onClick={() => moveClub(-1)}
               sx={{
                 bgcolor: BLACK,
@@ -265,6 +270,7 @@ export default function HomeClubNearby() {
               <Iconify icon="eva:arrow-back-fill" />
             </IconButton>
             <IconButton
+              aria-label="Klub berikutnya"
               onClick={() => moveClub(1)}
               sx={{
                 bgcolor: RED,
@@ -320,7 +326,7 @@ export default function HomeClubNearby() {
                 '&:hover': { bgcolor: RED_DARK, boxShadow: 'none' },
               }}
             >
-              View All Clubs
+              Lihat Semua Klub
             </Button>
           </m.div>
         </Stack>

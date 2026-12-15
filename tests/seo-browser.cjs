@@ -4,15 +4,18 @@ const { chromium } = require('playwright');
 const base = new URL(process.env.SEO_PREVIEW_URL || 'http://127.0.0.1:4198').origin;
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
 const withFix01 = process.env.SEO_WITH_FIX01 === '1';
+const commercial = ['/', '/membership', '/personal-training', '/clubs', '/classes', '/timetable', '/pilates-performer', '/red-seitai'];
 const campaign = '?utm_source=fixture&gclid=fixture';
 (async () => {
-  for (const path of ['/', '/membership', '/personal-training', '/clubs']) {
+  const { getPublicMetadata } = await import('../src/seo/routes.mjs');
+  for (const path of commercial) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200, path);
     const html = await response.text();
-    assert.match(html, /<title>RED FITNESS Indonesia<\/title>/, path);
+    assert.ok(html.includes(`<title>${getPublicMetadata(path).title.replaceAll('&', '&amp;')}</title>`), path);
     assert.match(html, /name="description"/, path);
-    assert.doesNotMatch(html, /rel="canonical"|property="og:|name="twitter:|application\/ld\+json/, path);
+    assert.ok(html.includes(`href="${getPublicMetadata(path).canonical}"`), path);
+    assert.match(html, /<main><h1>/, path);
   }
   for (const path of ['/rf-admin/login', '/random-seo01-unlisted']) {
     const response = await fetch(base + path);
@@ -66,9 +69,10 @@ const campaign = '?utm_source=fixture&gclid=fixture';
         const canonical = 'https://www.redfitness.co.id' + path;
         await open(path);
         await page.locator('link[rel=canonical]').waitFor({ state:'attached' });
+        await page.locator('footer').waitFor({ state:'attached' });
         await page.locator('main h1').first().waitFor({ state:'attached' });
         const h = await head();
-        assert.equal(h.lang,'en',path);
+        assert.equal(h.lang, commercial.includes(path) ? 'id' : 'en', path);
         assert.equal(h.canonical,canonical,path);
         assert.equal(h.ogUrl,canonical,path);
         assert.equal(h.ogTitle,h.title,path);
@@ -130,14 +134,14 @@ const campaign = '?utm_source=fixture&gclid=fixture';
           assert.equal(h.twitterTitles,1,source);
         }
         await open(`/${campaign}&token=fixture`);
-        await page.getByRole('link',{name:'View Membership',exact:true}).first().click();
+        await page.getByRole('link',{name:'Lihat Membership',exact:true}).first().click();
         await page.waitForURL(`${base}/membership${campaign}`);
         await page.waitForFunction(() => document.title.startsWith('Gym Membership'));
         const headerClub = page.locator('header').getByRole('link',{name:'Club Finder'});
         assert.equal(await headerClub.getAttribute('href'), `/clubs${campaign}`);
         // External icons are blocked by the fixture. Exercise the visible footer
         // link for the same destination and check the header target separately.
-        await page.locator('footer').getByRole('link',{name:'Club Finder',exact:true}).click();
+        await page.locator('footer').getByRole('link',{name:'Cari Klub',exact:true}).click();
         await page.waitForURL(`${base}/clubs${campaign}`);
         await page.waitForFunction(() => document.title.startsWith('Gym Locations'));
       }

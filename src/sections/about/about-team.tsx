@@ -71,7 +71,7 @@ export default function HomeGoalsAndDualCTA() {
               }}
             >
               <Stack spacing={3}>
-                {[content.goals_point1, content.goals_point2].map((text, index) => (
+                {[content.goals_point1, content.goals_point2].filter(Boolean).map((text, index) => (
                   <Stack key={index} direction="row" alignItems="flex-start" spacing={2.5}>
                     <Iconify 
                       icon="solar:star-bold" 
@@ -110,7 +110,7 @@ export default function HomeGoalsAndDualCTA() {
                 }
               }}
             >
-              Explore Personal Training
+              {content.goals_button}
             </Button>
           </m.div>
         </Grid>

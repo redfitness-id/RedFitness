@@ -4,7 +4,6 @@ import { alpha } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Container from '@mui/material/Container';
-import Grid from '@mui/material/Unstable_Grid2';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 // components
@@ -20,23 +19,10 @@ import InquiryInfoLink from 'src/routes/components/inquiry-info-link';
 const RED = '#DF2026';
 const BLACK = '#060606';
 
-const TREATMENT_META = [
-  { num: '01', icon: 'solar:hand-stars-bold-duotone', badge: 'Most Popular' },
-  { num: '02', icon: 'solar:spine-bold-duotone', badge: null },
-  { num: '03', icon: 'solar:running-round-bold-duotone', badge: 'For Athletes' },
-  { num: '04', icon: 'solar:moon-bold-duotone', badge: null },
-];
-
 // ----------------------------------------------------------------------
 
 export default function RedSeitaiTreatments() {
   const content = useSectionContent('red-seitai', 'treatments');
-  const TREATMENTS = TREATMENT_META.map((m, i) => ({
-    ...m,
-    title: content[`t${i + 1}_title`] || '',
-    duration: content[`t${i + 1}_duration`] || '',
-    desc: content[`t${i + 1}_desc`] || '',
-  }));
   return (
     <Box id="seitai-treatments"
       sx={{ scrollMarginTop: 100,
@@ -91,114 +77,12 @@ export default function RedSeitaiTreatments() {
           </m.div>
         </Box>
 
-        {/* TREATMENT CARDS */}
-        <Grid container spacing={3}>
-          {TREATMENTS.map((t) => (
-            <Grid xs={12} sm={6} key={t.num}>
-              <m.div variants={varFade().inUp} style={{ height: '100%' }}>
-                <Box
-                  sx={{
-                    p: 4,
-                    height: 1,
-                    position: 'relative',
-                    border: `1px solid ${alpha('#fff', 0.07)}`,
-                    borderTop: `2px solid ${RED}`,
-                    bgcolor: alpha('#fff', 0.02),
-                    transition: 'border-color 0.3s, background 0.3s',
-                    '&:hover': {
-                      bgcolor: alpha(RED, 0.04),
-                      borderColor: alpha(RED, 0.3),
-                      borderTopColor: RED,
-                    },
-                  }}
-                >
-                  {/* Badge */}
-                  {t.badge && (
-                    <Box
-                      sx={{
-                        position: 'absolute',
-                        top: 16,
-                        right: 16,
-                        px: 1.5,
-                        py: 0.5,
-                        bgcolor: RED,
-                        color: '#fff',
-                        fontSize: '0.6rem',
-                        fontWeight: 800,
-                        letterSpacing: 1.5,
-                        textTransform: 'uppercase',
-                        fontFamily: 'monospace',
-                      }}
-                    >
-                      {t.badge}
-                    </Box>
-                  )}
-
-                  {/* Icon + Number */}
-                  <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 3 }}>
-                    <Box
-                      sx={{
-                        width: 48,
-                        height: 48,
-                        bgcolor: alpha(RED, 0.1),
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        borderRadius: 1,
-                        flexShrink: 0,
-                      }}
-                    >
-                      <Iconify icon={t.icon} width={26} sx={{ color: RED }} />
-                    </Box>
-                    <Typography
-                      sx={{
-                        fontFamily: 'monospace',
-                        fontSize: '1.5rem',
-                        fontWeight: 900,
-                        color: alpha(RED, 0.2),
-                        lineHeight: 1,
-                      }}
-                    >
-                      {t.num}
-                    </Typography>
-                  </Stack>
-
-                  <Typography
-                    variant="h5"
-                    sx={{
-                      color: '#fff',
-                      fontWeight: 800,
-                      textTransform: 'uppercase',
-                      fontFamily: "'Poppins', sans-serif",
-                      letterSpacing: -0.5,
-                      mb: 0.75,
-                    }}
-                  >
-                    {t.title}
-                  </Typography>
-
-                  <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mb: 2.5 }}>
-                    <Iconify icon="solar:clock-circle-bold" width={13} sx={{ color: RED }} />
-                    <Typography sx={{ color: RED, fontSize: '0.72rem', fontFamily: 'monospace', fontWeight: 700 }}>
-                      {t.duration}
-                    </Typography>
-                  </Stack>
-
-                  <Typography sx={{ color: alpha('#fff', 0.5), fontSize: '0.875rem', lineHeight: 1.8 }}>
-                    {t.desc}
-                  </Typography>
-                </Box>
-              </m.div>
-            </Grid>
-          ))}
-        </Grid>
-
         {/* CTA */}
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="center" sx={{ mt: 10, textAlign: 'center' }}>
 
           <m.div variants={varFade().inUp}>
             <Typography variant="body2" sx={{ mb: 2, color: alpha('#fff', 0.72) }}>
-              Browse club locations. The directory does not confirm RED Seitai availability or accept bookings.
+              Direktori klub memuat alamat RED FITNESS. Informasi ketersediaan dan pemesanan RED Seitai belum tersedia di direktori ini.
             </Typography>
             <Button
               component={InquiryInfoLink}
@@ -220,7 +104,7 @@ export default function RedSeitaiTreatments() {
                 '&:hover': { borderColor: RED, color: RED, bgcolor: alpha(RED, 0.06) },
               }}
             >
-              View Club Directory
+              Lihat Direktori Klub
             </Button>
           </m.div>
         </Stack>

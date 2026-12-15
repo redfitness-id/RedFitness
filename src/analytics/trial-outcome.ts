@@ -9,6 +9,6 @@ export function classifyTrialOutcome(data: unknown, error: unknown): FormOutcome
 }
 
 export const unconfirmedTrialMessages = {
-  request_failed: 'Something went wrong while sending your request. It may already have been received. Please check with your club before trying again.',
-  unexpected_response: 'We did not receive confirmation of your request. It may already have been received. Please check with your club before trying again.',
+  request_failed: 'Terjadi kendala saat mengirim pengajuan. Hubungi klub untuk mengecek status sebelum mengirim ulang.',
+  unexpected_response: 'Status pengajuan belum terkonfirmasi. Hubungi klub sebelum mengirim ulang.',
 };

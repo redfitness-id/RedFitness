@@ -39,7 +39,7 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
       const noOverflow = async () => {
         assert.ok(await page.locator('main').evaluate(main => main.scrollWidth <= main.clientWidth + 1));
         if (width < 600) {
-          const trialTab = await page.getByRole('button', { name: 'TRY US FOR FREE', exact: true }).boundingBox();
+          const trialTab = await page.getByRole('button', { name: 'AJUKAN FREE TRIAL', exact: true }).boundingBox();
           const heading = await page.locator('main h1').boundingBox();
           assert.ok(heading.x + heading.width <= trialTab.x, 'Article content must clear the Free Trial tab');
         }
@@ -89,7 +89,7 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
         assert.equal(await link.getAttribute('href'), destination + '?utm_source=fixture');
         await link.click();
         await page.waitForURL(base + destination + '?utm_source=fixture');
-        await page.waitForFunction(() => document.documentElement.lang === 'en');
+        await page.waitForFunction(() => document.documentElement.lang === 'id');
         assert.equal(await page.locator('script[type="application/ld+json"]').count(), 0);
       }
       await open(articlePath(articles[0]));

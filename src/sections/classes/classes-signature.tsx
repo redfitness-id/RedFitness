@@ -133,7 +133,7 @@ export default function ClassesSignature() {
                         </Typography>
                         
                         <Stack direction="row" alignItems="center" justifyContent="space-between">
-                        <Typography variant="h5" sx={{ color: '#fff', fontWeight: 800, textTransform: 'uppercase', fontFamily: "'Poppins', sans-serif" }}>
+                        <Typography variant="h5" component="h3" sx={{ color: '#fff', fontWeight: 800, textTransform: 'uppercase', fontFamily: "'Poppins', sans-serif" }}>
                             {item.title}
                         </Typography>
                         
@@ -183,6 +183,7 @@ export default function ClassesSignature() {
             {/* Navigation Arrows */}
             <Stack direction="row" spacing={2}>
                 <IconButton
+                aria-label="Kelas sebelumnya"
                 onClick={() => swiperRef.current?.slidePrev()}
                 sx={{
                     borderRadius: 0, // Sharp
@@ -195,6 +196,7 @@ export default function ClassesSignature() {
                 </IconButton>
 
                 <IconButton
+                aria-label="Kelas berikutnya"
                 onClick={() => swiperRef.current?.slideNext()}
                 sx={{
                     borderRadius: 0, // Sharp
@@ -212,6 +214,8 @@ export default function ClassesSignature() {
             <Box sx={{ textAlign: 'center', mt: 15 }}>
             <m.div variants={varFade().inUp}>
                 <Typography 
+                    component="a"
+                    href="#class-catalog"
                     variant="h4" 
                     sx={{ 
                         fontWeight: 900, 

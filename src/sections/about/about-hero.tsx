@@ -136,7 +136,7 @@ export default function AboutHero() {
                   },
                 }}
               >
-                Ask About Gym Membership
+                {content.button}
               </Button>
             </m.div>
           </Grid>

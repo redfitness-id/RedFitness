@@ -1,3 +1,4 @@
+import { trialCopy } from 'src/content/commercial-copy.mjs';
 import { useState, useEffect, useId, useRef } from 'react';
 import { classifyTrialOutcome, unconfirmedTrialMessages } from 'src/analytics/trial-outcome';
 import { useTrialAnalytics } from 'src/analytics/use-trial-analytics';
@@ -64,7 +65,11 @@ export default function StickyFreeTrial() {
   const handleSubmit = async () => {
     if (submissionLocked.current) return;
     if (!form.first_name.trim() || !form.email.trim()) {
-      setError('First name and email are required.');
+      setError(trialCopy.required);
+      return;
+    }
+    if (import.meta.env.VITE_COPY_REVIEW === 'true') {
+      setError('Mode Preview. Pengajuan ini tidak dikirim.');
       return;
     }
     submissionLocked.current = true;
@@ -153,7 +158,7 @@ export default function StickyFreeTrial() {
           '&:hover': { bgcolor: '#A8171C' },
         }}
       >
-        {open ? 'CLOSE' : 'TRY US FOR FREE'}
+        {open ? 'TUTUP' : 'AJUKAN FREE TRIAL'}
       </Box>
 
       {/* FORM PANEL */}
@@ -180,13 +185,13 @@ export default function StickyFreeTrial() {
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
           <Box>
             <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: '1rem', fontFamily: "'Poppins', sans-serif", textTransform: 'uppercase', letterSpacing: 0.5 }}>
-              Free Trial
+              {trialCopy.title}
             </Typography>
             <Typography sx={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.72rem', fontFamily: 'monospace', letterSpacing: 1 }}>
-              Register your first session free
+              {trialCopy.intro}
             </Typography>
           </Box>
-          <IconButton aria-label="Close free trial" onClick={() => { setOpen(false); triggerRef.current?.focus(); }} size="small" sx={{ color: 'rgba(255,255,255,0.35)', '&:hover': { color: '#fff' } }}>
+          <IconButton aria-label="Tutup Free Trial" onClick={() => { setOpen(false); triggerRef.current?.focus(); }} size="small" sx={{ color: 'rgba(255,255,255,0.35)', '&:hover': { color: '#fff' } }}>
             <Iconify icon="eva:close-fill" />
           </IconButton>
         </Stack>
@@ -197,17 +202,17 @@ export default function StickyFreeTrial() {
               <Iconify icon="solar:check-circle-bold-duotone" width={32} sx={{ color: '#DF2026' }} />
             </Box>
             <Typography sx={{ color: '#fff', fontWeight: 700, textAlign: 'center', fontFamily: "'Poppins', sans-serif" }}>
-              You&apos;re Registered!
+              <span role="status">{trialCopy.received}</span>
             </Typography>
             <Typography sx={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.85rem', textAlign: 'center', lineHeight: 1.7 }}>
-              We&apos;ll be in touch shortly. Check your email for confirmation.
+              {trialCopy.next}
             </Typography>
             <Button
               size="small"
               onClick={() => { submissionLocked.current = false; setSuccess(false); }}
               sx={{ color: '#DF2026', fontSize: '0.75rem', fontFamily: 'monospace', letterSpacing: 1, textTransform: 'uppercase' }}
             >
-              Register again
+              Ajukan Lagi
             </Button>
           </Stack>
         ) : (
@@ -215,7 +220,7 @@ export default function StickyFreeTrial() {
             <TextField
               fullWidth
               size="small"
-              label="First Name *"
+              required label="Nama depan"
               value={form.first_name}
               onChange={handleChange('first_name')}
               sx={fieldSx(theme)}
@@ -223,7 +228,7 @@ export default function StickyFreeTrial() {
             <TextField
               fullWidth
               size="small"
-              label="Last Name"
+              label="Nama belakang"
               value={form.last_name}
               onChange={handleChange('last_name')}
               sx={fieldSx(theme)}
@@ -231,7 +236,7 @@ export default function StickyFreeTrial() {
             <TextField
               fullWidth
               size="small"
-              label="Email *"
+              required label="Email"
               type="email"
               value={form.email}
               onChange={handleChange('email')}
@@ -240,7 +245,7 @@ export default function StickyFreeTrial() {
             <TextField
               fullWidth
               size="small"
-              label="Phone Number"
+              label="Nomor telepon"
               type="tel"
               autoComplete="tel"
               value={form.phone}
@@ -251,13 +256,13 @@ export default function StickyFreeTrial() {
               select
               fullWidth
               size="small"
-              label="Preferred Club"
+              label="Klub pilihan"
               value={form.club_id}
               onChange={handleChange('club_id')}
               sx={fieldSx(theme)}
               SelectProps={{ MenuProps: { sx: { zIndex: 10001 }, PaperProps: { sx: { bgcolor: '#1a1a1a', color: '#fff', '& .MuiMenuItem-root:hover': { bgcolor: 'rgba(223,32,38,0.08)' } } } } }}
             >
-              <MenuItem value="">Select Club (optional)</MenuItem>
+              <MenuItem value="">Pilih klub (opsional)</MenuItem>
               {clubs.map((c) => (
                 <MenuItem key={c.id} value={String(c.id)}>{c.name}</MenuItem>
               ))}
@@ -291,11 +296,11 @@ export default function StickyFreeTrial() {
                 '&.Mui-disabled': { bgcolor: 'rgba(223,32,38,0.4)', color: 'rgba(255,255,255,0.5)' },
               }}
             >
-              {submitting ? <CircularProgress size={20} color="inherit" /> : 'Register Now'}
+              {submitting ? <CircularProgress size={20} color="inherit" /> : trialCopy.submit}
             </Button>
 
             <Typography sx={{ color: 'rgba(255,255,255,0.25)', fontSize: '0.7rem', textAlign: 'center', lineHeight: 1.6 }}>
-              Your data is safe and will never be shared with third parties.
+              Gunakan email yang bisa kamu akses untuk pengajuan ini.
             </Typography>
           </Stack>
         )}

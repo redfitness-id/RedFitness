@@ -19,6 +19,10 @@ export function useSectionContent(pageKey: string, sectionKey: string): SectionC
   useEffect(() => {
     let active = true;
     const defaults = getSectionDefaults(pageKey, sectionKey);
+    if (import.meta.env.VITE_COPY_REVIEW === 'true') {
+      setContent(defaults);
+      return undefined;
+    }
 
     supabase
       .from('page_content')

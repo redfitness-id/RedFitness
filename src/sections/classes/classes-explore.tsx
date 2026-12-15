@@ -10,7 +10,6 @@ import Typography from '@mui/material/Typography';
 import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
 import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
 import Pagination from '@mui/material/Pagination';
 import PaginationItem from '@mui/material/PaginationItem';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -81,7 +80,7 @@ export default function ClassesExplore() {
 
   return (
     <Box sx={{ bgcolor: BLACK, py: { xs: 10, md: 15 }, color: '#fff', minHeight: '100vh', borderTop: `1px solid ${alpha(RED, 0.15)}` }}>
-      <Container component={MotionViewport}>
+      <Container component={MotionViewport} id="class-catalog" sx={{ scrollMarginTop: 100 }}>
         
         {/* HEADER: TITLE & SEARCH */}
         <Stack spacing={5} sx={{ mb: 8 }}>
@@ -89,19 +88,20 @@ export default function ClassesExplore() {
              <Stack direction="row" alignItems="center" justifyContent="center" spacing={1.5} sx={{ mb: 2 }}>
               <Box sx={{ width: 28, height: 2, bgcolor: RED }} />
               <Typography sx={{ fontSize: '0.65rem', fontWeight: 800, letterSpacing: 4, textTransform: 'uppercase', color: RED, fontFamily: 'monospace' }}>
-                Discover
+                Kelas Grup
               </Typography>
               <Box sx={{ width: 28, height: 2, bgcolor: RED }} />
             </Stack>
             <Typography variant="h2" sx={{ textAlign: 'center', fontWeight: 800, textTransform: 'uppercase', fontFamily: "'Poppins', sans-serif", letterSpacing: -2, lineHeight: 0.9 }}>
-              Explore <br /> <Box component="span" sx={{ color: RED, fontStyle: 'italic' }}>All Classes.</Box>
+              Cari <br /> <Box component="span" sx={{ color: RED, fontStyle: 'italic' }}>kelas grup</Box>
             </Typography>
           </m.div>
 
           <Stack direction={{ xs: 'column', md: 'row' }} alignItems="center" justifyContent="space-between" spacing={3}>
             {/* Search Bar */}
             <TextField
-              placeholder="ENTER SEARCH TERMS"
+              placeholder="Cari nama kelas"
+              inputProps={{ 'aria-label': 'Cari nama kelas' }}
               variant="outlined"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -125,26 +125,17 @@ export default function ClassesExplore() {
                     <Iconify icon="solar:settings-bold-duotone" sx={{ color: alpha('#fff', 0.4) }} />
                   </InputAdornment>
                 ),
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton size="small" sx={{ borderRadius: 0, '&:hover': { bgcolor: alpha(RED, 0.1) } }}>
-                      <Iconify icon="eva:search-fill" sx={{ color: RED }} />
-                    </IconButton>
-                  </InputAdornment>
-                )
               }}
             />
 
             {/* Filter Categories */}
             <Stack direction="row" spacing={1} sx={{ overflowX: 'auto', pb: 1, maxWidth: 1 }}>
-              <IconButton size="small" sx={{ color: '#fff', borderRadius: 0 }}>
-                <Iconify icon="eva:arrow-ios-back-fill" />
-              </IconButton>
               
               {CATEGORIES.map((cat) => (
                 <Button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
+                  aria-pressed={activeCategory === cat}
                   sx={{
                     borderRadius: 0, // Sharp
                     minWidth: 'auto',
@@ -165,13 +156,10 @@ export default function ClassesExplore() {
                     }
                   }}
                 >
-                  {cat.toUpperCase()}
+                  {cat === 'ALL' ? 'Semua' : cat}
                 </Button>
               ))}
 
-              <IconButton size="small" sx={{ color: '#fff', borderRadius: 0 }}>
-                <Iconify icon="eva:arrow-ios-forward-fill" />
-              </IconButton>
             </Stack>
           </Stack>
         </Stack>
@@ -183,8 +171,8 @@ export default function ClassesExplore() {
           </Box>
         ) : filteredClasses.length === 0 ? (
           <Box sx={{ textAlign: 'center', py: 10 }}>
-            <Typography variant="h6" sx={{ color: alpha('#fff', 0.4), fontFamily: 'monospace' }}>
-              NO CLASSES FOUND.
+            <Typography role="status" sx={{ color: alpha('#fff', 0.4), fontFamily: 'monospace' }}>
+              Belum ada kelas yang cocok dengan pencarianmu.
             </Typography>
           </Box>
         ) : (
@@ -241,31 +229,14 @@ export default function ClassesExplore() {
                     <Box sx={{ p: 3, flexGrow: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                       <Box>
                         <Typography variant="overline" sx={{ color: RED, fontFamily: 'monospace', mb: 0.5, display: 'block', letterSpacing: 2 }}>
-                            {item.category_full || item.category_filter}
+                            {(item.category_full || item.category_filter || '').replace(/mins?\b/gi, ' menit')}
                         </Typography>
-                        <Typography variant="h5" sx={{ fontWeight: 800, textTransform: 'uppercase', mb: 3, lineHeight: 1.1, fontFamily: "'Poppins', sans-serif" }}>
+                        <Typography variant="h5" component="h3" sx={{ fontWeight: 800, textTransform: 'uppercase', mb: 3, lineHeight: 1.1, fontFamily: "'Poppins', sans-serif" }}>
                           {item.title}
                         </Typography>
                       </Box>
                       
-                      <Stack direction="row" justifyContent="space-between" alignItems="center">
-                         <Typography sx={{ fontSize: '0.65rem', fontWeight: 800, letterSpacing: 1.5, fontFamily: 'monospace', color: RED, textTransform: 'uppercase' }}>
-                            View Detail
-                         </Typography>
-                         <IconButton
-                            className="arrow-icon"
-                            size="small"
-                            sx={{
-                                borderRadius: 0,
-                                bgcolor: BLACK,
-                                color: alpha('#fff', 0.5),
-                                transition: 'all 0.3s ease',
-                                border: `1px solid ${alpha('#fff', 0.1)}`,
-                            }}
-                         >
-                            <Iconify icon="solar:arrow-right-up-bold" width={18} />
-                         </IconButton>
-                      </Stack>
+
                     </Box>
                   </Box>
                 </m.div>
