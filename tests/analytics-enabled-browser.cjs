@@ -53,7 +53,7 @@ const { chromium } = require('playwright');
     await allow.click();
     await allow.click();
     await page.waitForFunction(()=>window.dataLayer?.some(e=>e.event==='page_view'));
-    await page.getByLabel(/^Email/).fill('trial@example.invalid');
+    await page.locator('main').getByLabel(/^Email/).fill('trial@example.invalid');
     await page.getByLabel(/^Nama depan/).first().fill('Synthetic Tester');
     await page.getByRole('checkbox', { name: /bersedia dihubungi/i }).check();
     await page.getByRole('button',{name:'Kirim Pengajuan Free Trial',exact:true}).click();

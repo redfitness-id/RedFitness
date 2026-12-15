@@ -27,6 +27,7 @@ export default function MainLayout({ children }: Props) {
         component="main"
         sx={{
           flexGrow: 1,
+          overflowX: 'clip',
           ...(!isHome && {
             pt: { xs: 8, md: 10 },
           }),

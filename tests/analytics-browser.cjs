@@ -119,7 +119,7 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
 
     // Inline input labels differ from the sticky labels. Limit by visible
     // copy to avoid selecting the off-screen sticky fields in this fixture.
-    const inlineEmail = page.getByLabel(/^Email/);
+    const inlineEmail = page.locator('main').getByLabel(/^Email/);
     await inlineEmail.fill('person@example.invalid');
     const inlineName = page.getByLabel(/^Nama depan/).first();
     await inlineName.fill('Synthetic Firstname');
@@ -162,7 +162,7 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
       scenario = outcome;
       await page.goto(`${origin}/?replay=1`);
       await waitForEvent('page_view');
-      const email = page.getByLabel(/^Email/);
+      const email = page.locator('main').getByLabel(/^Email/);
       await email.fill('fixture@example.invalid');
       await page.getByLabel(/^Nama depan/).first().fill('Fixture');
       await page.getByRole('checkbox', { name: /bersedia dihubungi/i }).check();
@@ -181,7 +181,7 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
     const requestHeld = new Promise((resolve) => { notifyRequestHeld = resolve; });
     await page.goto(`${origin}/?replay=1`);
     await waitForEvent('page_view');
-    await page.getByLabel(/^Email/).fill('fixture@example.invalid');
+    await page.locator('main').getByLabel(/^Email/).fill('fixture@example.invalid');
     await page.getByLabel(/^Nama depan/).first().fill('Fixture');
     await page.getByRole('checkbox', { name: /bersedia dihubungi/i }).check();
     await page.getByRole('button', { name: 'Kirim Pengajuan Free Trial', exact: true }).click();

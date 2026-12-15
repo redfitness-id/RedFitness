@@ -41,9 +41,9 @@ const inputSx = {
     '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.25)' },
     '&.Mui-focused fieldset': { borderColor: RED },
   },
-  '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.4)' },
-  '& .MuiInputLabel-root.Mui-focused': { color: RED },
-  '& .MuiSelect-icon': { color: 'rgba(255,255,255,0.4)' },
+  '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.68)' },
+  '& .MuiInputLabel-root.Mui-focused': { color: '#FF8588' },
+  '& .MuiSelect-icon': { color: 'rgba(255,255,255,0.68)' },
 };
 
 // ----------------------------------------------------------------------
@@ -150,7 +150,7 @@ export default function HomeFreeTrial() {
           >
             {trialCopy.title}
           </Typography>
-          <Typography variant="body2" sx={{ color: alpha('#fff', 0.5), lineHeight: 1.7 }}>
+          <Typography variant="body2" sx={{ color: alpha('#fff', 0.68), lineHeight: 1.7 }}>
             {trialCopy.intro}
           </Typography>
         </Box>
@@ -165,7 +165,7 @@ export default function HomeFreeTrial() {
             <Typography sx={{ color: '#fff', fontWeight: 700, textAlign: 'center', fontFamily: "'Poppins', sans-serif", fontSize: '1.1rem' }}>
               <span role="status">{trialCopy.received}</span>
             </Typography>
-            <Typography sx={{ color: alpha('#fff', 0.5), fontSize: '0.875rem', textAlign: 'center', lineHeight: 1.7 }}>
+            <Typography sx={{ color: alpha('#fff', 0.68), fontSize: '0.875rem', textAlign: 'center', lineHeight: 1.7 }}>
               {trialCopy.next}
             </Typography>
             <Button size="small" onClick={() => { submissionLocked.current = false; setSuccess(false); }} sx={{ color: RED, fontFamily: 'monospace', letterSpacing: 1, textTransform: 'uppercase', fontSize: '0.75rem' }}>
@@ -190,7 +190,7 @@ export default function HomeFreeTrial() {
             </TextField>
 
             {error && (
-              <Typography role="alert" sx={{ color: RED, fontSize: '0.78rem', fontFamily: 'monospace' }}>{error}</Typography>
+              <Typography role="alert" sx={{ color: '#FF8588', fontSize: '0.78rem', fontFamily: 'monospace' }}>{error}</Typography>
             )}
 
             <FormControlLabel
@@ -203,7 +203,7 @@ export default function HomeFreeTrial() {
                 />
               }
               label={
-                <Typography variant="caption" sx={{ color: alpha('#fff', 0.45) }}>
+                <Typography variant="caption" sx={{ color: alpha('#fff', 0.68) }}>
                   Saya bersedia dihubungi RED FITNESS terkait pengajuan ini.
                 </Typography>
               }
@@ -325,7 +325,7 @@ ke klub
       />
 
       <Container component={MotionViewport}>
-        <Grid container spacing={{ xs: 8, md: 10 }} alignItems="center">
+        <Grid container spacing={{ xs: 4, md: 10 }} alignItems="center">
           <Grid xs={12} md={5}>
             <m.div variants={varFade().inLeft}>
               {renderForm}

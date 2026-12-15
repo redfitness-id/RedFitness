@@ -73,7 +73,7 @@ export default function Footer() {
       }}
     >
       <Container component={MotionViewport}>
-        <Grid container spacing={8} justifyContent="space-between">
+        <Grid container spacing={{ xs: 4, md: 8 }} justifyContent="space-between">
           
           {/* BAGIAN KIRI: NEWSLETTER / SUBSCRIBE */}
           <Grid xs={12} md={4}>

@@ -52,7 +52,7 @@ export default function HomeAppAndSocial() {
   };
 
   const renderWhatsAppSection = (
-    <Grid container spacing={{ xs: 8, md: 10 }} alignItems="center" sx={{ mb: { xs: 12, md: 16 } }}>
+    <Grid container spacing={{ xs: 4, md: 10 }} alignItems="center" sx={{ mb: { xs: 12, md: 16 } }}>
       {/* Left */}
       <Grid xs={12} md={5}>
         <m.div variants={varFade().inLeft}>
