@@ -10,7 +10,7 @@ import { supabase } from 'src/utils/supabase';
 import EditorialAccess from 'src/sections/admin-editorial/access';
 import RichEditor from 'src/sections/admin-editorial/rich-editor';
 import ArticlePreview from 'src/sections/admin-editorial/article-preview';
-import { useUnsavedEditorial } from 'src/sections/admin-editorial/unsaved';
+import { useUnsavedArticleHistory, useUnsavedEditorial } from 'src/sections/admin-editorial/unsaved';
 import {
   activeRelease, articleAdmin, editArticle, editorialDate, emptyDraft, getEditorialArticle,
   listEditorialAuthors, liveArticles, type AuthorOption, type Draft, type Request, type Row,
@@ -54,6 +54,7 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
   const [coverError, setCoverError] = useState(false);
   const [confirmation, setConfirmation] = useState<'publish' | 'unpublish' | null>(null);
   useUnsavedEditorial(dirty);
+  useUnsavedArticleHistory(dirty);
 
   useEffect(() => {
     let current = true;

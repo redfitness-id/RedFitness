@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 //
 import App from './App';
@@ -10,13 +10,22 @@ import RouteSeo from './seo/route-seo';
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 
+const router = createBrowserRouter([
+  {
+    path: '*',
+    element: (
+      <>
+        <RouteSeo />
+        <Suspense>
+          <App />
+        </Suspense>
+      </>
+    ),
+  },
+]);
+
 root.render(
   <HelmetProvider>
-    <BrowserRouter>
-      <RouteSeo />
-      <Suspense>
-        <App />
-      </Suspense>
-    </BrowserRouter>
+    <RouterProvider router={router} />
   </HelmetProvider>
 );
