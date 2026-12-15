@@ -1,0 +1,6 @@
+extends: occurrence
+message: "Review sentences over 24 words for a natural reading rhythm."
+level: suggestion
+scope: sentence
+max: 24
+token: '\b[^\W\d_]+\b'

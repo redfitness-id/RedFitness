@@ -1,0 +1,1892 @@
+﻿Page URL,Section,Content type,Existing exact copy,Source file/component or CMS source,Language,Natural language 1–5,Commercial clarity 1–5,Brand voice 1–5,Specificity and credibility 1–5,CTA effectiveness 1–5,SEO and search intent 1–5,Weighted total /100,Problem category,Severity,Business impact,Recommended rewrite,Rewrite rationale,Verification required,Implementation priority,Implementation owner,Evidence,Surface
+https://www.redfitness.co.id/,Hero and proof,Section,"TRAIN BETTER. ACHIEVE MORE.
+
+A modern fitness experience built to elevate your strength, performance, and lifestyle.
+
+4.9/5from 1000+ members
+Starting from 195k/month
+View Membership
+Find a Club",src/sections/home/home-hero.tsx,EN,2,2,1,2,4,4,45.0,Generic promise; unqualified starting price and rating,Critical,Visitors cannot tell where the rate applies or what is included.,"Gym, kelas, dan personal training RED FITNESS. Pilih klub untuk menanyakan pilihan membership. | Lihat Membership | Cari Klub",Names the offer and the two actual decisions. Hold the proof strip for review.,"Confirm current rate, eligible clubs and plans, fees, period, rating platform, sample and date.",P0,Engineering,Production rendered text,/
+https://www.redfitness.co.id/,Why RED FITNESS,Section,"WHY RED FITNESS
+
+COMPLETE FITNESS.
+ELEVATED EXPERIENCE.
+
+More than just a gym — enjoy expert service, premium training, and exclusive recovery designed to support your full journey.
+
+VIEW MEMBERSHIP
+
+01
+
+TRAIN ANYWHERE. ANYTIME.
+
+One membership, access to multiple locations making it easier to stay consistent wherever you go.
+
+02
+
+PERSONAL TRAINING THAT DELIVERS
+
+Work with certified trainers and follow structured programs designed for real progress.
+
+03
+
+MORE THAN A GYM
+
+Join a community that motivates you to grow stronger—physically and mentally.
+
+01
+
+EXPERT-LED SERVICE
+
+Our professional team is dedicated to delivering a seamless and personalized fitness experience—ensuring every visit feels supported, efficient, and results-driven.
+
+02
+
+PREMIUM REFORMER PILATES
+
+Enhance strength, flexibility, and posture through guided Reformer Pilates sessions in a premium, focused environment.
+
+03
+
+COMPLIMENTARY JAPANESE SEITAI THERAPY
+
+Experience the benefit of Japanese Seitai therapy included in your membership to support recovery, alignment, and overall well-being.",src/sections/home/home-hugepack-elements.tsx,EN,2,2,1,2,2,2,37.0,"Premium filler; access, credentials and health claims",Critical,Implies broad or flexible access and included Seitai without scope.,"Pilih klub untuk menanyakan akses cabang, kelas, dan pilihan personal training. Untuk Reformer Pilates, cek klub yang menyediakan sesi.",Moves claims into concrete questions and identifies a distinct service.,"Confirm access rules, Pilates availability, credentials and Seitai benefit or eligibility.",P0,Engineering,Production rendered text,/
+https://www.redfitness.co.id/,Featured classes,Section,"CLASSES
+
+WHAT WE OFFER
+
+04 PROGRAMS
+
+FEATURED
+CLASSES
+
+Dive into celebrity-inspired fitness. Fun, dynamic classes that'll get you training like a star — sculpted by our world-class coaches.
+
+EXPLORE ALL
+
+01
+
+POUNDFIT
+
+ALL LEVELS
+
+02
+
+ZUMBA
+
+ALL LEVELS
+
+03
+
+YOGA
+
+ALL LEVELS
+
+04
+
+MUAYTHAI
+
+ALL LEVELS
+
+20+
+
+ACTIVE CLASSES
+
+1K+
+
+MEMBERS
+
+VIEW ALL CLASSES",src/sections/home/home-for-designer.tsx; classes table,EN,2,3,2,2,3,3,49.0,Celebrity filler; unsupported superlatives and totals,High,Makes class choice harder for beginners.,"Temukan kelas grup seperti Zumba, Yoga, dan Muay Thai. Cek jadwal di klub pilihan Anda. | Lihat Semua Kelas",Uses class names and points to local availability.,"Confirm class naming, suitability labels, and metric scope.",P0,Engineering,Production rendered text,/
+https://www.redfitness.co.id/,Member testimonial,Section,"REAL STORIES
+
+WHAT OUR
+
+MEMBERS ACHIEVE.
+""I FINALLY FOUND A ROUTINE I CAN STICK TO.""
+
+Before joining Red Fitness Indonesia, I struggled to stay consistent. With the support from trainers and the right environment, I was able to build a routine, stay motivated, and see real progress. This is more than just a gym—it’s where my journey truly started.
+
+C
+
+CHOOI YIN
+
+Member since 2018",src/sections/home/home-dark-mode.tsx,EN,3,3,3,2,4,2,57.0,Generic testimonial; provenance unclear,High,Weak trust signal if attribution or tenure is wrong.,Cerita Member RED FITNESS,"Keep the member quote verbatim only after checking consent, attribution and original wording.","Locate approved quote, club and member-since date.",P0,Engineering,Production rendered text,/
+https://www.redfitness.co.id/,Inline Free Trial,Offer and form,"LIMITED OFFER
+
+CLAIM YOUR 1-WEEK
+FREE MEMBERSHIP
+
+Experience full access to our facilities, classes, and premium services — on us.
+
+First Name *
+First Name *
+Last Name
+Last Name
+Email Address *
+Email Address *
+Phone Number
+Phone Number
+Preferred Club
+​
+Preferred Club
+I agree to the Terms and Data Privacy policy.
+CLAIM MY FREE WEEK",src/sections/home/home-color-presets.tsx,EN,2,3,1,3,4,3,51.0,Offer scope; CTA implies entitlement; unclear consent,Critical,Visitors could expect a full-access pass and immediate activation.,Ajukan Free Trial RED FITNESS. Pilih klub dan kirim pengajuan. | Kirim Pengajuan Free Trial,Names the real form action. Add duration and inclusions after approval.,"Confirm eligibility, duration, inclusions, limits, required fields, privacy language and follow-up.",P0,Engineering,Production rendered text,/
+https://www.redfitness.co.id/,Why choose us,Section,"WHY CHOOSE US
+
+CHECK US
+OUT.
+
+This isn't just fitness. This is a standard — a place where discipline meets lifestyle, and results become identity. Train with intent. Move with purpose. Become your strongest self.
+
+World-class equipment, high-performance classes, and Premium Reformer Pilates built for those who expect more.
+
+Precision-led fitness assessment to unlock your body's full potential.
+
+Elite, certified trainers who don't just guide you — evolve with them.
+
+A driven community that pushes you further, every single day.
+
+The first chain gym to include complimentary Japanese Seitai Therapy by Red Seitai seamlessly included in your membership.
+
+One membership. Multiple clubs. Unlimited access to your next level.",src/sections/home/home-color-presets.tsx,EN,1,1,1,2,1,2,25.0,World-class and first-chain claims; repeated slogans,Critical,Crowds out useful comparison details and overpromises.,"Cek pilihan latihan di klub Anda. Lihat alamat, cari jadwal kelas, atau tanyakan sesi personal training.",Gives each line a decision or action.,Substantiate or withdraw first-chain claim and confirm services by club.,P0,Engineering,Production rendered text,/
+https://www.redfitness.co.id/,Club carousel,Section,"OUR LOCATIONS
+
+FIND THE BEST
+
+FITNESS CLUB NEAR YOU.
+
+Train with top-tier equipment, expert coaches, and an atmosphere that keeps you motivated.
+
+KOTA BOGOR
+RED FITNESS BOGOR
+Super Indo Pajajaran, Jl. Raya Pajajaran No.7a, RT.04/RW.11, Baranangsiang, Kec. Bogor Timur, Kota Bogor, Jawa Barat 16143
+VIEW DETAILS
+01 / 08
+VIEW ALL CLUBS",src/sections/home/home-clean-interfaces.tsx; clubs table,EN,3,3,3,3,4,3,62.0,Best/top-tier framing; preserve real address,Medium,Local intent is clear once the user reaches the cards.,Cari Klub RED FITNESS Terdekat | Lihat Detail Klub | Lihat Semua Klub,Keeps location discovery and makes each button target specific.,Verify per-card destination and addresses.,P0,Engineering,Production rendered text,/
+https://www.redfitness.co.id/,WhatsApp and opening hours,Section,"HUBUNGI KAMI
+
+CHAT & BOOK
+
+VIA WHATSAPP.
+
+Tidak perlu ribet. Langsung chat dengan tim kami untuk booking kelas, tanya paket membership, atau jadwalkan sesi personal training — kapan saja.
+
+JAM OPERASIONAL
+
+Senin – Jumat
+
+06.00 – 22.00
+
+Sabtu
+
+07.00 – 21.00
+
+Minggu & Hari Libur
+
+08.00 – 20.00
+RED FITNESS TAMBUN
+Kabupaten Bekasi
+CHAT NOW
+RED FITNESS GREEN PRAMUKA
+Jakarta Pusat
+CHAT NOW
+RED FITNESS CILEUNGSI
+Kabupaten Bogor
+CHAT NOW
+RED FITNESS GRAHA RAYA BINTARO
+Tangerang Selatan
+CHAT NOW
+RED FITNESS CITRA 8
+Jakarta Barat
+CHAT NOW
+RED FITNESS TAMAN PALEM
+Jakarta Barat
+CHAT NOW
+RED FITNESS BOGOR
+Kota Bogor
+CHAT NOW
+RED FITNESS KRAMAT JATI
+Jakarta Timur
+CHAT NOW
+Tim kami biasanya membalas dalam < 5 menit selama jam operasional.",src/sections/home/home-pricing.tsx; club routing,EN,3,5,3,3,4,4,74.0,Mixed UI and potentially unverified hours/response time,High,A missed response or incorrect hours can cost a visit.,"Hubungi Klub via WhatsApp. Tanyakan membership, jadwal kelas, atau sesi personal training. | Chat RED FITNESS [nama klub]",Preserves local handoff and identifies the recipient.,"Confirm individual club and holiday hours, booking scope and any response-time claim.",P0,Engineering,Production rendered text,/
+https://www.redfitness.co.id/,Social and closing CTAs,Section,"SOCIAL MEDIA
+
+FOLLOW US ON INSTAGRAM
+DISCOVER MORE
+
+LEVEL UP TODAY
+
+GET STARTED WITH
+
+RED FITNESS.
+EXPLORE MEMBERSHIP
+TRY US FOR FREE",src/sections/home/home-pricing.tsx; home-advertisement.tsx; StickyFreeTrial.tsx,EN,2,3,2,3,4,2,52.0,Generic social CTA and motivation,Medium,Final handoff duplicates offers with different wording.,Ikuti RED FITNESS di Instagram | Lihat Membership | Ajukan Free Trial,Distinguishes outbound social from conversion actions.,Check final CTA target.,P0,Engineering,Production rendered text,/
+https://www.redfitness.co.id/membership,Hero and inquiry,Section,"MEMBERSHIP
+
+G Y M
+M
+E
+M
+B
+E
+R
+S
+H
+I
+P
+
+Explore RED FITNESS gym membership, group fitness classes and personal training. Choose a nearby club and ask its team about membership options.
+
+ASK ABOUT GYM MEMBERSHIP",Supabase page_content membership/hero; src/sections/about/about-hero.tsx,EN,4,4,5,4,5,4,85.0,Useful orientation; broad inquiry label,Low,Existing copy supports the real club-led path.,"Explore gym membership at RED FITNESS. Choose a club to ask about fees, club access and included classes. | Ask a Club About Membership",Keeps the clear English baseline and makes the questions concrete.,Confirm inquiry destinations.,P0,Marketing CMS,Production rendered text,/membership
+https://www.redfitness.co.id/membership,Membership statistics,Section,"25
+
+CLUBS
+
+7
+
+CLASS TYPES
+
+85
+
+CLASSES
+
+7,000
+
+CLASSES PER MONTH
+
+45,000
+
+MEMBERS",Supabase page_content membership/what; src/sections/about/about-what.tsx,EN,2,2,2,1,2,3,39.0,Conflicting or unscoped numbers,Critical,"25 clubs and 45,000 members conflict with the impression created by eight listed clubs and homepage proof.",Remove the number strip pending confirmation. Keep branch discovery close to the hero.,Avoids substituting equally unsupported figures.,"Verify network/brand, geography, metric definitions and reporting date.",P0,Marketing + Engineering,Production rendered text,/membership
+https://www.redfitness.co.id/membership,Join steps,Section,"JOIN US
+
+JOIN ONLINE IN
+3 EASY STEPS.
+01
+GET STARTED
+
+Fill in your details and select your preferred club.
+
+02
+SELECT CLUB ACCESS
+
+Choose a Home Club or add Passport Access to all clubs.
+
+03
+SELECT BRAND ACCESS
+
+Confirm your personal details and make payment.",Supabase page_content membership/what; src/sections/about/about-what.tsx,EN,2,3,1,1,3,4,45.0,Obsolete decision path; unverified named access tiers,Critical,Users expecting checkout and payment reach an inquiry instead.,"Cara Menanyakan Membership
+1. Pilih klub.
+2. Tanyakan biaya, akses klub, dan kelas yang termasuk.
+3. Konfirmasi ketentuan dengan tim klub sebelum mendaftar.",Aligns with what the site currently supports.,Commercial to confirm sales steps and Home Club/Passport/brand access terminology.,P0,Marketing CMS,Production rendered text,/membership
+https://www.redfitness.co.id/membership,Group classes entitlement,Section,"ELITE TRAINING
+
+ROCKSTAR-WORTHY
+WORKOUTS.
+
+Our group classes totally rock! Killer workouts. Ultimate training... everything worthy of a rockstar.
+
+UNLIMITED GROUP FITNESS CLASSES
+
+UNLIMITED HIIT CLASSES
+
+UNLIMITED MIND AND BODY SESSIONS
+
+UNLIMITED CYCLING EXPERIENCES
+
+VIEW GROUP CLASS TIMETABLES",Supabase page_content membership/vision; src/sections/about/about-vision.tsx,EN,2,2,1,1,4,3,40.0,Rockstar voice and unlimited access claims,Critical,Creates expectations about reservations and entitlements.,"Kelas Grup di Klub Anda. Lihat jadwal kelas, lalu tanyakan kelas yang termasuk dan cara reservasinya. | Lihat Jadwal Kelas",Moves from blanket entitlement to a verifiable next step.,"Confirm classes, caps, club access and reservation rules.",P0,Marketing CMS,Production rendered text,/membership
+https://www.redfitness.co.id/membership,Personal training cross-sell,Section,"PERSONAL TRAINING
+
+CRUSH THOSE
+GOALS.
+
+Ready for a fresh twist to your routine? Make it personal with our StarMakers Personal Training Packages.
+
+Your road to greatness includes a personalized plan tailored to your goals, strengths and style.
+
+Get motivating feedback and supercharged, supervised workouts for maximum results and total fun.
+
+EXPLORE PERSONAL TRAINING",Supabase page_content membership/team; src/sections/about/about-team.tsx,EN,2,2,1,2,4,3,43.0,Legacy branding and results language,High,Blurs gym membership and separate PT options.,Personal Training RED FITNESS. Pelajari cara asesmen dan pendampingan latihan sebelum menanyakan pilihan sesi ke klub.,Defines why the visitor should open PT.,Check if PT is included or billed separately before adding package detail.,P0,Marketing CMS,Production rendered text,/membership
+https://www.redfitness.co.id/personal-training,Hero and inquiry,Section,"PERSONAL TRAINING
+
+PERSONAL
+TRAINING
+
+Work with a personal trainer on a plan tailored to your fitness goals. Learn how assessments and coaching work, then contact your preferred RED FITNESS club about sessions.
+
+SEE PERSONAL TRAINING INQUIRY OPTIONS",Supabase page_content contact/hero; src/sections/contact/contact-hero.tsx,EN,4,4,5,4,4,5,85.0,Functional hero; verbose button,Low,Visitors can find coaching information and a route to a club.,Ask a Club About Personal Training,Preserve the existing explanation and streamline the CTA.,Check anchors and click targets.,P0,Marketing CMS,Production rendered text,/personal-training
+https://www.redfitness.co.id/personal-training,Coaching and credentials,Section,"EXPERTISE
+
+DID YOU
+KNOW?
+
+Our StarMaker Instructors' strength? They're all certified trainers. Just so they can help you crush your goals.
+
+YOU'LL GET
+
+Tailormade fitness plan to match your goals.
+
+Personal feedback to keep you motivated while you get supervised & fun sessions.
+
+STANDARD
+
+COMMITTED
+TO QUALITY.
+
+All our Certified Fitness Coaches are required to complete a vigorous foundation training program spanning 3 to 12 months. Our coaches are required to pass all exams before being allowed to train our clients.",Supabase page_content contact/fact; src/sections/contact/fact.tsx,EN,2,3,2,2,3,3,49.0,Legacy brand; certification and 3–12 month training assertions,High,Users cannot evaluate qualifications from generic badges or unsupported specifics.,"What to Expect From Your Personal Trainer. Discuss your goals, follow a training plan and get feedback during sessions.",Keep the service mechanics. Add credential facts after sign-off.,"Verify certifiers, scope, training duration and assessment requirements.",P0,Marketing CMS,Production rendered text,/personal-training
+https://www.redfitness.co.id/personal-training,Five coaching pillars,Section,"FOUNDATION
+
+OUR COACHES
+PRACTICE THE
+5 KEY PILLARS.
+POSTURE
+
+Correcting your posture will reduce stress and strain on your body. You’ll stand taller and feel less fatigue.
+
+MOBILITY
+
+Good mobility allows your body to move the way it was designed – pain free and with a good range of motion.
+
+CORE
+
+Your core is part of almost every move you make. Strong core muscles act as a stabilizer, making moving safer.
+
+STRENGTH
+
+Strength training helps you develop strong bones, manage weight and help you do everyday activities better.
+
+CARDIO
+
+Improving your cardio will strengthen your stamina and endurance so you can work harder for long and burn more calories.",Supabase page_content contact/fact; src/sections/contact/fact.tsx,EN,3,3,3,2,3,3,57.0,Health outcomes presented with certainty,High,Pain-free movement claims could be read as a promise.,"What You Can Work On With Your Trainer. Ask how your sessions can cover mobility, core control, strength and cardio based on your starting point.",Describe training topics. Confirm how posture is addressed.,PT lead review of assessment and benefit claims.,P1,Marketing CMS,Production rendered text,/personal-training
+https://www.redfitness.co.id/personal-training,App and tracking,Section,"DIGITAL EXPERIENCE
+
+LEVEL UP WITH
+MY TRAINER FEATURE.
+STAR CHOICES
+
+Get started with the pre-exercise questionnaire. Clue in your personal trainer on your habits and goals.
+
+CUSTOM MADE
+
+Swag! A personalized workout plan by your personal trainer, delivered straight to your app.
+
+KNOW IT TO ROCK IT
+
+Hit check-in to unlock and access the details on your fitness and posture. Transform your form now.
+
+CHECK ON PROGRESS
+
+Progress motivates! Track your journey with regular reports to keep you pushing those limits.
+
+BRAGGING RIGHTS
+
+Every session is a story to share. Chart those wins and share those glories with your squad.",Supabase page_content contact/fact; src/sections/contact/fact.tsx,EN,2,2,1,2,2,2,37.0,Slang; My Trainer/MyCoach naming and features,High,Advertises features or workflows that may be unavailable.,Ask Your Trainer How Progress Is Tracked,Use a confirmed feature name and instructions only after a product check.,"Confirm app name, availability, features, reporting and consent.",P1,Marketing CMS,Production rendered text,/personal-training
+https://www.redfitness.co.id/personal-training,Package comparison,Section,"COMPARE PLANS
+
+CHOOSE YOUR
+PERSONAL TRAINER.
+BENEFITS	VALUE	ROCKSTAR	PT 100
+Postural & Dynamic Movement Assessment			
+Nutrition Consultation			
+Full session with fitness pro with personalized fitness program			
+Choose up to 3 Personal Trainers under 1 package			
+Customized session 30/60/90 minutes			
+PT Buddy eligibility at anytime** Train with a friend			
+Virtual PT			
+1:1 Pilates***			
+1:1 Group Fitness Exercise***			
+Unlimited GX class access*			
+Free membership dues			
+SEE PERSONAL TRAINING INQUIRY OPTIONS",Supabase page_content contact/comparation; src/sections/contact/comparation.tsx,EN,2,3,1,1,2,4,43.0,Opaque tiers and conditions; footnote markers,Critical,Package terms may be interpreted as inclusions without exceptions.,"Ask Your Club About PT Packages. Check session duration, trainer availability, package inclusions and any conditions before choosing.",Creates a usable interim comparison route.,"Verify every tier, inclusion, marked footnote and accessibility of visual checks.",P0,Marketing + Engineering,Production rendered text,/personal-training
+https://www.redfitness.co.id/personal-training,Assessment and WhatsApp,Section,"THE PROCESS
+
+WE MAKE YOUR GOAL
+OUR JOB.
+
+Your all-access to upping your fitness game. Dedicated, professional trainers to help you rock your journey.
+
+01
+ASSESSMENTS
+Get assessed with our exclusive tests.
+02
+PREP FOR PEP
+Your trainer crafts a custom regime.
+03
+TRAIN HARD
+Execute your plan with expert guidance.
+Ask a Club About Personal Training
+
+Choose a RED FITNESS club and ask about trainer availability or what to expect at your first assessment.
+
+Ask About Personal Training",src/sections/contact/comparation.tsx; src/pages/contact-us.tsx,EN,3,4,3,3,4,3,67.0,Slang in process; useful inquiry handoff,High,Visitors need to know what happens before the first paid session.,1. Discuss your goals and training history. 2. Ask what your assessment covers. 3. Review the training plan with your coach.,Keeps assessment first and avoids assuming test details. Preserve the club CTA.,"Confirm assessment sequence, charges and club availability.",P0,Marketing + Engineering,Production rendered text,/personal-training
+https://www.redfitness.co.id/personal-training,Benefits and FAQ,Section,"JOIN THE PROGRAM
+
+PERSONAL TRAINING
+MADE FOR YOU.
+
+Crush those goals with our experts. We don't do average. It's a custom, results-driven training vibe tailored specifically for your body and ambitions.
+
+YOU'LL ENJOY
+
+SAVE UP AND OWN YOUR FITNESS JOURNEY!
+
+CERTIFIED COACHES ON YOUR SCHEDULE, YOUR STYLE.
+
+PERSONALIZED PLANS.
+
+EPIC ASSESSMENTS.
+
+MYCOACH TRACKING.
+
+PLUS PRO TIPS ON NUTRITION.
+
+GET ANSWERS
+
+FREQUENTLY ASKED
+QUESTIONS.
+CERTIFIED FITNESS COACHES: THE BENEFITS
+DEFINING GOALS WITH CERTIFIED FITNESS COACHES
+HOW ARE FITNESS LEVELS ACCESSED?
+ADAPTING WORKOUTS TO FIT CRAZY SCHEDULES",Supabase page_content contact/form; src/sections/contact/contact-form.tsx,EN,2,2,2,2,3,2,42.0,Generic hype; FAQ typo and loaded questions,High,Hides useful readiness and scheduling answers.,What happens at my first assessment? | How do I choose a trainer? | What should I bring? | How do I check session availability?,Uses questions prospects can recognize.,"Confirm assessment, nutrition scope, scheduling and digital tracking.",P1,Marketing CMS,Production rendered text,/personal-training
+https://www.redfitness.co.id/clubs,Hero and inquiry selector,Section,"CLUB FINDER
+
+FIND A GYM
+
+NEAR YOU
+
+Explore RED FITNESS clubs in Jakarta, Bogor, Bekasi and South Tangerang. Find a branch address or contact a club about the service you’re interested in.
+
+BROWSE CLUB LOCATIONS
+Hubungi Klub via WhatsApp
+Pilih layanan
+​
+Pilih layanan
+Pilih klub
+​
+Pilih klub",Supabase page_content clubs/hero; src/sections/clubs/club-whatsapp-inquiry.tsx,Mixed,4,4,5,4,4,5,85.0,Useful local discovery; abrupt language switch,Low,A clear service and club selector reduces misrouting.,Cari Klub RED FITNESS | Hubungi Klub via WhatsApp | Pilih layanan | Pilih klub,Keeps existing Indonesian controls and aligns the surrounding copy.,Check all service-specific WhatsApp destinations.,P1,Marketing + Engineering,Production rendered text,/clubs
+https://www.redfitness.co.id/clubs,Directory search,Section,"OUR LOCATIONS
+
+GYM LOCATIONS
+
+Search by club, city or address. Compare gym membership, personal training and Pilates Performer, then ask your preferred club about availability.
+
+​
+​",src/sections/clubs/clubs-list.tsx,EN,4,4,4,4,4,5,82.0,Availability and comparison phrasing,Medium,Visitors can shortlist clubs but may expect comparisons that are not present.,"Cari nama klub, kota, atau alamat. Lihat layanan yang bisa Anda tanyakan ke setiap klub.",States what the search and cards actually provide.,Check whether search has a visible label and useful empty state.,P1,Engineering,Production rendered text,/clubs
+https://www.redfitness.co.id/clubs,RED FITNESS BOGOR,Location card,"KOTA BOGOR
+RED FITNESS BOGOR
+Super Indo Pajajaran, Jl. Raya Pajajaran No.7a, RT.04/RW.11, Baranangsiang, Kec. Bogor Timur, Kota Bogor, Jawa Barat 16143
+
+Inquire about Membership · Personal Training
+
+Search address on Google Maps",src/sections/clubs/clubs-list.tsx; clubs table,Mixed,4,5,4,5,4,4,88.0,Useful facts; keep service inquiry qualification,Low,Supports local evaluation and trip planning.,"Preserve verified name, address and service links. Use “Cari Alamat di Google Maps” in an Indonesian interface.",Retains valuable specifics and describes the map action.,"Check address, service eligibility and Maps pin.",P1,Marketing + Engineering,Production rendered text,/clubs
+https://www.redfitness.co.id/clubs,RED FITNESS KRAMAT JATI,Location card,"JAKARTA TIMUR
+RED FITNESS KRAMAT JATI
+Lippo Plaza Kramat Jati, Jl. Raya Jakarta-Bogor Km 19, RT.14/RW.6, Kramat Jati, Kec. Kramat Jati, Kota Jakarta Timur, DKI Jakarta 13510
+
+Inquire about Membership · Personal Training
+
+Search address on Google Maps",src/sections/clubs/clubs-list.tsx; clubs table,Mixed,4,5,4,5,4,4,88.0,Useful facts; keep service inquiry qualification,Low,Supports local evaluation and trip planning.,"Preserve verified name, address and service links. Use “Cari Alamat di Google Maps” in an Indonesian interface.",Retains valuable specifics and describes the map action.,"Check address, service eligibility and Maps pin.",P1,Marketing + Engineering,Production rendered text,/clubs
+https://www.redfitness.co.id/clubs,RED FITNESS CILEUNGSI,Location card,"KABUPATEN BOGOR
+RED FITNESS CILEUNGSI
+Metropolitan Mall Cileungsi, Jl. Kota Taman Metropolitan, Cileungsi Kidul, Kec. Cileungsi, Kabupaten Bogor, Jawa Barat 16820
+
+Inquire about Membership · Personal Training · Pilates Performer
+
+Search address on Google Maps",src/sections/clubs/clubs-list.tsx; clubs table,Mixed,4,5,4,5,4,4,88.0,Useful facts; keep service inquiry qualification,Low,Supports local evaluation and trip planning.,"Preserve verified name, address and service links. Use “Cari Alamat di Google Maps” in an Indonesian interface.",Retains valuable specifics and describes the map action.,"Check address, service eligibility and Maps pin.",P1,Marketing + Engineering,Production rendered text,/clubs
+https://www.redfitness.co.id/clubs,RED FITNESS TAMAN PALEM,Location card,"JAKARTA BARAT
+RED FITNESS TAMAN PALEM
+Superindo Building, Jl. Permata Taman Palem, Pegadungan, Kec. Kalideres, Kota Jakarta Barat, DKI Jakarta 11830
+
+Inquire about Membership · Personal Training
+
+Search address on Google Maps",src/sections/clubs/clubs-list.tsx; clubs table,Mixed,4,5,4,5,4,4,88.0,Useful facts; keep service inquiry qualification,Low,Supports local evaluation and trip planning.,"Preserve verified name, address and service links. Use “Cari Alamat di Google Maps” in an Indonesian interface.",Retains valuable specifics and describes the map action.,"Check address, service eligibility and Maps pin.",P1,Marketing + Engineering,Production rendered text,/clubs
+https://www.redfitness.co.id/clubs,RED FITNESS GRAHA RAYA BINTARO,Location card,"TANGERANG SELATAN
+RED FITNESS GRAHA RAYA BINTARO
+Transmart Graha Raya, Jl. Boulevard Graha Raya, Paku Jaya, Kec. Serpong Utara, Kota Tangerang Selatan, Banten 15324
+
+Inquire about Membership · Personal Training · Pilates Performer
+
+Search address on Google Maps",src/sections/clubs/clubs-list.tsx; clubs table,Mixed,4,5,4,5,4,4,88.0,Useful facts; keep service inquiry qualification,Low,Supports local evaluation and trip planning.,"Preserve verified name, address and service links. Use “Cari Alamat di Google Maps” in an Indonesian interface.",Retains valuable specifics and describes the map action.,"Check address, service eligibility and Maps pin.",P1,Marketing + Engineering,Production rendered text,/clubs
+https://www.redfitness.co.id/clubs,RED FITNESS TAMBUN,Location card,"KABUPATEN BEKASI
+RED FITNESS TAMBUN
+Metland Tambun, Jl. Sultan Hasanudin, Lantai 2 Blk. A, Tambun, Kec. Tambun Selatan, Kabupaten Bekasi, Jawa Barat 17510
+
+Inquire about Membership · Personal Training
+
+Search address on Google Maps",src/sections/clubs/clubs-list.tsx; clubs table,Mixed,4,5,4,5,4,4,88.0,Useful facts; keep service inquiry qualification,Low,Supports local evaluation and trip planning.,"Preserve verified name, address and service links. Use “Cari Alamat di Google Maps” in an Indonesian interface.",Retains valuable specifics and describes the map action.,"Check address, service eligibility and Maps pin.",P1,Marketing + Engineering,Production rendered text,/clubs
+https://www.redfitness.co.id/clubs,RED FITNESS CITRA 8,Location card,"JAKARTA BARAT
+RED FITNESS CITRA 8
+Citra Garden 8, Area Aerobliss, Pegadungan, Kec. Kalideres, DKI Jakarta 11830
+
+Inquire about Membership · Personal Training · Pilates Performer
+
+Search address on Google Maps",src/sections/clubs/clubs-list.tsx; clubs table,Mixed,4,5,4,5,4,4,88.0,Useful facts; keep service inquiry qualification,Low,Supports local evaluation and trip planning.,"Preserve verified name, address and service links. Use “Cari Alamat di Google Maps” in an Indonesian interface.",Retains valuable specifics and describes the map action.,"Check address, service eligibility and Maps pin.",P1,Marketing + Engineering,Production rendered text,/clubs
+https://www.redfitness.co.id/clubs,RED FITNESS GREEN PRAMUKA,Location card,"JAKARTA PUSAT
+RED FITNESS GREEN PRAMUKA
+Green Pramuka Square Mall, Jl. Rw. Jaya No.49, Rawasari, Kec. Cempaka Putih, Kota Jakarta Pusat, DKI Jakarta 10570
+
+Inquire about Membership · Personal Training · Pilates Performer
+
+Search address on Google Maps",src/sections/clubs/clubs-list.tsx; clubs table,Mixed,4,5,4,5,4,4,88.0,Useful facts; keep service inquiry qualification,Low,Supports local evaluation and trip planning.,"Preserve verified name, address and service links. Use “Cari Alamat di Google Maps” in an Indonesian interface.",Retains valuable specifics and describes the map action.,"Check address, service eligibility and Maps pin.",P1,Marketing + Engineering,Production rendered text,/clubs
+https://www.redfitness.co.id/classes,Class hero volume claim,Section,"ENDLESS OPTIONS
+
+7,700 CLASSES
+
+EVERY MONTH.
+
+Your toughest decision will be which of the 7,700 group fitness classes to try next.
+
+EXPLORE CLASSES",Supabase page_content classes/hero; src/sections/classes/classes-hero.tsx,EN,2,2,2,1,4,4,45.0,Conflicting count and empty breadth claim,Critical,Highlights volume instead of finding a suitable class.,"Kelas Grup RED FITNESS. Cari kelas berdasarkan jenis latihan, lalu cek jadwal di klub pilihan Anda. | Jelajahi Kelas",Fits visitor intent and existing controls.,"Verify 7,700 vs membership page 7,000 monthly classes.",P1,Marketing CMS,Production rendered text,/classes
+https://www.redfitness.co.id/classes,Signature classes,Section,"ELITE PROGRAMS
+
+SIGNATURE CLASSES.
+
+Experience our signature classes, designed to get you training like a star.
+
+CLASS 01
+DNA FLAVOR
+CLASS 02
+DNA MASK
+CLASS 03
+DNA INSANITY
+CLASS 04
+SALTAR
+CLASS 06
+DNA CORE
+EXPLORE ALL CLASSES",Supabase page_content classes/signature; src/sections/classes/classes-signature.tsx,EN,2,3,2,2,4,3,51.0,Program names lack explanation; celebrity filler,High,Users cannot tell how signature classes differ.,Kelas Signature RED FITNESS. Pilih kelas untuk melihat jenis latihan dan jadwal di klub Anda.,Keep verified branded names and add a one-line format or intensity cue where supported.,"Verify each class name, details and navigation.",P1,Marketing CMS,Production rendered text,/classes
+https://www.redfitness.co.id/classes,Class catalog and card labels,Section,"DISCOVER
+
+EXPLORE
+ALL CLASSES.
+​
+​
+ALL
+CARDIO
+MIND AND BODY
+DANCE
+STRENGTH
+CARDIO | 60MINS
+AERO STEP
+
+VIEW DETAIL
+
+CARDIO | 60MINS
+AEROBIC
+
+VIEW DETAIL
+
+CARDIO | 60MINS
+AEROBOXING
+
+VIEW DETAIL
+
+MIND AND BODY | 60MINS
+BASIC YOGA
+
+VIEW DETAIL
+
+DANCE | 60MINS
+BELLY DANCE
+
+VIEW DETAIL
+
+DANCE | 60MINS
+BOLLY X
+
+VIEW DETAIL
+
+STRENGTH & MARTIAL ARTS | 60MINS
+BOXING DRILL
+
+VIEW DETAIL
+
+STRENGTH & MARTIAL ARTS | 60MINS
+BOXING PAD
+
+VIEW DETAIL
+
+1
+2
+3
+4
+5",src/sections/classes/classes-explore.tsx; classes table,EN,3,4,3,4,4,4,72.0,Generic repeated CTA; initial view is only part of catalog,Medium,Useful filters and duration are good decision inputs.,Cari kelas | Lihat Detail Kelas | 60 menit,Localize consistently and use an accessible class-specific label.,Confirm catalog detail mapping and category taxonomy.,P1,Engineering,Production rendered text,/classes
+https://www.redfitness.co.id/classes,Timetable handoff,Section,"SCHEDULE
+
+CLASS TIMES OF
+
+
+Book our classes up to 6 days before they started.
+
+VIEW TIMETABLE",Supabase page_content classes/time; src/sections/classes/classes-time.tsx,EN,2,2,2,1,4,3,43.0,Incomplete headline; advance booking rule and grammar,High,Visitors could assume reservations can be made directly online.,Jadwal Kelas per Klub. Pilih klub dan hari untuk melihat jadwal. Tanyakan cara reservasi ke klub. | Lihat Jadwal Kelas,Separates schedule browsing and reservation.,Confirm six-day rule and club exceptions.,P1,Marketing CMS,Production rendered text,/classes
+https://www.redfitness.co.id/timetable,Club/day selector and slots,Section,"WEEKLY PLANNER
+
+CLASS
+SCHEDULE.
+SELECT CLUB
+RED FITNESS BOGOR
+SELECT CLUB
+SENIN
+VIEW
+SELASA
+VIEW
+RABU
+VIEW
+KAMIS
+VIEW
+JUMAT
+VIEW
+SABTU
+VIEW
+MINGGU
+VIEW
+
+MIND AND BODY
+
+STRENGTH & MARTIAL ARTS
+
+CARDIO & HIIT
+
+DANCE
+
+GENERAL FITNESS
+
+MORNING (CLASSES BEFORE 12:00PM)
+
+No classes scheduled for this time slot.
+
+AFTERNOON (12:00PM - 04:00PM)
+
+No classes scheduled for this time slot.
+
+EVENING (CLASSES FROM 04:00PM)
+
+MIND AND BODY
+
+YOGA
+18:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH MINI
+
+DANCE
+
+URBAN DANCE
+19:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH MINI",src/sections/timetable/timetable-section.tsx; clubs/schedules/classes tables,Mixed,3,4,4,4,4,5,77.0,Mixed languages and time conventions; repeated empty states,Medium,Scanning and choosing a class take more effort than needed.,Jadwal Kelas | Pilih Klub | Pilih Hari | Pagi (sebelum 12.00) | Siang (12.00–15.59) | Sore dan Malam (mulai 16.00) | Belum ada kelas pada jam ini.,Uses local time notation and distinguishes a slot from a whole-day empty state.,"Confirm interval boundaries, schedule freshness and timezone.",P1,Marketing + Engineering,Production rendered text,/timetable
+https://www.redfitness.co.id/classes,Free Trial promo,CTA,"TRIAL ACCESS
+
+TRY US FOR
+FREE.
+
+Get an exclusive FREE TRIAL experience. No strings attached.
+
+TRY NOW",Supabase page_content classes/time; src/sections/classes/classes-time.tsx,EN,2,2,2,1,1,2,35.0,Inert button and unclear offer,Critical,Promotional copy sends visitors to a dead end.,Ajukan Free Trial,Use only after linking to the approved trial flow.,"Verify the CTA works, offer scope and permitted use of “free.”",P0,Marketing + Engineering,Production rendered text,/classes
+https://www.redfitness.co.id/classes,Corporate promo,CTA,"B2B SOLUTIONS
+
+CORPORATE
+DEAL.
+
+Elevate your team's performance with our tailored corporate memberships.
+
+CHECK OUT NOW",Supabase page_content classes/time; src/sections/classes/classes-time.tsx,EN,2,2,2,1,1,2,35.0,Inert CTA and unconfirmed B2B promise,Critical,A procurement lead cannot contact the team or request a proposal here.,Tanyakan Membership Perusahaan,Publish only after Commercial confirms an active offer and a staffed inquiry path.,"Confirm owner, scope, eligibility, service area, destination and response process.",P0,Marketing + Engineering,Production rendered text,/classes
+https://www.redfitness.co.id/timetable,Free Trial promo,CTA,"TRIAL ACCESS
+
+TRY US FOR
+FREE.
+
+Experience the standard of elite training with an exclusive trial.
+
+CLAIM FREE TRIAL",Supabase page_content timetable/cta; src/sections/timetable/timetable-cta.tsx,EN,2,2,2,1,1,2,35.0,Inert button and unclear offer,Critical,Promotional copy sends visitors to a dead end.,Ajukan Free Trial,Use only after linking to the approved trial flow.,"Verify the CTA works, offer scope and permitted use of “free.”",P0,Marketing + Engineering,Production rendered text,/timetable
+https://www.redfitness.co.id/timetable,Corporate promo,CTA,"B2B SOLUTIONS
+
+CORPORATE
+DEAL.
+
+Elevate your team's performance with our tailored corporate memberships.
+
+GET PROPOSAL",Supabase page_content timetable/cta; src/sections/timetable/timetable-cta.tsx,EN,2,2,2,1,1,2,35.0,Inert CTA and unconfirmed B2B promise,Critical,A procurement lead cannot contact the team or request a proposal here.,Tanyakan Membership Perusahaan,Publish only after Commercial confirms an active offer and a staffed inquiry path.,"Confirm owner, scope, eligibility, service area, destination and response process.",P0,Marketing + Engineering,Production rendered text,/timetable
+https://www.redfitness.co.id/highligth,Free Trial promo,CTA,"TRIAL ACCESS
+
+TRY US FOR
+FREE.
+
+Experience the standard of elite training with an exclusive trial.
+
+CLAIM FREE TRIAL",Supabase page_content highlights/cta; src/sections/highlights/highligths-cta.tsx,EN,2,2,2,1,1,2,35.0,Inert button and unclear offer,Critical,Promotional copy sends visitors to a dead end.,Ajukan Free Trial,Use only after linking to the approved trial flow.,"Verify the CTA works, offer scope and permitted use of “free.”",P0,Marketing + Engineering,Production rendered text,/highligth
+https://www.redfitness.co.id/highligth,Corporate promo,CTA,"B2B SOLUTIONS
+
+CORPORATE
+DEAL.
+
+Elevate your team's performance with our tailored corporate memberships.
+
+GET PROPOSAL",Supabase page_content highlights/cta; src/sections/highlights/highligths-cta.tsx,EN,2,2,2,1,1,2,35.0,Inert CTA and unconfirmed B2B promise,Critical,A procurement lead cannot contact the team or request a proposal here.,Tanyakan Membership Perusahaan,Publish only after Commercial confirms an active offer and a staffed inquiry path.,"Confirm owner, scope, eligibility, service area, destination and response process.",P0,Marketing + Engineering,Production rendered text,/highligth
+https://www.redfitness.co.id/pilates-performer,Pilates hero,Section,"PREMIUM PROGRAM
+
+REFORMER
+
+PILATES
+
+Explore Reformer Pilates with Pilates Performer at RED FITNESS. Ask a participating club about session formats and availability.
+
+EXPLORE PILATES PROGRAMS",Supabase page_content pilates-performer/hero; src/sections/pilates-performer/pilates-performer-hero.tsx,EN,4,4,4,4,4,5,82.0,Useful availability qualification,Low,Supports service discovery and sets a realistic next step.,Reformer Pilates di RED FITNESS. Tanyakan format dan jadwal sesi Pilates Performer ke klub yang menyediakannya.,Keeps Reformer Pilates as the service descriptor.,Confirm participating clubs.,P1,Marketing CMS,Production rendered text,/pilates-performer
+https://www.redfitness.co.id/pilates-performer,Benefits,Section,"WHY PILATES
+
+THE BENEFITS OF
+PERFORMANCE.
+
+Pilates is more than exercise — it's a complete system that transforms how your body moves and performs.
+
+CORE STRENGTH
+
+Build deep stabilizing muscles that support your spine and improve overall body control.
+
+FLEXIBILITY
+
+Lengthen and mobilize muscles through controlled movement patterns designed for full range of motion.
+
+INJURY PREVENTION
+
+Strengthen underused muscles and correct muscular imbalances to protect joints long term.
+
+MIND-BODY CONNECTION
+
+Train with precision and intention — every rep is purposeful, building awareness as well as strength.
+
+BETTER POSTURE
+
+Realign your body from the inside out. Stand taller, move better, feel the difference daily.
+
+PROGRESSIVE PERFORMANCE
+
+A structured program that evolves with you — from foundation to advanced performer levels.",Supabase page_content pilates-performer/benefits; src/sections/pilates-performer/pilates-performer-benefits.tsx,EN,2,3,2,2,3,3,49.0,"Injury prevention, posture realignment and transformation claims",Critical,Could imply a clinical benefit or assured outcome.,"Reformer Pilates menggunakan gerakan terkontrol. Tanyakan bagaimana sesi melatih kontrol gerak, kekuatan, dan mobilitas sesuai level Anda.",Describes what the session involves.,Qualified instructor review of benefit and injury language.,P1,Marketing CMS,Production rendered text,/pilates-performer
+https://www.redfitness.co.id/pilates-performer,Program menu and durations,Section,"OUR PROGRAMS
+
+EXPLORE PILATES PROGRAMS
+
+From beginner mat classes to advanced reformer sessions — find the program that fits your level and goals.
+
+01
+
+REFORMER PILATES
+REFORMER MACHINE
+RESISTANCE
+STRENGTH
+
+Using the Pilates Reformer machine to provide resistance-based training. Ideal for building functional strength with controlled, fluid motion.
+
+50 mins
+
+All Levels
+
+02
+
+MAT PILATES
+MAT
+CORE
+ALIGNMENT
+
+The foundation of Pilates. Body-weight exercises performed on a mat, focusing on core engagement, breath control, and spinal alignment.
+
+45 mins
+
+Beginner – Intermediate
+
+03
+
+PILATES FLOW
+DYNAMIC
+ENDURANCE
+FLOW
+
+A dynamic class linking Pilates movements in a smooth sequence. Builds endurance, coordination, and full-body control.
+
+55 mins
+
+Intermediate – Advanced
+
+04
+
+PRIVATE SESSION
+PRIVATE
+1-ON-1
+CUSTOM
+
+1-on-1 sessions with a certified Pilates instructor. Perfect for rehabilitation, specific goals, or learning correct technique.
+
+60 mins
+
+Personalised",Supabase page_content pilates-performer/programs; src/sections/pilates-performer/pilates-performer-programs.tsx,EN,3,4,3,2,3,4,64.0,"Unverified formats, credentials and rehabilitation",Critical,Users may travel expecting a format or health service that is unavailable.,"Tanyakan format Reformer Pilates, level, dan durasi sesi yang tersedia di klub pilihan Anda.",Use this interim copy until club-by-format inventory is approved.,"Verify Mat, Flow, private sessions, durations, level, instructor qualifications and rehab scope.",P1,Marketing CMS,Production rendered text,/pilates-performer
+https://www.redfitness.co.id/pilates-performer,Club-specific inquiry,Section,"Contact the Pilates Performer team at Citra 8, Green Pramuka, Cileungsi or Graha Raya Bintaro to ask about session formats and availability.
+
+Ask About Pilates",src/pages/pilates-performer.tsx; src/sections/clubs/whatsapp-routing.ts,EN,4,5,5,5,4,5,93.0,Useful service-specific CTA,Low,Lets a prospective participant identify four contact options and ask about sessions.,Keep the participating-club list and “Ask About Pilates.”,Existing copy names the clubs and what to ask.,Confirm the current roster and inquiry links.,P1,Engineering,Production rendered text,/pilates-performer
+https://www.redfitness.co.id/red-seitai,Hero and claim framing,Section,"WELLNESS & RECOVERY
+
+RED SEITAI
+
+THERAPY.
+
+Restore balance and relieve tension with our Red Seitai Therapy — a holistic body correction treatment tailored to your well-being.
+
+EXPLORE TREATMENTS
+VIEW CLUB DIRECTORY",Supabase page_content red-seitai/hero; src/sections/red-seitai/red-seitai-hero.tsx,EN,2,2,2,2,3,3,44.0,Holistic body correction and relief claims,Critical,Frames the visit as therapy promising physical correction.,RED Seitai adalah layanan bodywork asal Jepang. Baca tentang sesi RED Seitai.,Keeps service identity and removes implied health outcomes from the pitch.,Qualified professional and legal review of service terminology and scope.,P1,Marketing CMS,Production rendered text,/red-seitai
+https://www.redfitness.co.id/red-seitai,About and benefit claims,Section,"ABOUT SEITAI
+
+WHAT IS
+RED SEITAI?
+
+Seitai is a Japanese-origin bodywork discipline focused on restoring the body's natural balance. The word means ""correct body"" — and that's exactly what this therapy aims to achieve.
+
+Red Seitai Therapy combines traditional manual techniques with modern physiological understanding to release tension, realign the skeletal structure, and support the body's self-healing capacity.
+
+Unlike conventional massage, Seitai works on the root cause of discomfort — not just the symptoms — leaving you feeling lighter, more mobile, and deeply restored.
+
+BODY REALIGNMENT
+
+CIRCULATION BOOST
+
+STRESS RELIEF
+
+HOLISTIC RECOVERY
+
+Trusted by athletes, office workers, and wellness seekers — Red Seitai is for anyone who wants to move and feel better every day.",Supabase page_content red-seitai/about; src/sections/red-seitai/red-seitai-about.tsx,EN,2,2,2,1,2,3,39.0,"Realignment, self-healing, root cause and circulation claims",Critical,Strong medical implications without identifiable public support.,Seitai berasal dari Jepang dan menggunakan teknik manual. Tanyakan apa yang dilakukan selama sesi dan apakah sesi sesuai dengan kondisi Anda.,States the observable service and leaves suitability to qualified review.,"Validate etymology, technique, comparative and physiological claims, precautions and practitioner scope.",P1,Marketing CMS,Production rendered text,/red-seitai
+https://www.redfitness.co.id/red-seitai,Treatment cards,Section,"OUR TREATMENTS
+
+CHOOSE YOUR SESSION.
+
+Each session is tailored to your body's needs. Our certified therapists guide you through every step.
+
+MOST POPULAR
+
+01
+
+FULL BODY SEITAI
+
+60 mins
+
+A complete head-to-toe body correction session. Addresses overall postural imbalances, releases tension stored across the entire musculoskeletal system.
+
+02
+
+SPINAL CORRECTION
+
+45 mins
+
+Targeted therapy focusing on the spine and supporting muscles. Ideal for office workers, people with sedentary lifestyles, or those experiencing back discomfort.
+
+FOR ATHLETES
+
+03
+
+SPORTS RECOVERY
+
+50 mins
+
+Designed for athletes and active individuals. Focuses on recovering overworked muscles, reducing inflammation, and restoring peak mobility after intense training.
+
+04
+
+RELAXATION & RESET
+
+45 mins
+
+A gentler Seitai session combining body alignment with deep relaxation techniques. Perfect for stress relief, mental fatigue, and overall renewal.",Supabase page_content red-seitai/treatments; src/sections/red-seitai/red-seitai-treatments.tsx,EN,3,3,2,1,3,3,51.0,"Inflammation, spinal correction, popularity and credential assertions",Critical,Prospects could choose a service based on an unsupported health expectation.,Pilihan Sesi RED Seitai. Gunakan nama dan durasi sesi yang sudah dikonfirmasi. Jelaskan teknik dan proses selama sesi.,Avoids inventing names and keeps focus on the service actually delivered.,"Standing sign-off for names, durations, certification, contraindications, qualifications, most-popular data and health claims.",P1,Marketing CMS,Production rendered text,/red-seitai
+https://www.redfitness.co.id/red-seitai,Availability caveat and directory CTA,Section,"Browse club locations. The directory does not confirm RED Seitai availability or accept bookings.
+
+VIEW CLUB DIRECTORY",src/pages/red-seitai.tsx,EN,4,5,4,5,4,5,90.0,Clear qualification; remaining inquiry gap,Low,Reduces booking confusion and prevents directory visits from being mistaken for confirmed availability.,Keep “Browse club locations. The directory does not confirm RED Seitai availability or accept bookings.”,Accurate description of the existing handoff.,Establish a staffed RED Seitai inquiry route before offering a booking CTA.,P1,Engineering,Production rendered text,/red-seitai
+https://www.redfitness.co.id/highligth,Highlights hero and event list,Section,"LATEST UPDATES
+
+OUR
+
+HIGHLIGHTS.
+
+Keep up with the latest events, community gatherings, and what's going on with us.
+
+EVENTS & NEWS
+
+CHECK OUT OUR
+HIGHLIGHTS.
+EVENT
+FUN RUN COMMUNITY GATHERING SPONSORED BY METROPOLITAN MALL
+
+READ MORE
+
+EVENT
+RED FITNESS CSR & DONATION AT MIZAN AMANAH KALIDERES
+
+READ MORE
+
+EVENT
+RED FITNESS ZUMBA GLOW UP EVENT AT HOTEL NEO+ AIRPORT JAKARTA
+
+READ MORE",Supabase page_content highlights/hero + highlights/list; src/sections/highlights/highligths-list.tsx,EN,3,4,3,3,4,3,67.0,Vague “latest” and repeated “Read More”,Medium,Readers cannot distinguish dated recaps from upcoming events.,Kegiatan RED FITNESS. Baca liputan kegiatan komunitas dan acara klub.,Fits event recaps. Add verified date and location to each entry.,"Check event dates, details and button behavior.",P2,Marketing CMS,Production rendered text,/highligth
+https://www.redfitness.co.id/career,Career hero and culture,Section,"Careers
+BE OUR STARMAKER
+
+Join the Red Fitness Squad and help inspire others to get better every day!
+Follow Us On Instagram
+OUR PLAYBOOK
+ALL ABOUT THE POSITIVE
+
+We're all about people power. And we've got your back all the way.
+
+WE KEEP IT HEALTHY
+
+Work hard. Play hard. We celebrate loyalty, positivity and performance. With plenty of social activities to get you fired up.
+
+WE GROW TOGETHER
+
+A great squad is what gets us ahead. So we go all out to help you grow.
+
+OUR SUCCESS
+CULTURE
+
+What makes Red Fitness an inspiring place to work? It's our Winning Ways. These five values drive everything we do, make us stand out, and power the way we motivate others to level up their lives.
+
+WIN TOGETHER
+AIM HIGHER
+WE CARE
+OWN IT
+LOVE WHAT WE DO",Supabase page_content career/hero + career/culture; src/sections/career/,EN,2,3,2,2,4,3,51.0,"StarMaker, squad and slogan-heavy employer copy",Medium,Candidates have little detail about work or development.,Karier di RED FITNESS. Jelajahi peran di klub dan lihat cara melamar.,Prioritizes candidate tasks. Keep confirmed company values and add a real example per value.,HR to confirm employer branding and development claims.,P2,Marketing CMS,Production rendered text,/career
+https://www.redfitness.co.id/career,Jobs and application instructions,Section,"JOBS WITH US
+ALL
+FITNESS
+FRONT OF HOUSE
+MANAGEMENT
+PERSONAL TRAINER
+
+Fitness
+
+Indonesia
+
+Club
+
+MEMBERSHIP CONSULTANT
+
+Sales
+
+Indonesia
+
+Club
+
+SALES MANAGER
+
+Management
+
+Indonesia
+
+Club
+
+CLUB GENERAL MANAGER
+
+Management
+
+Indonesia
+
+Club
+
+LIKE IT SO FAR?
+01
+START PREPPING
+
+Get your act together and sort your resume. Double check the details so you're good to go.
+
+02
+HIT US UP
+
+Tell us which job you want and drop your resume at the email below. hr.indonesia@evolutionwellness.co.id
+
+03
+STANDBY
+
+We'll get in touch if there's a spot for you.",Supabase page_content career/jobs + career/cta; src/sections/career/career-job.tsx; career-cta.tsx,EN,3,4,3,3,4,4,69.0,Role categories may imply active jobs; slang; employer-domain ambiguity,High,Candidates may apply to an expired or unclear vacancy.,Cara Melamar. Cantumkan posisi yang Anda minati dan kirim CV ke alamat rekrutmen resmi yang tercantum.,Preserves the concrete application task and lets HR specify current roles.,"Confirm vacancy status, job locations, email and data handling.",P2,Marketing CMS,Production rendered text,/career
+https://www.redfitness.co.id/articles,Article Hub and editorial filters,Section,"Panduan Latihan
+
+Baca panduan RED FITNESS untuk memilih gym, memulai latihan, dan menyiapkan kunjungan pertama.
+
+Semua
+Gym & Membership
+Gym Near You
+Personal Training
+Pilates & Studio
+Classes & Programs
+Fitness Goals & Workouts
+Wellness & Recovery
+Lifestyle & Fitness Trends
+
+8 artikel
+
+GYM & MEMBERSHIP
+7 Pertanyaan Sebelum Daftar Membership Gym
+
+Bandingkan pilihan membership gym dari akses cabang, biaya awal, dan aturan kelas hingga cara mengubah keanggotaan.
+
+GYM NEAR YOU
+Gym Dekat Rumah atau Kantor? Cara Membandingkan Lokasinya
+
+Uji rute pada jam latihan, bandingkan hambatan perjalanan, dan pilih cabang gym yang bisa Anda kunjungi secara rutin.
+
+PERSONAL TRAINING
+Apa yang Perlu Disiapkan untuk Sesi Pertama dengan Personal Trainer?
+
+Siapkan tujuan, riwayat latihan, dan pertanyaan untuk sesi pertama dengan personal trainer agar Anda bisa menilai kecocokan program.
+
+PILATES & STUDIO
+Pertama Kali Reformer Pilates? Ini yang Perlu Anda Tanyakan ke Studio
+
+Siapkan pertanyaan tentang format, perlengkapan, dan jadwal sebelum mencoba sesi Reformer Pilates pertama.
+
+CLASSES & PROGRAMS
+Cara Membaca Jadwal Kelas Gym Sebelum Ikut Kelas Pertama
+
+Gunakan jadwal kelas gym untuk memilih cabang, jam, dan pilihan cadangan, lalu cek cara reservasi sebelum berangkat.
+
+FITNESS GOALS & WORKOUTS
+Rencana Gym Minggu Pertama untuk Pemula
+
+Susun kunjungan gym pertama dengan target sederhana, catatan latihan, dan cara memilih langkah berikutnya.
+
+WELLNESS & RECOVERY
+Cara Mencatat Latihan dan Menjadwalkan Hari Istirahat
+
+Buat catatan latihan yang mudah ditinjau, sisakan waktu istirahat, dan siapkan pertanyaan tentang jadwal untuk personal trainer.
+
+LIFESTYLE & FITNESS TRENDS
+Cara Menjaga Rutinitas Gym Saat Jadwal Kerja Berubah
+
+Pasangkan jadwal gym dengan pola kerja, siapkan waktu cadangan, dan uji apakah rencana Anda mudah dijalankan saat pekan sibuk.",src/pages/articles.tsx; src/content/articles/index.mjs,Mixed,4,5,4,5,4,4,88.0,Useful Indonesian editorial copy; mixed rubric labels,Low,Topic-led browsing works and titles answer concrete search intents.,"Keep the intro and article cards. Test display labels such as “Gym Terdekat”, “Kelas & Program”, and “Rutinitas Latihan”.",Improves scanability for Indonesian readers while preserving search concepts.,"Keep existing rubric slugs, article URLs and metadata.",P2,Engineering,Production rendered text,/articles
+https://www.redfitness.co.id/articles/classes-programs/a0005/cara-baca-jadwal-kelas-gym,"Article body, byline, related links and CTA",Editorial,"Home
+›
+Articles
+›
+Classes & Programs
+›
+Cara Membaca Jadwal Kelas Gym Sebelum Ikut Kelas Pertama
+CLASSES & PROGRAMS
+Cara Membaca Jadwal Kelas Gym Sebelum Ikut Kelas Pertama
+
+Gunakan jadwal kelas gym untuk memilih cabang, jam, dan pilihan cadangan, lalu cek cara reservasi sebelum berangkat.
+
+Oleh RED FITNESS · Penerbit Panduan Latihan
+
+RED FITNESS menerbitkan panduan tentang cara memilih klub dan membership, menyiapkan sesi Personal Training atau Pilates, serta menggunakan jadwal kelas dan direktori klub.
+
+Diterbitkan: 10 Desember 2026
+
+Mulai dari cabang dan hari yang bisa Anda datangi, lalu catat jam, format kelas, dan satu jadwal cadangan. Konfirmasikan reservasi, perlengkapan, dan aturan kedatangan ke klub sebelum berangkat.
+
+Baca jadwal berdasarkan cabang dan hari
+
+Mulailah dari cabang yang dapat Anda datangi secara rutin, lalu pilih hari dan jam. Nama kelas saja belum cukup untuk merencanakan kunjungan. Catat nama, jam mulai, cabang, dan kapan Anda harus berangkat. Jika jadwal menampilkan durasi atau instruktur, simpan juga informasi itu; ketersediaannya bisa berubah. Timetable RED FITNESS memungkinkan Anda melihat jadwal berdasarkan klub dan hari.
+
+Cocokkan nama kelas dengan pengalaman yang Anda cari
+
+Gunakan deskripsi kelas atau tanyakan langsung pada klub tentang bentuk sesi. Sebutkan apa yang Anda cari, misalnya kelas dengan instruksi gerak bertahap atau sesi yang cocok dengan waktu istirahat kerja Anda. Jika nama kelas belum familier, tanyakan contoh aktivitas selama sesi, apa yang harus disiapkan, dan cara memberi tahu instruktur bahwa ini kunjungan pertama. Cek cara reservasi dan ketentuan akses pada membership yang Anda pertimbangkan.
+
+Simpan pilihan cadangan sebelum berangkat
+
+Untuk kelas utama, beri ruang waktu antara tiba di klub dan mulai sesi. Untuk cadangan, pilih jam lain di cabang yang sama atau satu hari lain yang memang masih kosong. Hindari mengandalkan jadwal dari tangkapan layar lama. Cek kembali jadwal pada hari keberangkatan dan tanyakan apa yang biasanya dilakukan jika kuota penuh atau ada perubahan instruktur.
+
+Contoh catatan yang bisa Anda salin:
+
+Pilihan utama: Kamis sepulang kerja, satu kelas di cabang yang paling mudah dijangkau.
+Cadangan: Sabtu pagi di cabang yang sama.
+Perlu dikonfirmasi: cara reservasi, batas waktu tiba, perlengkapan, dan akses kelas.
+Catat apa yang memengaruhi keputusan bergabung
+
+Sesudah kunjungan, tulis apakah waktunya pas, apakah instruksi mudah diikuti, dan apakah Anda bisa mengulang jadwal itu pekan depan. Jika kelas akan menjadi bagian utama rutinitas, bawa catatan itu saat membandingkan ketentuan membership yang perlu ditanyakan. Jika Anda belum menemukan kelas atau jam yang cocok, buka Club Finder dan tanyakan langsung kepada klub tentang jadwal terbaru.
+
+Cari Klub RED FITNESS
+Artikel terkait
+Rencana Gym Minggu Pertama untuk Pemula",src/pages/article.tsx; src/content/articles/index.mjs repositoryArticles; published-snapshot.mjs at audited HEAD exports null,ID + EN labels,4,5,5,5,4,5,93.0,Strong intent match; minor CTA and template localization,Low,Supports consideration before contacting a club.,Keep the schedule example. “Lihat Jadwal Kelas per Klub”.,Preserve the useful link between planning and a real timetable.,Confirm commercial link target and current club references. Verify the release path with Editorial.,P2,Marketing + Editorial release,Production rendered text,/articles/classes-programs/a0005/cara-baca-jadwal-kelas-gym
+https://www.redfitness.co.id/articles/fitness-goals-workouts/a0006/rencana-gym-minggu-pertama-untuk-pemula,"Article body, byline, related links and CTA",Editorial,"Home
+›
+Articles
+›
+Fitness Goals & Workouts
+›
+Rencana Gym Minggu Pertama untuk Pemula
+FITNESS GOALS & WORKOUTS
+Rencana Gym Minggu Pertama untuk Pemula
+
+Susun kunjungan gym pertama dengan target sederhana, catatan latihan, dan cara memilih langkah berikutnya.
+
+Oleh RED FITNESS · Penerbit Panduan Latihan
+
+RED FITNESS menerbitkan panduan tentang cara memilih klub dan membership, menyiapkan sesi Personal Training atau Pilates, serta menggunakan jadwal kelas dan direktori klub.
+
+Diterbitkan: 10 Desember 2026
+
+Untuk minggu pertama, jadwalkan kunjungan yang realistis, pelajari alur klub, dan catat satu aktivitas yang bisa Anda ulangi. Bila belum mengenal peralatan, minta petunjuk sebelum menggunakannya.
+
+Tentukan apa yang ingin Anda pelajari
+
+Tulis tujuan untuk minggu pertama dalam bentuk tindakan, misalnya mengenal alur kunjungan, mengetahui cara meminta bantuan, dan mencatat latihan yang Anda pahami. Tetapkan dua waktu yang realistis, dengan satu waktu cadangan. Sisakan waktu untuk menemukan area yang akan Anda gunakan dan bertanya sebelum mulai. Anda bisa menyesuaikan jumlah kunjungan dengan jadwal dan pengalaman sendiri. Untuk melihat bagaimana latihan aerobik dan penguatan otot dibahas secara umum, lihat panduan aktivitas fisik untuk orang dewasa dari CDC.
+
+Kunjungan pertama: kenali alur dan catat instruksi
+
+Tanyakan kepada staf area mana yang bisa digunakan dan apa yang harus dilakukan jika tidak tahu cara memakai suatu alat. Pilih aktivitas yang sudah familier sambil mempelajari alur klub. Bila ingin mencoba gerakan atau peralatan baru, minta petunjuk sebelum menggunakannya. Catat nama gerakan atau alat, durasi aktivitas, dan satu instruksi yang dapat Anda ulangi pada kunjungan berikutnya.
+
+Kunjungan berikutnya: ulangi sesuatu yang sudah dipahami
+
+Buka catatan sebelum berangkat. Pilih satu atau dua bagian dari kunjungan pertama yang ingin diulang; misalnya, waktu kedatangan yang berhasil atau gerakan yang petunjuknya sudah jelas. Tanyakan kembali jika masih ragu. Setelah kunjungan, bandingkan apa yang terasa lebih mudah direncanakan dan apa yang masih menghambat. Pertanyaan yang spesifik, seperti cara menyesuaikan alat tertentu, lebih mudah dibahas daripada sekadar meminta “program pemula”.
+
+Tinjau jadwal sebelum menyusun minggu kedua
+
+Gunakan tiga kolom: bisa saya ulangi, perlu saya tanyakan, dan jadwal berikutnya. Isi dengan satu hal per kolom. Jika Anda ingin bantuan menyusun rutinitas, bawa catatan itu ke percakapan dengan trainer. Panduan sesi pertama personal trainer membantu Anda memilih pertanyaan tentang asesmen dan waktu latihan.
+
+Contoh tujuan yang bisa Anda sampaikan ke RED FITNESS: “Saya bisa datang dua kali seminggu setelah kerja dan ingin belajar menggunakan peralatan dengan instruksi yang jelas. Bagaimana asesmen awal dan sesi yang bisa saya tanyakan di cabang pilihan?” Beri tahu klub tentang pengalaman, waktu yang tersedia, dan perubahan jadwal yang paling sering terjadi.
+
+Lihat Personal Training
+Artikel terkait
+Cara Mencatat Latihan dan Menjadwalkan Hari Istirahat",src/pages/article.tsx; src/content/articles/index.mjs repositoryArticles; published-snapshot.mjs at audited HEAD exports null,ID + EN labels,4,5,4,5,4,5,90.0,Strong intent match; minor CTA and template localization,Low,Supports consideration before contacting a club.,Keep the week-one plan and the example visit schedule.,Builds a beginner decision without promising a fitness result.,Confirm commercial link target and current club references. Verify the release path with Editorial.,P2,Marketing + Editorial release,Production rendered text,/articles/fitness-goals-workouts/a0006/rencana-gym-minggu-pertama-untuk-pemula
+https://www.redfitness.co.id/articles/gym-membership/a0001/pertanyaan-sebelum-daftar-membership-gym,"Article body, byline, related links and CTA",Editorial,"Home
+›
+Articles
+›
+Gym & Membership
+›
+7 Pertanyaan Sebelum Daftar Membership Gym
+GYM & MEMBERSHIP
+7 Pertanyaan Sebelum Daftar Membership Gym
+
+Bandingkan pilihan membership gym dari akses cabang, biaya awal, dan aturan kelas hingga cara mengubah keanggotaan.
+
+Oleh RED FITNESS · Penerbit Panduan Latihan
+
+RED FITNESS menerbitkan panduan tentang cara memilih klub dan membership, menyiapkan sesi Personal Training atau Pilates, serta menggunakan jadwal kelas dan direktori klub.
+
+Diterbitkan: 10 Desember 2026
+
+Sebelum mendaftar membership gym, minta rincian tertulis tentang cabang yang bisa diakses, biaya awal dan berkala, masa berlaku, akses kelas, serta aturan perubahan atau pembatalan. Bandingkan ketentuannya dengan dua jadwal latihan yang realistis.
+
+Mulai dari dua jadwal kunjungan yang realistis
+
+Bayangkan dua hari biasa dalam seminggu. Tentukan kapan Anda bisa datang, dari mana Anda berangkat, dan aktivitas apa yang ingin Anda lakukan. Bila rencananya latihan sebelum kerja pada Selasa dan ikut kelas pada Sabtu, gunakan dua skenario itu saat bertanya ke klub. Jawaban yang menyebut hari, cabang, dan kegiatan akan lebih mudah dibandingkan daripada daftar manfaat yang panjang.
+
+Bawa tujuh pertanyaan ini saat menghubungi klub
+Cabang mana yang bisa saya gunakan? Sebutkan cabang utama dan cabang cadangan. Mintalah ketentuan akses untuk pilihan yang sedang Anda pertimbangkan.
+Apa saja komponen pembayaran awal dan berikutnya? Minta rincian tertulis, termasuk kapan tagihan berikutnya jatuh tempo dan apakah ada biaya tambahan untuk aktivitas yang Anda inginkan.
+Bagaimana masa berlaku dan perpanjangannya? Catat tanggal mulai, masa komitmen, dan langkah yang perlu diambil jika ingin berhenti atau mengubah pilihan.
+Apakah kelas yang saya incar termasuk dalam pilihan tersebut? Sebutkan nama kelas dan cabangnya. Tanyakan apakah perlu reservasi dan bagaimana jika kelas penuh.
+Bagaimana jika jadwal saya berubah? Tanyakan ketentuan jeda, perubahan cabang, atau pembatalan serta tenggat pengajuannya.
+Kapan waktu terbaik untuk melihat klub? Minta waktu kunjungan yang mendekati jam latihan Anda. Perjalanan dan suasana pada jam tersebut akan membantu menilai apakah rutinitasnya masuk akal.
+Siapa yang bisa menjawab pertanyaan setelah saya bergabung? Simpan kanal resmi klub untuk menanyakan akses, jadwal, atau perubahan keanggotaan.
+Apakah akses cabang atau kelas otomatis termasuk?
+
+Cek ketentuan paket yang Anda pilih dengan menyebutkan cabang dan kelas yang ingin digunakan. Simpan jawaban tertulis dari klub agar Anda bisa membandingkan penawaran yang berbeda.
+
+Bandingkan pilihan dalam satu catatan
+
+Buat satu baris untuk setiap opsi dengan kolom cabang, jam kunjungan, aktivitas utama, total awal, biaya berikutnya, dan aturan perubahan. Biarkan kolom yang belum jelas kosong dan tanyakan kembali. Jika kelas menjadi penentu, gunakan panduan membaca jadwal kelas untuk menyiapkan pertanyaan yang lebih spesifik.
+
+Saat bertanya ke RED FITNESS, sebutkan cabang dan dua jadwal kunjungan Anda terlebih dahulu. Misalnya, “Saya berencana latihan Selasa sepulang kerja dan Sabtu pagi. Pilihan membership apa yang mendukung jadwal ini, dan boleh minta rincian ketentuannya?” Simpan jawabannya agar keputusan bisa ditinjau kembali sebelum mendaftar.
+
+Lihat Pilihan Membership
+Artikel terkait
+Gym Dekat Rumah atau Kantor? Cara Membandingkan Lokasinya
+Cara Menjaga Rutinitas Gym Saat Jadwal Kerja Berubah",src/pages/article.tsx; src/content/articles/index.mjs repositoryArticles; published-snapshot.mjs at audited HEAD exports null,ID + EN labels,4,5,5,5,4,5,93.0,Strong intent match; minor CTA and template localization,Low,Supports consideration before contacting a club.,Keep the seven-question checklist. CTA option: “Tanya Biaya dan Akses Membership”.,Align the action label to the linked membership inquiry page.,Confirm commercial link target and current club references. Verify the release path with Editorial.,P2,Marketing + Editorial release,Production rendered text,/articles/gym-membership/a0001/pertanyaan-sebelum-daftar-membership-gym
+https://www.redfitness.co.id/articles/gym-near-you/a0002/cara-memilih-gym-dekat-rumah-atau-kantor,"Article body, byline, related links and CTA",Editorial,"Home
+›
+Articles
+›
+Gym Near You
+›
+Gym Dekat Rumah atau Kantor? Cara Membandingkan Lokasinya
+GYM NEAR YOU
+Gym Dekat Rumah atau Kantor? Cara Membandingkan Lokasinya
+
+Uji rute pada jam latihan, bandingkan hambatan perjalanan, dan pilih cabang gym yang bisa Anda kunjungi secara rutin.
+
+Oleh RED FITNESS · Penerbit Panduan Latihan
+
+RED FITNESS menerbitkan panduan tentang cara memilih klub dan membership, menyiapkan sesi Personal Training atau Pilates, serta menggunakan jadwal kelas dan direktori klub.
+
+Diterbitkan: 10 Desember 2026
+
+Pilih lokasi yang bisa Anda datangi pada hari biasa dan pada hari ketika jadwal berubah. Bandingkan perjalanan dari pintu ke pintu pada jam latihan, lalu cek alamat serta layanan yang ingin Anda tanyakan pada cabang tersebut.
+
+Ukur perjalanan dari pintu ke pintu
+
+Buka peta pada jam ketika Anda benar-benar berencana berangkat. Untuk gym dekat kantor, hitung waktu dari meja kerja sampai pintu klub, lalu perjalanan pulang setelah latihan. Untuk gym dekat rumah, ukur dari pintu rumah dan catat berapa banyak waktu yang perlu disisihkan sebelum agenda berikutnya. Jika naik angkutan umum, masukkan waktu jalan kaki dan menunggu. Jika berkendara, masukkan waktu untuk tiba di pintu klub setelah kendaraan ditinggalkan.
+
+Coba dua hari dengan pola berbeda
+
+Gunakan satu hari kerja biasa dan satu hari ketika agenda berubah, misalnya rapat yang sering molor atau hari bekerja dari rumah. Catat rute yang masih bisa dipakai saat jadwal bergeser. Gym dekat kantor mungkin lebih cocok bila latihan menyatu dengan perjalanan pulang. Gym dekat rumah mungkin lebih praktis bila Anda banyak bekerja dari rumah atau hanya punya waktu pada akhir pekan.
+
+Setelah itu, tulis batas waktu yang Anda anggap wajar untuk seluruh kunjungan: berangkat, latihan, dan pulang. Jika rencana hanya berhasil saat perjalanan lancar, buat opsi kedua sebelum memutuskan. Panduan rutinitas gym untuk pekerja kantoran memberi contoh cara menempatkan jadwal cadangan.
+
+Mulai dari alamat resmi, lalu periksa kecocokan cabangnya
+
+Direktori RED FITNESS mencantumkan cabang di Jakarta, Bogor, Bekasi, dan Tangerang Selatan. Gunakan alamat lengkap karena nama kecamatan dan nama area bisa berbeda dari sebutan sehari-hari. Contohnya, entri Cileungsi berada di Kabupaten Bogor, Tambun berada di Kabupaten Bekasi, dan Graha Raya Bintaro berada di Tangerang Selatan. Buka tautan peta dari kartu cabang yang relevan dan uji rutenya pada jam latihan Anda.
+
+Buat keputusan dengan tiga catatan
+
+Untuk setiap cabang, tulis waktu perjalanan yang paling sering terjadi, satu hambatan utama, dan kapan Anda akan datang jika jadwal utama batal. Pilih cabang yang punya jadwal cadangan masuk akal. Saat menghubungi klub, sebutkan nama cabang, jam rencana kunjungan, dan layanan yang ingin Anda tanyakan agar tim dapat memberi jawaban sesuai lokasi.
+
+Cari Klub RED FITNESS
+Artikel terkait
+Cara Membaca Jadwal Kelas Gym Sebelum Ikut Kelas Pertama",src/pages/article.tsx; src/content/articles/index.mjs repositoryArticles; published-snapshot.mjs at audited HEAD exports null,ID + EN labels,4,5,5,5,4,5,93.0,Strong intent match; minor CTA and template localization,Low,Supports consideration before contacting a club.,Keep the route test. CTA option: “Cari Klub RED FITNESS”.,Preserve the distinct local-intent angle.,Confirm commercial link target and current club references. Verify the release path with Editorial.,P2,Marketing + Editorial release,Production rendered text,/articles/gym-near-you/a0002/cara-memilih-gym-dekat-rumah-atau-kantor
+https://www.redfitness.co.id/articles/lifestyle-fitness-trends/a0008/rutinitas-gym-untuk-pekerja-kantoran,"Article body, byline, related links and CTA",Editorial,"Home
+›
+Articles
+›
+Lifestyle & Fitness Trends
+›
+Cara Menjaga Rutinitas Gym Saat Jadwal Kerja Berubah
+LIFESTYLE & FITNESS TRENDS
+Cara Menjaga Rutinitas Gym Saat Jadwal Kerja Berubah
+
+Pasangkan jadwal gym dengan pola kerja, siapkan waktu cadangan, dan uji apakah rencana Anda mudah dijalankan saat pekan sibuk.
+
+Oleh RED FITNESS · Penerbit Panduan Latihan
+
+RED FITNESS menerbitkan panduan tentang cara memilih klub dan membership, menyiapkan sesi Personal Training atau Pilates, serta menggunakan jadwal kelas dan direktori klub.
+
+Diterbitkan: 10 Desember 2026
+
+Pasangkan satu kunjungan dengan agenda yang sudah rutin dan simpan satu waktu cadangan. Untuk jadwal hibrida, hitung perjalanan dari kantor dan rumah secara terpisah sebelum memilih cabang atau akses membership.
+
+Kaitkan kunjungan dengan agenda yang sudah ada
+
+Pilih titik awal yang bisa dikenali dari kalender, misalnya setelah rapat mingguan berakhir atau sesudah mengantar anak pada Sabtu pagi. Sisihkan waktu untuk perjalanan, berganti pakaian, latihan, dan pulang. Jika Anda bekerja dengan pola hibrida, buat satu rencana untuk hari kantor dan satu untuk hari bekerja dari rumah. Panduan memilih gym dekat rumah atau kantor bisa membantu menghitung perjalanan keduanya.
+
+Buat aturan pindah jadwal sebelum pekan sibuk
+
+Tentukan satu hari dan jam cadangan. Misalnya, “Jika baru bisa meninggalkan kantor setelah pukul tujuh, saya pindah ke Sabtu pagi.” Simpan waktu cadangan di kalender agar mudah melihat apakah sudah terisi. Jika kedua pilihan batal, jadwalkan kunjungan berikutnya pada saat Anda membuka kalender kembali. Anda dapat mengulang rutinitas yang sudah dikenali tanpa harus menyusun semuanya dari awal setiap pekan.
+
+Kurangi persiapan pada hari kunjungan
+
+Simpan daftar pendek barang yang biasa dibawa dan periksa pada malam sebelumnya. Tulis di kalender satu fokus latihan atau kelas yang ingin diikuti. Bila kelas memerlukan reservasi, simpan pengingat sesuai waktu yang dikonfirmasi klub. Setelah dua minggu, lihat apa yang paling sering menggagalkan rencana: waktu berangkat, rute, persiapan, atau jam kelas yang berbenturan. Ubah satu hal dalam jadwal berikutnya agar tahu perubahan mana yang membantu.
+
+Gunakan pola kerja saat bertanya tentang membership
+
+Jika Anda membutuhkan dua pilihan lokasi, sebutkan kedua cabang dan tanyakan aturan akses untuk paket yang sedang dipertimbangkan. Jika Anda mengandalkan kelas pada jam tertentu, sebutkan hari, jam, dan cabangnya. Jangan memakai akses lintas cabang atau jadwal kelas sebagai asumsi saat menghitung rutinitas. Daftar pertanyaan membership membantu mencatat ketentuan yang masih perlu dikonfirmasi.
+
+Bawa satu contoh pekan kerja normal dan satu pekan sibuk ketika berbicara dengan RED FITNESS. Tim klub dapat memberi informasi tentang pilihan yang perlu Anda bandingkan sebelum menetapkan jadwal.
+
+Lihat Pilihan Membership
+Artikel terkait
+Rencana Gym Minggu Pertama untuk Pemula",src/pages/article.tsx; src/content/articles/index.mjs repositoryArticles; published-snapshot.mjs at audited HEAD exports null,ID + EN labels,4,5,5,5,4,5,93.0,Strong intent match; minor CTA and template localization,Low,Supports consideration before contacting a club.,Keep the office-day and backup-time examples.,Answers a real scheduling problem in natural Indonesian.,Confirm commercial link target and current club references. Verify the release path with Editorial.,P2,Marketing + Editorial release,Production rendered text,/articles/lifestyle-fitness-trends/a0008/rutinitas-gym-untuk-pekerja-kantoran
+https://www.redfitness.co.id/articles/personal-training/a0003/persiapan-sesi-pertama-personal-trainer,"Article body, byline, related links and CTA",Editorial,"Home
+›
+Articles
+›
+Personal Training
+›
+Apa yang Perlu Disiapkan untuk Sesi Pertama dengan Personal Trainer?
+PERSONAL TRAINING
+Apa yang Perlu Disiapkan untuk Sesi Pertama dengan Personal Trainer?
+
+Siapkan tujuan, riwayat latihan, dan pertanyaan untuk sesi pertama dengan personal trainer agar Anda bisa menilai kecocokan program.
+
+Oleh RED FITNESS · Penerbit Panduan Latihan
+
+RED FITNESS menerbitkan panduan tentang cara memilih klub dan membership, menyiapkan sesi Personal Training atau Pilates, serta menggunakan jadwal kelas dan direktori klub.
+
+Diterbitkan: 10 Desember 2026
+
+Siapkan satu tujuan yang bisa diamati, ringkasan pengalaman latihan, jadwal yang benar-benar tersedia, dan pertanyaan tentang asesmen. Sampaikan batasan gerak yang relevan kepada trainer sebelum sesi dimulai.
+
+Tulis tujuan yang bisa dibicarakan dalam satu menit
+
+Ubah target yang umum menjadi hal yang dapat diamati. Misalnya, “Saya ingin bisa datang dua kali seminggu dan memahami cara mencatat latihan saya.” Tambahkan alasan, waktu yang tersedia, dan kendala terbesar. Catatan ini membantu Anda dan trainer menyepakati ukuran kemajuan yang bisa dibicarakan kembali. Jika Anda memiliki batasan gerak atau arahan dari tenaga kesehatan, sampaikan batasannya sebelum latihan dimulai.
+
+Bawa ringkasan pengalaman yang singkat
+
+Tuliskan kegiatan yang sudah pernah Anda lakukan, kapan terakhir melakukannya, serta gerakan yang terasa nyaman atau membingungkan. Kalau belum pernah berlatih di gym, jelaskan kegiatan rutin Anda dan gerakan yang ingin dipelajari. Sertakan berapa kali Anda bisa berlatih sendiri di antara sesi. Untuk menyusun gambaran jadwal awal, lihat rencana minggu pertama untuk pemula.
+
+Tanyakan bagaimana sesi dan evaluasinya berjalan
+
+Halaman Personal Training RED FITNESS menjelaskan asesmen dan pelatihan yang disesuaikan dengan tujuan. Sebelum membuat janji, tanyakan pada klub pilihan apa yang perlu dibawa, bagaimana asesmen pertama dijalankan, dan apakah ada bagian sesi yang perlu Anda persiapkan. Pertanyaan lain yang bisa membantu menilai kecocokan:
+
+Bagaimana Anda memilih latihan awal berdasarkan pengalaman saya?
+Apa yang perlu saya catat setelah latihan sendiri?
+Jika saya hanya punya dua jadwal dalam seminggu, bagaimana program akan disesuaikan?
+Kapan kita akan membahas kembali target dan cara menilai kemajuan?
+Bagaimana mengatur ulang sesi jika jadwal berubah?
+Pulang dengan rencana yang bisa diulang
+
+Sebelum selesai, ulangi kesepakatan dengan bahasa Anda sendiri: kapan berlatih berikutnya, hal mana yang boleh dicoba sendiri, dan kapan perlu bertanya. Catat satu petunjuk gerakan yang paling berguna. Jika rencana belum terasa jelas, minta trainer merangkum langkah berikutnya. Saat bertanya ke RED FITNESS, sertakan nama cabang, dua pilihan waktu, dan satu tujuan yang ingin dibahas pada sesi pertama.
+
+Lihat Personal Training
+Artikel terkait
+Cara Mencatat Latihan dan Menjadwalkan Hari Istirahat",src/pages/article.tsx; src/content/articles/index.mjs repositoryArticles; published-snapshot.mjs at audited HEAD exports null,ID + EN labels,4,5,4,5,4,5,90.0,Strong intent match; minor CTA and template localization,Low,Supports consideration before contacting a club.,Keep the first-session checklist. “Tanyakan Apa yang Termasuk dalam Asesmen Pertama.”,Avoid implying every coach or club follows one assessment protocol.,Confirm commercial link target and current club references. Verify the release path with Editorial.,P2,Marketing + Editorial release,Production rendered text,/articles/personal-training/a0003/persiapan-sesi-pertama-personal-trainer
+https://www.redfitness.co.id/articles/pilates-studio/a0004/persiapan-reformer-pilates-pertama,"Article body, byline, related links and CTA",Editorial,"Home
+›
+Articles
+›
+Pilates & Studio
+›
+Pertama Kali Reformer Pilates? Ini yang Perlu Anda Tanyakan ke Studio
+PILATES & STUDIO
+Pertama Kali Reformer Pilates? Ini yang Perlu Anda Tanyakan ke Studio
+
+Siapkan pertanyaan tentang format, perlengkapan, dan jadwal sebelum mencoba sesi Reformer Pilates pertama.
+
+Oleh RED FITNESS · Penerbit Panduan Latihan
+
+RED FITNESS menerbitkan panduan tentang cara memilih klub dan membership, menyiapkan sesi Personal Training atau Pilates, serta menggunakan jadwal kelas dan direktori klub.
+
+Diterbitkan: 10 Desember 2026
+
+Saat menghubungi studio, sampaikan bahwa ini sesi pertama Anda. Tanyakan format yang tersedia, cara reservasi, jam tiba, dan aturan perlengkapan. Minta instruktur menjelaskan cara naik, turun, dan menggunakan Reformer sebelum sesi dimulai.
+
+Kenali alat dan format sesi
+
+Reformer menggunakan platform yang bergerak serta pegas untuk mengatur tahanan. Pada kunjungan pertama, beri tahu instruktur bahwa Anda baru mengenal alat tersebut dan minta penjelasan tentang cara naik, turun, serta kapan harus menunggu instruksi sebelum mengubah pengaturan. Tanyakan format yang tersedia dan bagaimana studio menangani peserta yang baru mulai. Bila punya batasan gerak atau arahan dari tenaga kesehatan, sampaikan sebelum sesi agar instruktur bisa menjelaskan pilihan yang tersedia.
+
+Hubungi studio sebelum menyiapkan perlengkapan
+
+Aturan bisa berbeda menurut studio dan sesi. Daripada membeli perlengkapan terlebih dahulu, tanyakan kebutuhan kaus kaki, pakaian yang disarankan, dan barang yang bisa dibawa masuk. Pastikan kapan harus tiba untuk pengarahan, cara reservasi, serta ketentuan bila terlambat atau perlu mengubah jadwal. Jika suatu waktu cocok untuk Anda, minta konfirmasi cabang dan jam yang tertulis agar mudah dicocokkan dengan rute.
+
+Untuk menanyakan Pilates Performer di RED FITNESS, kanal klub tersedia untuk Citra 8, Green Pramuka, Cileungsi, dan Graha Raya Bintaro. Tanyakan sesi, format, dan jadwal yang tersedia langsung ke cabang pilihan. Gunakan panduan membandingkan lokasi gym jika dua cabang masih sama-sama masuk akal dari sisi perjalanan.
+
+Selama sesi, gunakan bahasa yang spesifik
+
+Jika petunjuk terasa terlalu cepat, minta instruktur mengulang satu langkah. Anda bisa bertanya, “Kapan saya perlu berhenti supaya posisi alat bisa diperiksa?” atau “Bisakah saya melihat contoh gerakan sekali lagi?” Hindari mengubah pegas tanpa petunjuk. Setelah sesi, catat petunjuk yang membantu, waktu perjalanan, dan pertanyaan yang belum terjawab.
+
+Pertanyaan tentang sesi pertama
+Apakah panduan Pilates pemula sama dengan sesi Reformer?
+
+NHS menjelaskan Pilates pemula lewat panduan latihan yang bisa dilakukan dengan matras. Untuk sesi Reformer, pastikan studio menyediakan pengarahan tentang alat dan format yang sesuai dengan tingkat pengalaman Anda.
+
+Apakah perlu membawa kaus kaki khusus?
+
+Tanyakan langsung ke cabang saat memesan sesi karena persyaratan perlengkapan ditentukan oleh studio.
+
+Contoh pesan untuk kunjungan pertama
+
+“Halo, saya baru pertama kali ingin mencoba Reformer Pilates. Apakah ada sesi yang sesuai di cabang ini? Saya bisa datang pada dua waktu berikut. Mohon info cara reservasi, perlengkapan, dan jam tiba yang disarankan.” Tambahkan preferensi bila Anda ingin bertanya tentang sesi individu atau kelompok. Jawaban dari klub akan membantu Anda menentukan satu sesi yang cocok untuk dicoba.
+
+Lihat Pilates Performer
+Artikel terkait
+Cara Mencatat Latihan dan Menjadwalkan Hari Istirahat
+Apa yang Perlu Disiapkan untuk Sesi Pertama dengan Personal Trainer?",src/pages/article.tsx; src/content/articles/index.mjs repositoryArticles; published-snapshot.mjs at audited HEAD exports null,ID + EN labels,4,5,4,5,4,5,90.0,Strong intent match; minor CTA and template localization,Low,Supports consideration before contacting a club.,Keep the beginner questions. “Tanya Format dan Jadwal Reformer Pilates”.,Keep the branch roster current and avoid implying direct booking.,Confirm commercial link target and current club references. Verify the release path with Editorial.,P2,Marketing + Editorial release,Production rendered text,/articles/pilates-studio/a0004/persiapan-reformer-pilates-pertama
+https://www.redfitness.co.id/articles/wellness-recovery/a0007/catatan-latihan-dan-hari-istirahat,"Article body, byline, related links and CTA",Editorial,"Home
+›
+Articles
+›
+Wellness & Recovery
+›
+Cara Mencatat Latihan dan Menjadwalkan Hari Istirahat
+WELLNESS & RECOVERY
+Cara Mencatat Latihan dan Menjadwalkan Hari Istirahat
+
+Buat catatan latihan yang mudah ditinjau, sisakan waktu istirahat, dan siapkan pertanyaan tentang jadwal untuk personal trainer.
+
+Oleh RED FITNESS · Penerbit Panduan Latihan
+
+RED FITNESS menerbitkan panduan tentang cara memilih klub dan membership, menyiapkan sesi Personal Training atau Pilates, serta menggunakan jadwal kelas dan direktori klub.
+
+Diterbitkan: 10 Desember 2026
+
+Catat tanggal, aktivitas, durasi, dan apa yang terasa mudah atau sulit diulang. Sisakan hari istirahat dan satu waktu cadangan di kalender, lalu gunakan catatan beberapa sesi untuk meninjau rencana Anda.
+
+Gunakan catatan yang bisa diisi dalam satu menit
+
+Catat tanggal, aktivitas, durasi atau jumlah yang Anda ingat, dan bagaimana sesi terasa bagi Anda. Tambahkan satu hal yang mungkin memengaruhi rencana berikutnya, seperti perjalanan, jam kerja yang berubah, atau agenda keluarga. Contohnya: “Rabu sore, datang terlambat karena rapat, menyelesaikan sesi lebih singkat, ingin mencoba berangkat lebih awal pekan depan.” Gunakan format yang sama tiap kali agar mudah dibaca kembali.
+
+Tempatkan hari istirahat bersama agenda lain
+
+Saat membuka kalender, tandai hari yang tersedia untuk latihan dan hari yang ingin dibiarkan kosong. Jika ada perjalanan atau jadwal kerja panjang, catat itu sebelum memilih jam latihan. Saat jadwal bergeser, pindahkan sesi ke satu waktu cadangan yang sudah dipilih. Biarkan agenda kembali teratur sebelum menambah sesi lain. Untuk contoh susunan awal, lihat rencana gym minggu pertama.
+
+Tinjau pola, bukan satu kunjungan
+
+Setelah beberapa sesi, baca catatan dan cari hambatan yang berulang. Jika jadwal sore tiga kali berbenturan dengan rapat, coba jam lain yang bisa dipertahankan. Jika setelah latihan Anda sulit mengingat apa yang dikerjakan, kurangi jumlah kolom catatan dan pakai nama gerakan yang bisa dikenali lagi. Simpan satu pertanyaan yang masih terbuka, seperti cara berpindah jadwal tanpa mengubah terlalu banyak bagian program.
+
+Bawa catatan saat berdiskusi dengan trainer
+
+Bagikan waktu yang benar-benar Anda miliki, sesi yang terlewat, dan bagian rencana yang ingin dipertahankan. Tanyakan bagaimana trainer akan menata jadwal latihan dan hari istirahat berdasarkan catatan tersebut. Kalau ada batasan aktivitas dari tenaga kesehatan, sampaikan batasan yang sudah diberikan. Persiapkan dua opsi jadwal agar percakapan bisa menghasilkan langkah yang dapat Anda jalankan.
+
+Saat menghubungi tim Personal Training RED FITNESS, Anda bisa bertanya tentang sesi awal dengan menyertakan contoh kalender dan ringkasan latihan. Catatan sederhana sudah cukup untuk memulai percakapan tentang jadwal yang realistis.
+
+Lihat Personal Training
+Artikel terkait
+Apa yang Perlu Disiapkan untuk Sesi Pertama dengan Personal Trainer?",src/pages/article.tsx; src/content/articles/index.mjs repositoryArticles; published-snapshot.mjs at audited HEAD exports null,ID + EN labels,4,5,4,5,4,4,88.0,Strong intent match; minor CTA and template localization,Low,Supports consideration before contacting a club.,Keep the example training log and rest-day planning.,Keeps the recovery article practical. Check health or training assertions during review.,Confirm commercial link target and current club references. Verify the release path with Editorial.,P2,Marketing + Editorial release,Production rendered text,/articles/wellness-recovery/a0007/catatan-latihan-dan-hari-istirahat
+https://www.redfitness.co.id/authors/red-fitness,Author template,Section,"← Semua artikel
+RED FITNESS
+PENERBIT PANDUAN LATIHAN
+
+RED FITNESS menerbitkan panduan tentang cara memilih klub dan membership, menyiapkan sesi Personal Training atau Pilates, serta menggunakan jadwal kelas dan direktori klub.
+
+Artikel oleh RED FITNESS
+7 Pertanyaan Sebelum Daftar Membership Gym
+Gym Dekat Rumah atau Kantor? Cara Membandingkan Lokasinya
+Apa yang Perlu Disiapkan untuk Sesi Pertama dengan Personal Trainer?
+Pertama Kali Reformer Pilates? Ini yang Perlu Anda Tanyakan ke Studio
+Cara Membaca Jadwal Kelas Gym Sebelum Ikut Kelas Pertama
+Rencana Gym Minggu Pertama untuk Pemula
+Cara Mencatat Latihan dan Menjadwalkan Hari Istirahat
+Cara Menjaga Rutinitas Gym Saat Jadwal Kerja Berubah",src/pages/author.tsx; src/content/articles/authors.mjs,ID,4,5,4,5,4,4,88.0,Clear publisher attribution,Low,Readers can identify who publishes the guides.,Keep RED FITNESS as publisher. Add a reviewer credit only where Editorial has confirmed the reviewer and scope.,Strengthens transparency without inventing credentials.,,P2,Marketing + Editorial release,Production rendered text,/authors/red-fitness
+https://www.redfitness.co.id/403,Utility page,Recovery,"Need help?
+No permission
+
+The page you're trying access has restricted access.
+Please refer to your system administrator
+
+Go to Home",src/pages/403.tsx; compact layout,EN,2,3,3,2,3,2,50.0,Recovery and template language,Medium,An error visit can be recovered through a clear next step.,Akses Terbatas. Kembali ke beranda RED FITNESS.,Shortens the path to useful public content.,Check countdown or notification workflow and help/home targets.,P2,Engineering,Production rendered text,/403
+https://www.redfitness.co.id/404,Utility page,Recovery,"Need help?
+Sorry, Page Not Found!
+
+Sorry, we couldn’t find the page you’re looking for. Perhaps you’ve mistyped the URL? Be sure to check your spelling.
+
+Go to Home",src/pages/404.tsx; compact layout,EN,3,4,3,3,4,3,67.0,Recovery and template language,Medium,An error visit can be recovered through a clear next step.,Halaman tidak ditemukan. Kembali ke beranda atau cari klub RED FITNESS.,Shortens the path to useful public content.,Check countdown or notification workflow and help/home targets.,P2,Engineering,Production rendered text,/404
+https://www.redfitness.co.id/500,Utility page,Recovery,"Need help?
+500 Internal Server Error
+
+There was an error, please try again later.
+
+Go to Home",src/pages/500.tsx; compact layout,EN,3,4,3,3,3,3,65.0,Recovery and template language,Medium,An error visit can be recovered through a clear next step.,Halaman belum bisa dimuat. Coba lagi nanti atau kembali ke beranda.,Shortens the path to useful public content.,Check countdown or notification workflow and help/home targets.,P2,Engineering,Production rendered text,/500
+https://www.redfitness.co.id/maintenance,Utility page,Recovery,"Need help?
+Website currently under maintenance
+
+We are currently working hard on this page!
+
+Go to Home",src/pages/maintenance.tsx; compact layout,EN,3,4,3,3,3,3,65.0,Recovery and template language,Medium,An error visit can be recovered through a clear next step.,Halaman ini sedang dalam pemeliharaan. Kembali ke beranda.,Shortens the path to useful public content.,Check countdown or notification workflow and help/home targets.,P2,Engineering,Production rendered text,/maintenance
+https://www.redfitness.co.id/coming-soon,Utility page,Recovery,"Need help?
+Coming Soon!
+
+We are currently working hard on this page!
+
+-891
+Days
+:
+23
+Hours
+:
+46
+Minutes
+:
+22
+Seconds
+Notify Me
+​",src/pages/coming-soon.tsx; compact layout,EN,2,2,1,2,1,2,35.0,Generic recovery; countdown expired,Medium,An error visit can be recovered through a clear next step.,Halaman belum tersedia. Kembali ke beranda.,Shortens the path to useful public content.,Check countdown or notification workflow and help/home targets.,P2,Engineering,Production rendered text,/coming-soon
+https://www.redfitness.co.id/,Main navigation,Navigation,"Membership
+Personal Training
+Group Class Exercises
+Pilates Performer
+Red Seitai Therapy
+Highlights
+Artikel",src/layouts/main/config-navigation.tsx,Mixed,3,4,3,4,4,3,70.0,Mixed taxonomy and verbose Group Class Exercises,Medium,Service labels guide first-click intent.,Membership | Personal Training | Kelas Grup | Pilates Performer | RED Seitai | Kegiatan | Artikel,Keeps recognizable product labels and uses one label per destination.,,P0,Engineering,Production rendered text,Shared MainLayout
+https://www.redfitness.co.id/,"Newsletter, footer links and copyright",Footer,"GET THE LATEST UPDATES
+
+Stay tuned for some exciting updates coming straight to you!
+
+Are you an existing customer?
+SUBSCRIBE NOW
+MEMBERSHIP
+Membership
+CLUBS & CLASSES
+Classes
+Club Finder
+Timetable
+Artikel
+OUR COMPANY
+Why Red Fitness
+Highlights
+GET IN TOUCH
+Personal Training
+Careers
+Copyright © 2026 Red Fitness | Award Winning Fitness Chain in South East Asia. All rights reserved.
+Terms & Conditions
+|
+Club Rules
+|
+Privacy Policy",src/layouts/main/footer.tsx,Mixed,2,3,2,2,3,3,49.0,"Generic signup, unclear email expectations and unsupported award",High,"Visitors have little reason to subscribe, and awards invite scrutiny.",Dapatkan kabar dari RED FITNESS. | Alamat email | Berlangganan | © 2026 RED FITNESS,Specify verified email content only and retain the legal links.,"Verify audience, consent, subscribe behavior, award issuer/title/year and legal links.",P2,Engineering,Production rendered text,Shared MainLayout
+https://www.redfitness.co.id/,Optional analytics notice,Consent,"Analytics is optional. Your choice is saved on this browser. You can change it here at any time.
+
+Allow analytics
+Decline analytics",src/analytics/analytics-choice.tsx; MainLayout,EN,4,5,4,5,4,3,86.0,Clear optional choice; align with surrounding locale,Low,Direct language helps visitors understand consent and change it later.,Keep the copy in English wherever the surrounding UI is English. Indonesian option: “Analitik bersifat opsional. Pilihan Anda tersimpan di browser ini dan dapat diubah kapan saja.”,Preserves meaning and equal action clarity.,Review with privacy owner and verify control location.,P2,Engineering,Production rendered text,Shared MainLayout
+https://www.redfitness.co.id/,Sticky Free Trial panel,Form and consent,"CLOSE
+
+FREE TRIAL
+
+Register your first session free
+
+First Name *
+First Name *
+Last Name
+Last Name
+Email *
+Email *
+Phone Number
+Phone Number
+Preferred Club
+​
+Preferred Club
+REGISTER NOW
+
+Your data is safe and will never be shared with third parties.",src/sections/home/StickyFreeTrial.tsx,EN,2,3,2,2,3,2,47.0,First session vs. one week; absolute privacy assurance,Critical,Conflicting offer conditions and absolute privacy language can erode trust.,Ajukan Free Trial | Nama depan* | Nama belakang | Email* | Nomor telepon | Klub pilihan | Kirim Pengajuan Free Trial | Lihat Kebijakan Privasi,Identifies the form request without inventing an entitlement or assuring data handling.,"Confirm whether and how club is optional, privacy practices and offer terms.",P0,Engineering,Production rendered text,Shared MainLayout
+https://www.redfitness.co.id/,Trial success and uncertain submission,Form states,"You're Registered!
+We'll be in touch shortly. Check your email for confirmation.
+Register again
+First name and email are required.
+Something went wrong while sending your request. It may already have been received. Please check with your club before trying again.
+We did not receive confirmation of your request. It may already have been received. Please check with your club before trying again.",src/sections/home/StickyFreeTrial.tsx; home-color-presets.tsx; src/analytics/trial-outcome.ts,EN,3,4,3,2,3,3,62.0,Success implies completion; email and retry expectations,High,Users may assume they have a booked trial or submit duplicates.,"Pengajuan Free Trial diterima. Untuk memastikan jadwal, hubungi klub. | Isi nama depan dan email. | Status pengajuan belum terkonfirmasi. Hubungi klub sebelum mengirim ulang.",Separates request receipt from confirmed scheduling and keeps the duplicate safeguard.,"Confirm process, channel, timing and whether an email actually goes out.",P0,Engineering,Repository UI states; form never submitted,Shared and homepage
+https://www.redfitness.co.id/personal-training,Expanded FAQ answers,FAQ,"CERTIFIED FITNESS COACHES: THE BENEFITS
+
+Our coaches provide professional guidance, personalized programming, and the motivation you need to reach your goals safely and effectively.
+
+DEFINING GOALS WITH CERTIFIED FITNESS COACHES
+
+Your coach will perform assessments to understand your current level and help you set SMART (Specific, Measurable, Achievable, Relevant, Time-bound) goals.
+
+HOW ARE FITNESS LEVELS ACCESSED?
+
+We use a combination of postural analysis, dynamic movement screening, and strength/cardio testing to create your baseline.
+
+ADAPTING WORKOUTS TO FIT CRAZY SCHEDULES
+
+Flexibility is key. Our trainers work around your availability, offering sessions that fit into your busy lifestyle.",Supabase page_content contact/form; src/sections/contact/contact-form.tsx,EN,3,3,3,2,4,4,61.0,Template-style claims and thin scheduling detail,Medium,Leaves practical questions about assessment and bookings unanswered.,What does my first PT assessment cover? Ask your preferred club which assessments it uses and what to bring. | How do I check session times? Contact the club and tell them when you are available.,Targets two likely questions while leaving operations details for approval.,Check actual assessment and coach scheduling support.,P1,Marketing CMS,Production expanded accordions,/personal-training
+https://www.redfitness.co.id/membership,Relevant guide promo,Editorial handoff,"PANDUAN LATIHAN
+7 Pertanyaan Sebelum Daftar Membership Gym",src/sections/articles/article-promo.tsx; src/content/articles/index.mjs,ID,4,5,4,5,4,5,90.0,Useful destination-specific guidance,Low,Provides a meaningful next step for people still comparing options.,Keep the specific article title and existing related destination.,The link explains the value of opening it.,,P2,Engineering,Production rendered text,Editorial promo
+https://www.redfitness.co.id/clubs,Relevant guide promo,Editorial handoff,"PANDUAN LATIHAN
+Gym Dekat Rumah atau Kantor? Cara Membandingkan Lokasinya",src/sections/articles/article-promo.tsx; src/content/articles/index.mjs,ID,4,5,4,5,4,5,90.0,Useful destination-specific guidance,Low,Provides a meaningful next step for people still comparing options.,Keep the specific article title and existing related destination.,The link explains the value of opening it.,,P2,Engineering,Production rendered text,Editorial promo
+https://www.redfitness.co.id/classes,Relevant guide promo,Editorial handoff,"PANDUAN LATIHAN
+Cara Membaca Jadwal Kelas Gym Sebelum Ikut Kelas Pertama",src/sections/articles/article-promo.tsx; src/content/articles/index.mjs,ID,4,5,4,5,4,5,90.0,Useful destination-specific guidance,Low,Provides a meaningful next step for people still comparing options.,Keep the specific article title and existing related destination.,The link explains the value of opening it.,,P2,Engineering,Production rendered text,Editorial promo
+https://www.redfitness.co.id/personal-training,Relevant guide promo,Editorial handoff,"PANDUAN LATIHAN
+Apa yang Perlu Disiapkan untuk Sesi Pertama dengan Personal Trainer?",src/sections/articles/article-promo.tsx; src/content/articles/index.mjs,ID,4,5,4,5,4,5,90.0,Useful destination-specific guidance,Low,Provides a meaningful next step for people still comparing options.,Keep the specific article title and existing related destination.,The link explains the value of opening it.,,P2,Engineering,Production rendered text,Editorial promo
+https://www.redfitness.co.id/pilates-performer,Relevant guide promo,Editorial handoff,"PANDUAN LATIHAN
+Pertama Kali Reformer Pilates? Ini yang Perlu Anda Tanyakan ke Studio",src/sections/articles/article-promo.tsx; src/content/articles/index.mjs,ID,4,5,4,5,4,5,90.0,Useful destination-specific guidance,Low,Provides a meaningful next step for people still comparing options.,Keep the specific article title and existing related destination.,The link explains the value of opening it.,,P2,Engineering,Production rendered text,Editorial promo
+https://www.redfitness.co.id/classes,Catalog page 3,Class cards,"​
+​
+ALL
+CARDIO
+MIND AND BODY
+DANCE
+STRENGTH
+MIND AND BODY | 60MINS
+MAT PILATES
+
+VIEW DETAIL
+
+DANCE | 60MINS
+MODERN DANCE
+
+VIEW DETAIL
+
+STRENGTH & MARTIAL ARTS | 60MINS
+MUAYTHAI
+
+VIEW DETAIL
+
+MIND AND BODY | 60MINS
+PILATES
+
+VIEW DETAIL
+
+MIND AND BODY | 60MINS
+PILATES ABS & GLUTES
+
+VIEW DETAIL
+
+MIND AND BODY | 60MINS
+PILATES BASIC
+
+VIEW DETAIL
+
+MIND AND BODY | 60MINS
+PILATES FLOW
+
+VIEW DETAIL
+
+CARDIO | 60MINS
+POUNDFIT
+
+VIEW DETAIL
+
+1
+2
+3
+4
+5",src/sections/classes/classes-explore.tsx; classes table,EN,3,4,3,3,3,4,67.0,Repeated CTA without a detail action,High,A listing implies further detail with no wired card action.,Use “Lihat Detail [nama kelas]” once a detail surface exists. Use a timetable link where that is the supported action.,The label states exactly what opens.,"Confirm titles, duration and destinations.",P1,Marketing + Engineering,Production rendered text,Class catalog interaction
+https://www.redfitness.co.id/classes,Catalog page 4,Class cards,"​
+​
+ALL
+CARDIO
+MIND AND BODY
+DANCE
+STRENGTH
+CARDIO | 60MINS
+POWER STEP
+
+VIEW DETAIL
+
+MIND AND BODY | 60MINS
+POWER YOGA
+
+VIEW DETAIL
+
+STRENGTH & MARTIAL ARTS | 60MINS
+PUMP CONDITIONING
+
+VIEW DETAIL
+
+STRENGTH & MARTIAL ARTS | 60MINS
+STRONG NATION
+
+VIEW DETAIL
+
+DANCE | 60MINS
+STYLE DANCE
+
+VIEW DETAIL
+
+DANCE | 60MINS
+TWERKOUT
+
+VIEW DETAIL
+
+DANCE | 60MINS
+URBAN DANCE
+
+VIEW DETAIL
+
+MIND AND BODY | 90MINS
+VINYASA YOGA
+
+VIEW DETAIL
+
+1
+2
+3
+4
+5",src/sections/classes/classes-explore.tsx; classes table,EN,3,4,3,3,3,4,67.0,Repeated CTA without a detail action,High,A listing implies further detail with no wired card action.,Use “Lihat Detail [nama kelas]” once a detail surface exists. Use a timetable link where that is the supported action.,The label states exactly what opens.,"Confirm titles, duration and destinations.",P1,Marketing + Engineering,Production rendered text,Class catalog interaction
+https://www.redfitness.co.id/classes,Catalog page 5,Class cards,"​
+​
+ALL
+CARDIO
+MIND AND BODY
+DANCE
+STRENGTH
+MIND AND BODY | 60MINS
+YIN YOGA
+
+VIEW DETAIL
+
+MIND AND BODY | 60MINS
+YOGA
+
+VIEW DETAIL
+
+DANCE | 60MINS
+ZUMBA
+
+VIEW DETAIL
+
+1
+2
+3
+4
+5",src/sections/classes/classes-explore.tsx; classes table,EN,3,4,3,3,3,4,67.0,Repeated CTA without a detail action,High,A listing implies further detail with no wired card action.,Use “Lihat Detail [nama kelas]” once a detail surface exists. Use a timetable link where that is the supported action.,The label states exactly what opens.,"Confirm titles, duration and destinations.",P1,Marketing + Engineering,Production rendered text,Class catalog interaction
+https://www.redfitness.co.id/timetable,Bogor timetable capture after selecting Rabu,Schedule result,"MORNING (CLASSES BEFORE 12:00PM)
+
+MIND AND BODY
+
+MAT PILATES
+08:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH ANGGI
+
+CARDIO & HIIT
+
+AEROBIC
+09:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH ANGGI
+
+AFTERNOON (12:00PM - 04:00PM)
+
+No classes scheduled for this time slot.
+
+EVENING (CLASSES FROM 04:00PM)
+
+STRENGTH & MARTIAL ARTS
+
+STRONG NATION
+18:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH FENNY
+
+STRENGTH & MARTIAL ARTS
+
+STRONG NATION
+19:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH FENNY
+
+DANCE
+
+ZUMBA
+19:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH RUMI",src/sections/timetable/timetable-section.tsx; classes and schedules tables,Mixed,3,4,4,4,4,5,77.0,Mixed clocks and repeated empty states,Medium,Useful concrete class data supports attendance.,"Use local 24-hour time labels and retain verified class, time, duration, coach and club.",Makes slot comparison easier.,Verify selected day and data freshness.,P1,Marketing + Engineering,Production rendered text,Timetable interaction
+https://www.redfitness.co.id/timetable,Bogor timetable capture after selecting Kamis,Schedule result,"MORNING (CLASSES BEFORE 12:00PM)
+
+CARDIO & HIIT
+
+FIT CAMP
+08:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH VIAR
+
+STRENGTH & MARTIAL ARTS
+
+MUAYTHAI
+09:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH VIAR
+
+AFTERNOON (12:00PM - 04:00PM)
+
+No classes scheduled for this time slot.
+
+EVENING (CLASSES FROM 04:00PM)
+
+STRENGTH & MARTIAL ARTS
+
+AEROBOXING
+18:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH CITRA",src/sections/timetable/timetable-section.tsx; classes and schedules tables,Mixed,3,4,4,4,4,5,77.0,Mixed clocks and repeated empty states,Medium,Useful concrete class data supports attendance.,"Use local 24-hour time labels and retain verified class, time, duration, coach and club.",Makes slot comparison easier.,Verify selected day and data freshness.,P1,Marketing + Engineering,Production rendered text,Timetable interaction
+https://www.redfitness.co.id/timetable,Bogor timetable capture after selecting Jumat,Schedule result,"MORNING (CLASSES BEFORE 12:00PM)
+
+MIND AND BODY
+
+HATHA YOGA
+09:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH GINA
+
+MIND AND BODY
+
+GENTLE YOGA
+10:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH GINA
+
+AFTERNOON (12:00PM - 04:00PM)
+
+No classes scheduled for this time slot.
+
+EVENING (CLASSES FROM 04:00PM)
+
+CARDIO & HIIT
+
+FIT CAMP
+18:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH VIAR
+
+STRENGTH & MARTIAL ARTS
+
+MUAYTHAI
+19:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH VIAR",src/sections/timetable/timetable-section.tsx; classes and schedules tables,Mixed,3,4,4,4,4,5,77.0,Mixed clocks and repeated empty states,Medium,Useful concrete class data supports attendance.,"Use local 24-hour time labels and retain verified class, time, duration, coach and club.",Makes slot comparison easier.,Verify selected day and data freshness.,P1,Marketing + Engineering,Production rendered text,Timetable interaction
+https://www.redfitness.co.id/timetable,Bogor timetable capture after selecting Sabtu,Schedule result,"MORNING (CLASSES BEFORE 12:00PM)
+
+No classes scheduled for this time slot.
+
+AFTERNOON (12:00PM - 04:00PM)
+
+No classes scheduled for this time slot.
+
+EVENING (CLASSES FROM 04:00PM)
+
+MIND AND BODY
+
+BASIC YOGA
+16:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH ENDAH
+
+MIND AND BODY
+
+POWER YOGA
+17:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH ENDAH",src/sections/timetable/timetable-section.tsx; classes and schedules tables,Mixed,3,4,4,4,4,5,77.0,Mixed clocks and repeated empty states,Medium,Useful concrete class data supports attendance.,"Use local 24-hour time labels and retain verified class, time, duration, coach and club.",Makes slot comparison easier.,Verify selected day and data freshness.,P1,Marketing + Engineering,Production rendered text,Timetable interaction
+https://www.redfitness.co.id/timetable,Bogor timetable capture after selecting Minggu,Schedule result,"MORNING (CLASSES BEFORE 12:00PM)
+
+No classes scheduled for this time slot.
+
+AFTERNOON (12:00PM - 04:00PM)
+
+No classes scheduled for this time slot.
+
+EVENING (CLASSES FROM 04:00PM)
+
+No classes scheduled for this time slot.",src/sections/timetable/timetable-section.tsx; classes and schedules tables,Mixed,3,4,4,4,4,5,77.0,Mixed clocks and repeated empty states,Medium,Useful concrete class data supports attendance.,"Use local 24-hour time labels and retain verified class, time, duration, coach and club.",Makes slot comparison easier.,Verify selected day and data freshness.,P1,Marketing + Engineering,Production rendered text,Timetable interaction
+https://www.redfitness.co.id/,Newsletter email placeholder,Microcopy,EMAIL ADDRESS,src/layouts/main/footer.tsx,EN,3,4,3,4,4,3,70.0,Align label to user purpose and page locale,Low,A well-labeled input makes the next step easier to understand.,Alamat email,Uses common Indonesian terms and preserves intent.,Keep optional status aligned with validation.,P0,Engineering,Repository UI copy,Input labels
+https://www.redfitness.co.id/clubs,Directory search prompt,Microcopy,"Search by name, city or address",src/sections/clubs/clubs-list.tsx,EN,3,4,3,4,4,3,70.0,Align label to user purpose and page locale,Low,A well-labeled input makes the next step easier to understand.,"Cari nama, kota, atau alamat klub",Uses common Indonesian terms and preserves intent.,Keep optional status aligned with validation.,P1,Engineering,Repository UI copy,Input labels
+https://www.redfitness.co.id/classes,Class search prompt,Microcopy,ENTER SEARCH TERMS,src/sections/classes/classes-explore.tsx,EN,3,4,3,4,4,3,70.0,Align label to user purpose and page locale,Low,A well-labeled input makes the next step easier to understand.,Cari nama kelas,Uses common Indonesian terms and preserves intent.,Keep optional status aligned with validation.,P1,Engineering,Repository UI copy,Input labels
+https://www.redfitness.co.id/,Trial club picker placeholder,Microcopy,Select Club (optional),src/sections/home/StickyFreeTrial.tsx,EN,3,4,3,4,4,3,70.0,Align label to user purpose and page locale,Low,A well-labeled input makes the next step easier to understand.,Pilih klub (opsional),Uses common Indonesian terms and preserves intent.,Keep optional status aligned with validation.,P0,Engineering,Repository UI copy,Input labels
+https://www.redfitness.co.id/,Inline and footer legal labels,Consent/utility,"I agree to the Terms and Data Privacy policy.
+Terms & Conditions
+Club Rules
+Privacy Policy",src/sections/home/home-color-presets.tsx; src/layouts/main/footer.tsx,EN,2,3,2,1,2,2,42.0,Link-like treatment without a legal destination,Critical,Trial users cannot read the stated terms from the inline acknowledgment.,Saya menyetujui Syarat dan Ketentuan. Lihat Kebijakan Privasi.,Use only with approved linked documents and verified consent language.,"Legal must approve agreement language, links and data handling.",P0,Engineering,Production rendered text,Shared legal

@@ -1,0 +1,9 @@
+extends: substitution
+message: "Use '%s' for the approved brand or product spelling instead of '%s'."
+level: warning
+ignorecase: false
+swap:
+  'Red Fitness|Red fitness|RED Fitness|red fitness': RED FITNESS
+  'Red Seitai|RED SEITAI': RED Seitai
+  'Whatsapp|Whats App': WhatsApp
+  'Reformer pilates|reformer pilates': Reformer Pilates

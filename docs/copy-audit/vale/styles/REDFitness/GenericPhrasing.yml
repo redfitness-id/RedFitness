@@ -1,0 +1,11 @@
+extends: existence
+message: "Review '%s' and name the visitor's next decision or an actual service detail."
+level: suggestion
+ignorecase: true
+tokens:
+  - more than (?:just )?a gym
+  - level up
+  - crush (?:those|your) goals
+  - (?:full|fitness) journey
+  - training like a star
+  - your next level

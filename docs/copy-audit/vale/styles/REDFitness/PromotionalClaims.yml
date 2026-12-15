@@ -1,0 +1,14 @@
+extends: existence
+message: "Check the evidence and scope behind '%s'."
+level: warning
+ignorecase: true
+tokens:
+  - world[- ]class
+  - rockstar(?:-worthy)?
+  - elite
+  - holistic
+  - premium
+  - complimentary
+  - unlimited
+  - no strings attached
+  - certified

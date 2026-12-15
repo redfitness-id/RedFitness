@@ -1,0 +1,11 @@
+extends: existence
+message: "Check that '%s' names the action or destination where it appears on a CTA."
+level: suggestion
+ignorecase: true
+tokens:
+  - discover more
+  - check out now
+  - click here
+  - klik di sini
+  - selengkapnya
+  - register now

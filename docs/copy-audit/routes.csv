@@ -1,0 +1,38 @@
+﻿Requested URL,Initial HTTP status,Final browser URL,Page title,HTML lang,Coverage
+https://www.redfitness.co.id/,200,https://www.redfitness.co.id/,"RED FITNESS Indonesia | Gym, Personal Training & Classes",en,Rendered
+https://www.redfitness.co.id/403,200,https://www.redfitness.co.id/403,403 Forbidden,en,Rendered
+https://www.redfitness.co.id/404,200,https://www.redfitness.co.id/404,404 Page Not Found!,en,Not-found view
+https://www.redfitness.co.id/500,200,https://www.redfitness.co.id/500,500 Internal Server Error,en,Rendered
+https://www.redfitness.co.id/articles,200,https://www.redfitness.co.id/articles,"Panduan Gym, Pilates & Latihan | RED FITNESS",id,Rendered
+https://www.redfitness.co.id/articles/classes-programs/a0005/cara-baca-jadwal-kelas-gym,200,https://www.redfitness.co.id/articles/classes-programs/a0005/cara-baca-jadwal-kelas-gym,Cara Membaca Jadwal Kelas Gym Sebelum Ikut Kelas Pertama | RED FITNESS,id,Rendered
+https://www.redfitness.co.id/articles/fitness-goals-workouts/a0006/rencana-gym-minggu-pertama-untuk-pemula,200,https://www.redfitness.co.id/articles/fitness-goals-workouts/a0006/rencana-gym-minggu-pertama-untuk-pemula,Rencana Gym Minggu Pertama untuk Pemula | RED FITNESS,id,Rendered
+https://www.redfitness.co.id/articles/gym-membership/a0001/pertanyaan-sebelum-daftar-membership-gym,200,https://www.redfitness.co.id/articles/gym-membership/a0001/pertanyaan-sebelum-daftar-membership-gym,7 Pertanyaan Sebelum Daftar Membership Gym | RED FITNESS,id,Rendered
+https://www.redfitness.co.id/articles/gym-near-you/a0002/cara-memilih-gym-dekat-rumah-atau-kantor,200,https://www.redfitness.co.id/articles/gym-near-you/a0002/cara-memilih-gym-dekat-rumah-atau-kantor,Gym Dekat Rumah atau Kantor? Cara Membandingkan Lokasinya | RED FITNESS,id,Rendered
+https://www.redfitness.co.id/articles/lifestyle-fitness-trends/a0008/rutinitas-gym-untuk-pekerja-kantoran,200,https://www.redfitness.co.id/articles/lifestyle-fitness-trends/a0008/rutinitas-gym-untuk-pekerja-kantoran,Cara Menjaga Rutinitas Gym Saat Jadwal Kerja Berubah | RED FITNESS,id,Rendered
+https://www.redfitness.co.id/articles/personal-training/a0003/persiapan-sesi-pertama-personal-trainer,200,https://www.redfitness.co.id/articles/personal-training/a0003/persiapan-sesi-pertama-personal-trainer,Apa yang Perlu Disiapkan untuk Sesi Pertama dengan Personal Trainer? | RED FITNESS,id,Rendered
+https://www.redfitness.co.id/articles/pilates-studio/a0004/persiapan-reformer-pilates-pertama,200,https://www.redfitness.co.id/articles/pilates-studio/a0004/persiapan-reformer-pilates-pertama,Pertama Kali Reformer Pilates? Ini yang Perlu Anda Tanyakan ke Studio | RED FITNESS,id,Rendered
+https://www.redfitness.co.id/articles/wellness-recovery/a0007/catatan-latihan-dan-hari-istirahat,200,https://www.redfitness.co.id/articles/wellness-recovery/a0007/catatan-latihan-dan-hari-istirahat,Cara Mencatat Latihan dan Menjadwalkan Hari Istirahat | RED FITNESS,id,Rendered
+https://www.redfitness.co.id/authors/red-fitness,200,https://www.redfitness.co.id/authors/red-fitness,RED FITNESS | Profil Penulis Panduan Latihan,id,Rendered
+https://www.redfitness.co.id/career,200,https://www.redfitness.co.id/career,Careers | RED FITNESS Indonesia,en,Rendered
+https://www.redfitness.co.id/classes,200,https://www.redfitness.co.id/classes,Group Fitness Classes | RED FITNESS Indonesia,en,Rendered
+https://www.redfitness.co.id/clubs,200,https://www.redfitness.co.id/clubs,Gym Locations in Jakarta & Nearby | RED FITNESS,en,Rendered
+https://www.redfitness.co.id/coming-soon,200,https://www.redfitness.co.id/coming-soon,Coming Soon,en,Rendered
+https://www.redfitness.co.id/corporate,200,https://www.redfitness.co.id/corporate,,,Not-found view
+https://www.redfitness.co.id/dashboard,200,https://www.redfitness.co.id/membership,Gym Membership in Jakarta & Nearby | RED FITNESS,en,Redirect
+https://www.redfitness.co.id/faqs,200,https://www.redfitness.co.id/faqs,,,Not-found view
+https://www.redfitness.co.id/free-trial,200,https://www.redfitness.co.id/free-trial,,,Not-found view
+https://www.redfitness.co.id/highligth,200,https://www.redfitness.co.id/highligth,Highlights | RED FITNESS Indonesia,en,Rendered
+https://www.redfitness.co.id/join,200,https://www.redfitness.co.id/membership,Gym Membership in Jakarta & Nearby | RED FITNESS,en,Redirect
+https://www.redfitness.co.id/join/details,200,https://www.redfitness.co.id/membership,,,Redirect
+https://www.redfitness.co.id/join/payment,200,https://www.redfitness.co.id/membership,,,Redirect
+https://www.redfitness.co.id/join/select-club,200,https://www.redfitness.co.id/membership,,,Redirect
+https://www.redfitness.co.id/join/select-plan,200,https://www.redfitness.co.id/membership,,,Redirect
+https://www.redfitness.co.id/login,200,https://www.redfitness.co.id/,"RED FITNESS Indonesia | Gym, Personal Training & Classes",en,Redirect
+https://www.redfitness.co.id/maintenance,200,https://www.redfitness.co.id/maintenance,Maintenance,en,Rendered
+https://www.redfitness.co.id/membership,200,https://www.redfitness.co.id/membership,Gym Membership in Jakarta & Nearby | RED FITNESS,en,Rendered
+https://www.redfitness.co.id/payment,200,https://www.redfitness.co.id/payment,,,Not-found view
+https://www.redfitness.co.id/personal-training,200,https://www.redfitness.co.id/personal-training,Personal Training in Jakarta & Nearby | RED FITNESS,en,Rendered
+https://www.redfitness.co.id/pilates-performer,200,https://www.redfitness.co.id/pilates-performer,Reformer Pilates in Jakarta & Nearby | RED FITNESS,en,Rendered
+https://www.redfitness.co.id/pricing,200,https://www.redfitness.co.id/pricing,,,Not-found view
+https://www.redfitness.co.id/red-seitai,200,https://www.redfitness.co.id/red-seitai,RED Seitai Therapy | RED FITNESS Indonesia,en,Rendered
+https://www.redfitness.co.id/timetable,200,https://www.redfitness.co.id/timetable,Group Class Timetable | RED FITNESS Indonesia,en,Rendered
