@@ -1,0 +1,1382 @@
+﻿Audit entry,Page URL,Section,Priority,Existing copy (exact),Evidence basis,Main editorial problem,Brand Foundation alignment,Search intent (hypothesis),Keyword theme (hypothesis),Disposition,Recommended final-draft copy,CTA and destination,SEO rationale,AEO/GEO rationale,Facts requiring verification,Claim IDs,Approval owner,Implementation channel,Implementation source,Before Brand Voice and Natural Language (1-5),Before Commercial Clarity and CTA (1-5),Before SEO and Search Intent (1-5),Before AEO Answer Readiness (1-5),Before GEO Entity and Fact Clarity (1-5),Before Credibility and Accuracy (1-5),After Brand Voice and Natural Language (1-5),After Commercial Clarity and CTA (1-5),After SEO and Search Intent (1-5),After AEO Answer Readiness (1-5),After GEO Entity and Fact Clarity (1-5),After Credibility and Accuracy (1-5),Before weighted /100,After weighted /100,Delta
+001,https://www.redfitness.co.id/,Hero and proof,P0,"TRAIN BETTER. ACHIEVE MORE.
+
+A modern fitness experience built to elevate your strength, performance, and lifestyle.
+
+4.9/5from 1000+ members
+Starting from 195k/month
+View Membership
+Find a Club",Production rendered text,Generic promise; unqualified starting price and rating — Visitors cannot tell where the rate applies or what is included.,"[ARAH] §§1, 3, 20 • TRAIN + GUIDE. [KEPUTUSAN GM] §23",Branded navigation / commercial investigation,RED FITNESS,Replace,"Gym dan Personal Training di RED FITNESS
+Mulai dengan memilih klub. Lihat pilihan membership, jadwal kelas, dan cara bertanya tentang sesi dengan personal trainer.",Lihat Membership → /membership; Lihat Klub → /clubs,Brand name and key services serve branded discovery.,"Names brand, offer and next step in the opening.","Confirm current rate, eligible clubs and plans, fees, period, rating platform, sample and date.","GM01, PRICE, PROOF",Marketing Lead; GM Commercial for main headline; Commercial; Marketing + evidence owner,Code / Engineering,src/sections/home/home-hero.tsx,2,2,2,2,2,2,4,5,4,4,4,4,40,85,45
+002,https://www.redfitness.co.id/,Why RED FITNESS,P0,"WHY RED FITNESS
+
+COMPLETE FITNESS.
+ELEVATED EXPERIENCE.
+
+More than just a gym — enjoy expert service, premium training, and exclusive recovery designed to support your full journey.
+
+VIEW MEMBERSHIP
+
+01
+
+TRAIN ANYWHERE. ANYTIME.
+
+One membership, access to multiple locations making it easier to stay consistent wherever you go.
+
+02
+
+PERSONAL TRAINING THAT DELIVERS
+
+Work with certified trainers and follow structured programs designed for real progress.
+
+03
+
+MORE THAN A GYM
+
+Join a community that motivates you to grow stronger—physically and mentally.
+
+01
+
+EXPERT-LED SERVICE
+
+Our professional team is dedicated to delivering a seamless and personalized fitness experience—ensuring every visit feels supported, efficient, and results-driven.
+
+02
+
+PREMIUM REFORMER PILATES
+
+Enhance strength, flexibility, and posture through guided Reformer Pilates sessions in a premium, focused environment.
+
+03
+
+COMPLIMENTARY JAPANESE SEITAI THERAPY
+
+Experience the benefit of Japanese Seitai therapy included in your membership to support recovery, alignment, and overall well-being.",Production rendered text,"Premium filler; access, credentials and health claims — Implies broad or flexible access and included Seitai without scope.","[ARAH] §§4–6 • TRAIN, GUIDE, CONNECT, RECOVER",Branded navigation / commercial investigation,RED FITNESS,Replace,"Pilih cara latihan yang sesuai dengan rutinitas Anda
+Latihan di gym, cari kelas grup, atau tanyakan sesi Personal Training. Jika ingin mencoba Reformer Pilates atau mengenal RED Seitai, lihat informasi masing-masing layanan.",Lihat Membership → /membership; Kenali RED Seitai → /red-seitai; Lihat Reformer Pilates → /pilates-performer,Supports distinct service discovery without making this a second product page.,"Separates gym, coaching and additional services.","Confirm access rules, Pilates availability, credentials and Seitai benefit or eligibility.","ACCESS, CLUB, PILATES, SEITAI, GM03",Marketing Lead; Commercial + Club Operations; Club Operations; Pilates Product + qualified reviewer; Qualified Seitai practitioner + Operations + Legal; GM Commercial only for special Seitai claims,Code / Engineering,src/sections/home/home-hugepack-elements.tsx,2,2,1,2,2,2,4,4,4,4,4,4,36,80,44
+003,https://www.redfitness.co.id/,Featured classes,P0,"CLASSES
+
+WHAT WE OFFER
+
+04 PROGRAMS
+
+FEATURED
+CLASSES
+
+Dive into celebrity-inspired fitness. Fun, dynamic classes that'll get you training like a star — sculpted by our world-class coaches.
+
+EXPLORE ALL
+
+01
+
+POUNDFIT
+
+ALL LEVELS
+
+02
+
+ZUMBA
+
+ALL LEVELS
+
+03
+
+YOGA
+
+ALL LEVELS
+
+04
+
+MUAYTHAI
+
+ALL LEVELS
+
+20+
+
+ACTIVE CLASSES
+
+1K+
+
+MEMBERS
+
+VIEW ALL CLASSES",Production rendered text,Celebrity filler; unsupported superlatives and totals — Makes class choice harder for beginners.,[ARAH] §5 • CONNECT,Branded navigation / commercial investigation,RED FITNESS,Replace,"Kelas grup RED FITNESS
+Mulai dari jenis latihan yang Anda minati, seperti Yoga atau Zumba. Lihat jadwal untuk mengetahui kelas yang tercantum di klub pilihan Anda.",Lihat Jadwal Kelas → /timetable,Links branded classes to their deeper schedule intent.,Example formats have a clear club-level qualifier.,"Confirm class naming, suitability labels, and metric scope.",CLASS,Marketing Lead; GX Operations,Code / Engineering,src/sections/home/home-for-designer.tsx; classes table,2,3,2,2,2,2,4,4,5,4,4,4,45,84,39
+004,https://www.redfitness.co.id/,Member testimonial,P0,"REAL STORIES
+
+WHAT OUR
+
+MEMBERS ACHIEVE.
+""I FINALLY FOUND A ROUTINE I CAN STICK TO.""
+
+Before joining Red Fitness Indonesia, I struggled to stay consistent. With the support from trainers and the right environment, I was able to build a routine, stay motivated, and see real progress. This is more than just a gym—it’s where my journey truly started.
+
+C
+
+CHOOI YIN
+
+Member since 2018",Production rendered text,Generic testimonial; provenance unclear — Weak trust signal if attribution or tenure is wrong.,[ARAH] §5 • CONNECT. [CEK] §24,Branded navigation / commercial investigation,RED FITNESS,Replace heading; preserve authenticated body or hold block,Cerita member RED FITNESS,No additional CTA,Keeps member stories subordinate to gym purchase intent.,Keep the quote and attribution verbatim only after consent and source review. Render no testimonial if evidence is missing.,"Locate approved quote, club and member-since date.",PROOF,Marketing Lead; Marketing + evidence owner,Code / Engineering,src/sections/home/home-dark-mode.tsx,3,3,2,2,2,3,4,4,3,3,3,3,51,69,18
+005,https://www.redfitness.co.id/,Inline Free Trial,P0,"LIMITED OFFER
+
+CLAIM YOUR 1-WEEK
+FREE MEMBERSHIP
+
+Experience full access to our facilities, classes, and premium services — on us.
+
+First Name *
+First Name *
+Last Name
+Last Name
+Email Address *
+Email Address *
+Phone Number
+Phone Number
+Preferred Club
+​
+Preferred Club
+I agree to the Terms and Data Privacy policy.
+CLAIM MY FREE WEEK",Production rendered text,Offer scope; CTA implies entitlement; unclear consent — Visitors could expect a full-access pass and immediate activation.,[ARAH] §20 • TRAIN. [CEK] §24,Transactional,Free Trial RED FITNESS,Replace,"Ajukan Free Trial RED FITNESS
+Isi formulir untuk mengajukan trial. Jika sudah memilih klub, cantumkan klub yang ingin Anda kunjungi.
+Nama depan* · Nama belakang · Email* · Nomor telepon · Klub pilihan",Kirim Pengajuan Free Trial → current form submit after TRIAL gate,Provides the conversion surface for the branded trial query.,Distinguishes request from booking; visible terms must specify verified scope before enabling promotion.,"Confirm eligibility, duration, inclusions, limits, required fields, privacy language and follow-up.","TRIAL, PRIV, CLUB",Marketing Lead; Commercial + Club Operations; Privacy/Legal; Club Operations,Code / Engineering,src/sections/home/home-color-presets.tsx,2,3,1,2,2,2,4,5,4,4,4,4,41,85,44
+006,https://www.redfitness.co.id/,Why choose us,P0,"WHY CHOOSE US
+
+CHECK US
+OUT.
+
+This isn't just fitness. This is a standard — a place where discipline meets lifestyle, and results become identity. Train with intent. Move with purpose. Become your strongest self.
+
+World-class equipment, high-performance classes, and Premium Reformer Pilates built for those who expect more.
+
+Precision-led fitness assessment to unlock your body's full potential.
+
+Elite, certified trainers who don't just guide you — evolve with them.
+
+A driven community that pushes you further, every single day.
+
+The first chain gym to include complimentary Japanese Seitai Therapy by Red Seitai seamlessly included in your membership.
+
+One membership. Multiple clubs. Unlimited access to your next level.",Production rendered text,World-class and first-chain claims; repeated slogans — Crowds out useful comparison details and overpromises.,[SUMBER] §8; [ARAH] §§4–6 • TRAIN + GUIDE,Branded navigation / commercial investigation,RED FITNESS,Replace,"Siapkan kunjungan ke klub
+Cek lokasi klub dan jadwal kelas. Jika ingin latihan dengan personal trainer, tanyakan pilihan sesi ke tim klub.",Lihat Klub → /clubs; Lihat Jadwal Kelas → /timetable,Focuses the section on a visit rather than duplicating service terms.,Gives three practical planning steps.,Substantiate or withdraw first-chain claim and confirm services by club.,"ACCESS, CLASS, SEITAI, GM03",Marketing Lead; Commercial + Club Operations; GX Operations; Qualified Seitai practitioner + Operations + Legal; GM Commercial only for special Seitai claims,Code / Engineering,src/sections/home/home-color-presets.tsx,1,1,1,2,1,1,4,4,5,4,4,4,23,84,61
+007,https://www.redfitness.co.id/,Club carousel,P0,"OUR LOCATIONS
+
+FIND THE BEST
+
+FITNESS CLUB NEAR YOU.
+
+Train with top-tier equipment, expert coaches, and an atmosphere that keeps you motivated.
+
+KOTA BOGOR
+RED FITNESS BOGOR
+Super Indo Pajajaran, Jl. Raya Pajajaran No.7a, RT.04/RW.11, Baranangsiang, Kec. Bogor Timur, Kota Bogor, Jawa Barat 16143
+VIEW DETAILS
+01 / 08
+VIEW ALL CLUBS",Production rendered text,Best/top-tier framing; preserve real address — Local intent is clear once the user reaches the cards.,[ARAH] §20 • TRAIN,Branded navigation / commercial investigation,RED FITNESS,Replace,"Cari klub RED FITNESS
+Lihat alamat klub untuk merencanakan kunjungan.",Lihat Klub → /clubs; Lihat Alamat Klub → current directory card or /clubs,Relevant branch names sit beside location data.,Keep verified names and full addresses as text.,Verify per-card destination and addresses.,CLUB,Marketing Lead; Club Operations,Code / Engineering,src/sections/home/home-clean-interfaces.tsx; clubs table,3,3,3,3,3,3,4,5,5,4,5,4,60,91,31
+008,https://www.redfitness.co.id/,WhatsApp and opening hours,P0,"HUBUNGI KAMI
+
+CHAT & BOOK
+
+VIA WHATSAPP.
+
+Tidak perlu ribet. Langsung chat dengan tim kami untuk booking kelas, tanya paket membership, atau jadwalkan sesi personal training — kapan saja.
+
+JAM OPERASIONAL
+
+Senin – Jumat
+
+06.00 – 22.00
+
+Sabtu
+
+07.00 – 21.00
+
+Minggu & Hari Libur
+
+08.00 – 20.00
+RED FITNESS TAMBUN
+Kabupaten Bekasi
+CHAT NOW
+RED FITNESS GREEN PRAMUKA
+Jakarta Pusat
+CHAT NOW
+RED FITNESS CILEUNGSI
+Kabupaten Bogor
+CHAT NOW
+RED FITNESS GRAHA RAYA BINTARO
+Tangerang Selatan
+CHAT NOW
+RED FITNESS CITRA 8
+Jakarta Barat
+CHAT NOW
+RED FITNESS TAMAN PALEM
+Jakarta Barat
+CHAT NOW
+RED FITNESS BOGOR
+Kota Bogor
+CHAT NOW
+RED FITNESS KRAMAT JATI
+Jakarta Timur
+CHAT NOW
+Tim kami biasanya membalas dalam < 5 menit selama jam operasional.",Production rendered text,Mixed UI and potentially unverified hours/response time — A missed response or incorrect hours can cost a visit.,[ARAH] §§19–20 • GUIDE,Branded navigation / commercial investigation,RED FITNESS,Replace,"Hubungi klub lewat WhatsApp
+Pilih klub untuk menanyakan biaya membership atau sesi Personal Training.
+Tanyakan jam buka klub sebelum datang, terutama saat hari libur.",Chat RED FITNESS [nama klub] → current verified branch WhatsApp,Retains localized contact action without unscoped opening hours.,Identifies recipient and subjects; no response SLA on unverified evidence.,"Confirm individual club and holiday hours, booking scope and any response-time claim.","CLUB, PRICE, PT",Marketing Lead; Club Operations; Commercial; PT Lead + Commercial,Code / Engineering,src/sections/home/home-pricing.tsx; club routing,3,4,3,3,2,3,4,5,5,4,5,4,63,91,28
+009,https://www.redfitness.co.id/,Social and closing CTAs,P0,"SOCIAL MEDIA
+
+FOLLOW US ON INSTAGRAM
+DISCOVER MORE
+
+LEVEL UP TODAY
+
+GET STARTED WITH
+
+RED FITNESS.
+EXPLORE MEMBERSHIP
+TRY US FOR FREE",Production rendered text,Generic social CTA and motivation — Final handoff duplicates offers with different wording.,[ARAH] §§19–20 • TRAIN,Branded navigation / commercial investigation,RED FITNESS,Replace,"Mulai dari pilihan membership
+Pilih klub dan tanyakan biaya, akses, serta kelas yang termasuk.
+Kabar dan kegiatan RED FITNESS juga tersedia di Instagram.",Lihat Membership → /membership; Ikuti RED FITNESS di Instagram → current verified account,Prioritizes membership and leaves social as a separate action.,The commercial prompt is meaningful after the reader scans options.,Check final CTA target.,"ACCESS, CLUB",Marketing Lead; Commercial + Club Operations; Club Operations,Code / Engineering,src/sections/home/home-pricing.tsx; home-advertisement.tsx; StickyFreeTrial.tsx,2,3,2,2,3,2,4,5,4,4,4,4,47,85,38
+010,https://www.redfitness.co.id/membership,Hero and inquiry,P0,"MEMBERSHIP
+
+G Y M
+M
+E
+M
+B
+E
+R
+S
+H
+I
+P
+
+Explore RED FITNESS gym membership, group fitness classes and personal training. Choose a nearby club and ask its team about membership options.
+
+ASK ABOUT GYM MEMBERSHIP",Production rendered text,Useful orientation; broad inquiry label — Existing copy supports the real club-led path.,"[ARAH] §§1, 20 • TRAIN",Commercial investigation,biaya membership gym RED FITNESS,Replace,"Membership gym RED FITNESS
+Pilih klub untuk menanyakan biaya awal dan bulanan, akses cabang, serta kelas yang termasuk dalam pilihan membership Anda.",Tanya Membership ke Klub → /clubs?service=membership#club-inquiry,Owns fees and membership terms without presenting unverified prices.,Answers what the conversation covers directly under the page heading.,Confirm inquiry destinations.,"PRICE, ACCESS, CLUB",Marketing Lead; Commercial; Commercial + Club Operations; Club Operations,Marketing CMS,Supabase page_content membership/hero; src/sections/about/about-hero.tsx,4,4,4,4,4,4,5,5,5,4,5,4,80,95,15
+011,https://www.redfitness.co.id/membership,Membership statistics,P0,"25
+
+CLUBS
+
+7
+
+CLASS TYPES
+
+85
+
+CLASSES
+
+7,000
+
+CLASSES PER MONTH
+
+45,000
+
+MEMBERS",Production rendered text,"Conflicting or unscoped numbers — 25 clubs and 45,000 members conflict with the impression created by eight listed clubs and homepage proof.",[CEK] §24 • TRAIN,Commercial investigation,biaya membership gym RED FITNESS,Replace proof strip; Engineering if layout changes,"Yang perlu dicek sebelum memilih membership
+Tanyakan biaya awal dan biaya berikutnya, masa berlaku, cabang yang bisa diakses, dan aturan ikut kelas.",Tanya Membership ke Klub → /clubs?service=membership#club-inquiry,Replaces unscoped totals with plan comparison criteria.,A compact checklist is useful to both readers and extraction systems.,"Verify network/brand, geography, metric definitions and reporting date.","PRICE, ACCESS, PROOF",Marketing Lead; Commercial; Commercial + Club Operations; Marketing + evidence owner,Marketing CMS or records + Code / Engineering,Supabase page_content membership/what; src/sections/about/about-what.tsx,2,1,2,1,1,1,5,5,5,4,5,4,28,95,67
+012,https://www.redfitness.co.id/membership,Join steps,P0,"JOIN US
+
+JOIN ONLINE IN
+3 EASY STEPS.
+01
+GET STARTED
+
+Fill in your details and select your preferred club.
+
+02
+SELECT CLUB ACCESS
+
+Choose a Home Club or add Passport Access to all clubs.
+
+03
+SELECT BRAND ACCESS
+
+Confirm your personal details and make payment.",Production rendered text,Obsolete decision path; unverified named access tiers — Users expecting checkout and payment reach an inquiry instead.,[ARAH] §20 • TRAIN,Commercial investigation,biaya membership gym RED FITNESS,Replace,"Cara menanyakan membership
+1. Pilih klub yang ingin Anda kunjungi.
+2. Tanyakan biaya, masa berlaku, akses cabang, dan kelas yang termasuk.
+3. Konfirmasi ketentuan dan cara mendaftar dengan tim klub.",Tanya Membership ke Klub → /clubs?service=membership#club-inquiry,Matches commercial research and the current inquiry route.,Ordered steps reflect the real handoff and leave registration terms to staff.,Commercial to confirm sales steps and Home Club/Passport/brand access terminology.,"PRICE, ACCESS, CLUB",Marketing Lead; Commercial; Commercial + Club Operations; Club Operations,Marketing CMS,Supabase page_content membership/what; src/sections/about/about-what.tsx,2,3,1,2,2,2,5,5,5,4,5,4,41,95,54
+013,https://www.redfitness.co.id/membership,Group classes entitlement,P0,"ELITE TRAINING
+
+ROCKSTAR-WORTHY
+WORKOUTS.
+
+Our group classes totally rock! Killer workouts. Ultimate training... everything worthy of a rockstar.
+
+UNLIMITED GROUP FITNESS CLASSES
+
+UNLIMITED HIIT CLASSES
+
+UNLIMITED MIND AND BODY SESSIONS
+
+UNLIMITED CYCLING EXPERIENCES
+
+VIEW GROUP CLASS TIMETABLES",Production rendered text,Rockstar voice and unlimited access claims — Creates expectations about reservations and entitlements.,[ARAH] §5 • CONNECT; [CEK] §24,Commercial investigation,biaya membership gym RED FITNESS,Replace,"Akses kelas grup
+Lihat jadwal kelas di klub pilihan Anda. Sebutkan kelas yang ingin diikuti saat menanyakan akses membership dan cara reservasi.",Lihat Jadwal Kelas → /timetable,Uses class context without taking over the Classes target.,"Differentiates schedule, member eligibility and reservation.","Confirm classes, caps, club access and reservation rules.","ACCESS, CLASS",Marketing Lead; Commercial + Club Operations; GX Operations,Marketing CMS,Supabase page_content membership/vision; src/sections/about/about-vision.tsx,2,3,1,1,2,2,4,5,5,4,5,4,38,91,53
+014,https://www.redfitness.co.id/membership,Personal training cross-sell,P0,"PERSONAL TRAINING
+
+CRUSH THOSE
+GOALS.
+
+Ready for a fresh twist to your routine? Make it personal with our StarMakers Personal Training Packages.
+
+Your road to greatness includes a personalized plan tailored to your goals, strengths and style.
+
+Get motivating feedback and supercharged, supervised workouts for maximum results and total fun.
+
+EXPLORE PERSONAL TRAINING",Production rendered text,Legacy branding and results language — Blurs gym membership and separate PT options.,"[ARAH] §§1, 5 • GUIDE",Commercial investigation,biaya membership gym RED FITNESS,Replace,"Ingin latihan dengan personal trainer?
+Kenali cara membahas tujuan, menyiapkan asesmen awal, dan menanyakan pilihan sesi Personal Training.",Kenali Personal Training → /personal-training,Useful bridge to the dedicated PT service page.,Clarifies coaching versus the membership decision.,Check if PT is included or billed separately before adding package detail.,"PT, ACCESS",Marketing Lead; PT Lead + Commercial; Commercial + Club Operations,Marketing CMS,Supabase page_content membership/team; src/sections/about/about-team.tsx,2,3,2,2,2,2,4,5,4,4,4,4,45,85,40
+015,https://www.redfitness.co.id/personal-training,Hero and inquiry,P0,"PERSONAL TRAINING
+
+PERSONAL
+TRAINING
+
+Work with a personal trainer on a plan tailored to your fitness goals. Learn how assessments and coaching work, then contact your preferred RED FITNESS club about sessions.
+
+SEE PERSONAL TRAINING INQUIRY OPTIONS",Production rendered text,Functional hero; verbose button — Visitors can find coaching information and a route to a club.,"[ARAH] §§1, 5, 20 • GUIDE",Commercial investigation,Personal Training RED FITNESS,Replace,"Personal Training RED FITNESS
+Bicarakan tujuan dan pengalaman latihan Anda dengan personal trainer. Pelajari apa yang bisa Anda tanyakan tentang asesmen awal dan sesi latihan di klub pilihan Anda.",Tanya Personal Training → #pt-inquiry-options,Distinct coaching target and a concrete first-session question.,Answers what to discuss before sending users to a club.,Check anchors and click targets.,"PT, CLUB",Marketing Lead; PT Lead + Commercial; Club Operations,Marketing CMS,Supabase page_content contact/hero; src/sections/contact/contact-hero.tsx,4,4,4,4,4,4,5,5,5,4,5,4,80,95,15
+016,https://www.redfitness.co.id/personal-training,Coaching and credentials,P0,"EXPERTISE
+
+DID YOU
+KNOW?
+
+Our StarMaker Instructors' strength? They're all certified trainers. Just so they can help you crush your goals.
+
+YOU'LL GET
+
+Tailormade fitness plan to match your goals.
+
+Personal feedback to keep you motivated while you get supervised & fun sessions.
+
+STANDARD
+
+COMMITTED
+TO QUALITY.
+
+All our Certified Fitness Coaches are required to complete a vigorous foundation training program spanning 3 to 12 months. Our coaches are required to pass all exams before being allowed to train our clients.",Production rendered text,Legacy brand; certification and 3–12 month training assertions — Users cannot evaluate qualifications from generic badges or unsupported specifics.,[SUMBER] §8; [ARAH] §5 • GUIDE,Commercial investigation,Personal Training RED FITNESS,Replace,"Pendampingan latihan dengan personal trainer
+Ceritakan tujuan dan pengalaman latihan Anda. Tanyakan bagaimana trainer menyusun rencana latihan dan memberi masukan selama sesi.",Tanya Personal Training → /clubs?service=personalTraining#club-inquiry,Specific support signals PT intent without legacy brand terminology.,Defines coaching mechanics; credentials stay outside draft until verified.,"Verify certifiers, scope, training duration and assessment requirements.",PT,Marketing Lead; PT Lead + Commercial,Marketing CMS,Supabase page_content contact/fact; src/sections/contact/fact.tsx,2,3,2,2,2,2,4,5,4,4,4,4,45,85,40
+017,https://www.redfitness.co.id/personal-training,Five coaching pillars,P1,"FOUNDATION
+
+OUR COACHES
+PRACTICE THE
+5 KEY PILLARS.
+POSTURE
+
+Correcting your posture will reduce stress and strain on your body. You’ll stand taller and feel less fatigue.
+
+MOBILITY
+
+Good mobility allows your body to move the way it was designed – pain free and with a good range of motion.
+
+CORE
+
+Your core is part of almost every move you make. Strong core muscles act as a stabilizer, making moving safer.
+
+STRENGTH
+
+Strength training helps you develop strong bones, manage weight and help you do everyday activities better.
+
+CARDIO
+
+Improving your cardio will strengthen your stamina and endurance so you can work harder for long and burn more calories.",Production rendered text,Health outcomes presented with certainty — Pain-free movement claims could be read as a promise.,[ARAH] §5 • GUIDE,Commercial investigation,Personal Training RED FITNESS,Replace,"Fokus latihan yang bisa dibahas
+Ceritakan gerakan yang ingin Anda pelajari. Tanyakan pada trainer bagaimana sesi dapat mencakup mobilitas, kontrol gerak, kekuatan, atau kardio sesuai kebutuhan Anda.",No additional CTA,Keeps PT discussion on coaching.,Lists discussion topics without guaranteed outcomes.,PT lead review of assessment and benefit claims.,PT,Marketing Lead; PT Lead + Commercial,Marketing CMS,Supabase page_content contact/fact; src/sections/contact/fact.tsx,3,3,3,2,2,2,4,4,4,4,4,4,53,80,27
+018,https://www.redfitness.co.id/personal-training,App and tracking,P1,"DIGITAL EXPERIENCE
+
+LEVEL UP WITH
+MY TRAINER FEATURE.
+STAR CHOICES
+
+Get started with the pre-exercise questionnaire. Clue in your personal trainer on your habits and goals.
+
+CUSTOM MADE
+
+Swag! A personalized workout plan by your personal trainer, delivered straight to your app.
+
+KNOW IT TO ROCK IT
+
+Hit check-in to unlock and access the details on your fitness and posture. Transform your form now.
+
+CHECK ON PROGRESS
+
+Progress motivates! Track your journey with regular reports to keep you pushing those limits.
+
+BRAGGING RIGHTS
+
+Every session is a story to share. Chart those wins and share those glories with your squad.",Production rendered text,Slang; My Trainer/MyCoach naming and features — Advertises features or workflows that may be unavailable.,[ARAH] §5 • GUIDE; [CEK] §24,Commercial investigation,Personal Training RED FITNESS,Replace,"Cara meninjau progres latihan
+Tanyakan cara trainer mencatat sesi, meninjau latihan, dan menyesuaikan rencana saat kebutuhan Anda berubah.",No additional CTA,Keeps progress tracking tied to PT rather than an unverified app query.,Explains an observable coaching conversation without promising a tool.,"Confirm app name, availability, features, reporting and consent.",PT,Marketing Lead; PT Lead + Commercial,Marketing CMS,Supabase page_content contact/fact; src/sections/contact/fact.tsx,2,2,1,2,2,2,4,4,4,4,4,4,36,80,44
+019,https://www.redfitness.co.id/personal-training,Package comparison,P0,"COMPARE PLANS
+
+CHOOSE YOUR
+PERSONAL TRAINER.
+BENEFITS	VALUE	ROCKSTAR	PT 100
+Postural & Dynamic Movement Assessment			
+Nutrition Consultation			
+Full session with fitness pro with personalized fitness program			
+Choose up to 3 Personal Trainers under 1 package			
+Customized session 30/60/90 minutes			
+PT Buddy eligibility at anytime** Train with a friend			
+Virtual PT			
+1:1 Pilates***			
+1:1 Group Fitness Exercise***			
+Unlimited GX class access*			
+Free membership dues			
+SEE PERSONAL TRAINING INQUIRY OPTIONS",Production rendered text,Opaque tiers and conditions; footnote markers — Package terms may be interpreted as inclusions without exceptions.,[ARAH] §20 • GUIDE; [CEK] §24,Commercial investigation,Personal Training RED FITNESS,Replace comparison until package terms are verified,"Tanyakan pilihan sesi Personal Training
+Sebelum memilih, cek durasi dan jumlah sesi, biaya, ketersediaan trainer, dan ketentuan perubahan jadwal. Minta rincian dari klub yang Anda pilih.",Tanya Personal Training → /clubs?service=personalTraining#club-inquiry,Helps package comparison without implied current tier names.,Provides comparable attributes and one source for the answers.,"Verify every tier, inclusion, marked footnote and accessibility of visual checks.","PT, PRICE",Marketing Lead; PT Lead + Commercial; Commercial,Marketing CMS or records + Code / Engineering,Supabase page_content contact/comparation; src/sections/contact/comparation.tsx,2,3,1,1,2,2,4,5,5,4,5,4,38,91,53
+020,https://www.redfitness.co.id/personal-training,Assessment and WhatsApp,P0,"THE PROCESS
+
+WE MAKE YOUR GOAL
+OUR JOB.
+
+Your all-access to upping your fitness game. Dedicated, professional trainers to help you rock your journey.
+
+01
+ASSESSMENTS
+Get assessed with our exclusive tests.
+02
+PREP FOR PEP
+Your trainer crafts a custom regime.
+03
+TRAIN HARD
+Execute your plan with expert guidance.
+Ask a Club About Personal Training
+
+Choose a RED FITNESS club and ask about trainer availability or what to expect at your first assessment.
+
+Ask About Personal Training",Production rendered text,Slang in process; useful inquiry handoff — Visitors need to know what happens before the first paid session.,"[ARAH] §§5, 20 • GUIDE",Commercial investigation,Personal Training RED FITNESS,Replace,"Sebelum sesi pertama
+1. Siapkan tujuan dan riwayat latihan Anda.
+2. Tanyakan apa yang diperiksa saat asesmen awal.
+3. Bahas rencana latihan, pilihan waktu, dan langkah berikutnya dengan trainer.",Tanya Personal Training → /clubs?service=personalTraining#club-inquiry,First-session questions support PT intent and the related preparation guide.,Ordered preparation steps avoid promising a specific test or session price.,"Confirm assessment sequence, charges and club availability.","PT, CLUB",Marketing Lead; PT Lead + Commercial; Club Operations,Marketing CMS or records + Code / Engineering,src/sections/contact/comparation.tsx; src/pages/contact-us.tsx,3,4,3,3,3,3,5,5,5,4,5,4,65,95,30
+021,https://www.redfitness.co.id/personal-training,Benefits and FAQ,P1,"JOIN THE PROGRAM
+
+PERSONAL TRAINING
+MADE FOR YOU.
+
+Crush those goals with our experts. We don't do average. It's a custom, results-driven training vibe tailored specifically for your body and ambitions.
+
+YOU'LL ENJOY
+
+SAVE UP AND OWN YOUR FITNESS JOURNEY!
+
+CERTIFIED COACHES ON YOUR SCHEDULE, YOUR STYLE.
+
+PERSONALIZED PLANS.
+
+EPIC ASSESSMENTS.
+
+MYCOACH TRACKING.
+
+PLUS PRO TIPS ON NUTRITION.
+
+GET ANSWERS
+
+FREQUENTLY ASKED
+QUESTIONS.
+CERTIFIED FITNESS COACHES: THE BENEFITS
+DEFINING GOALS WITH CERTIFIED FITNESS COACHES
+HOW ARE FITNESS LEVELS ACCESSED?
+ADAPTING WORKOUTS TO FIT CRAZY SCHEDULES",Production rendered text,Generic hype; FAQ typo and loaded questions — Hides useful readiness and scheduling answers.,"[ARAH] §§5, 20 • GUIDE",Commercial investigation,Personal Training RED FITNESS,Replace,"Pertanyaan sebelum memulai Personal Training
+Apa yang perlu saya siapkan untuk asesmen awal?
+Bagaimana cara mengecek jadwal personal trainer?
+Apa saja yang perlu saya tanyakan sebelum memilih paket?",Tanya Personal Training → #pt-inquiry-options,Collects actual decision questions without adding unrelated FAQs.,Pair each question with the direct answers in row 074 or verified updates.,"Confirm assessment, nutrition scope, scheduling and digital tracking.","PT, PRICE",Marketing Lead; PT Lead + Commercial; Commercial,Marketing CMS,Supabase page_content contact/form; src/sections/contact/contact-form.tsx,2,2,2,2,1,2,4,5,4,4,4,4,38,85,47
+022,https://www.redfitness.co.id/clubs,Hero and inquiry selector,P1,"CLUB FINDER
+
+FIND A GYM
+
+NEAR YOU
+
+Explore RED FITNESS clubs in Jakarta, Bogor, Bekasi and South Tangerang. Find a branch address or contact a club about the service you’re interested in.
+
+BROWSE CLUB LOCATIONS
+Hubungi Klub via WhatsApp
+Pilih layanan
+​
+Pilih layanan
+Pilih klub
+​
+Pilih klub",Production rendered text,Useful local discovery; abrupt language switch — A clear service and club selector reduces misrouting.,[ARAH] §§19–20 • TRAIN + GUIDE,Local,gym RED FITNESS terdekat,Replace,"Cari klub RED FITNESS
+Cari klub berdasarkan nama, kota, atau alamat. Untuk bertanya lewat WhatsApp, pilih layanan terlebih dahulu, lalu pilih klub.
+Pilih layanan · Pilih klub",Hubungi Klub via WhatsApp → service and club selector #club-inquiry; then selected club WhatsApp,Local finder owns club discovery.,Explains control order and recipient.,Check all service-specific WhatsApp destinations.,"CLUB, APEX",Marketing Lead; Club Operations; Operations for roster; GM for service promises only,Marketing CMS or records + Code / Engineering,Supabase page_content clubs/hero; src/sections/clubs/club-whatsapp-inquiry.tsx,4,4,4,4,3,4,5,5,5,4,5,4,78,95,17
+023,https://www.redfitness.co.id/clubs,Directory search,P1,"OUR LOCATIONS
+
+GYM LOCATIONS
+
+Search by club, city or address. Compare gym membership, personal training and Pilates Performer, then ask your preferred club about availability.
+
+​
+​",Production rendered text,Availability and comparison phrasing — Visitors can shortlist clubs but may expect comparisons that are not present.,[ARAH] §20 • TRAIN,Local,gym RED FITNESS terdekat,Replace,"Alamat dan layanan klub
+Cari berdasarkan nama klub, kota, atau alamat. Lihat layanan yang bisa Anda tanyakan di kartu setiap klub.",Cari Klub → current directory search,Retains local entity/address discovery.,Accurately describes searchable attributes and service-inquiry labels.,Check whether search has a visible label and useful empty state.,CLUB,Marketing Lead; Club Operations,Code / Engineering,src/sections/clubs/clubs-list.tsx,4,4,4,4,3,4,4,5,5,4,5,4,78,91,13
+024,https://www.redfitness.co.id/clubs,RED FITNESS BOGOR,P1,"KOTA BOGOR
+RED FITNESS BOGOR
+Super Indo Pajajaran, Jl. Raya Pajajaran No.7a, RT.04/RW.11, Baranangsiang, Kec. Bogor Timur, Kota Bogor, Jawa Barat 16143
+
+Inquire about Membership · Personal Training
+
+Search address on Google Maps",Production rendered text,Useful facts; keep service inquiry qualification — Supports local evaluation and trip planning.,[SUMBER] §7; [ARAH] §§19–20 • TRAIN + GUIDE,Local,gym RED FITNESS terdekat,Preserve verified place facts; localize labels,"KOTA BOGOR
+RED FITNESS BOGOR
+Super Indo Pajajaran, Jl. Raya Pajajaran No.7a, RT.04/RW.11, Baranangsiang, Kec. Bogor Timur, Kota Bogor, Jawa Barat 16143
+Layanan yang bisa ditanyakan: Membership, Personal Training.
+Cari Alamat di Google Maps",Cari Alamat di Google Maps → current verified map search; Hubungi Klub via WhatsApp → #club-inquiry,Keeps official club name and address associated with local intent.,Shows service inquiry scope beside the address; published offer needs roster confirmation.,"Check address, service eligibility and Maps pin.","CLUB, APEX",Marketing Lead; Club Operations; Operations for roster; GM for service promises only,Marketing CMS or records + Code / Engineering,src/sections/clubs/clubs-list.tsx; clubs table,4,5,4,4,4,3,4,5,5,4,5,4,83,91,8
+025,https://www.redfitness.co.id/clubs,RED FITNESS KRAMAT JATI,P1,"JAKARTA TIMUR
+RED FITNESS KRAMAT JATI
+Lippo Plaza Kramat Jati, Jl. Raya Jakarta-Bogor Km 19, RT.14/RW.6, Kramat Jati, Kec. Kramat Jati, Kota Jakarta Timur, DKI Jakarta 13510
+
+Inquire about Membership · Personal Training
+
+Search address on Google Maps",Production rendered text,Useful facts; keep service inquiry qualification — Supports local evaluation and trip planning.,[SUMBER] §7; [ARAH] §§19–20 • TRAIN + GUIDE,Local,gym RED FITNESS terdekat,Preserve verified place facts; localize labels,"JAKARTA TIMUR
+RED FITNESS KRAMAT JATI
+Lippo Plaza Kramat Jati, Jl. Raya Jakarta-Bogor Km 19, RT.14/RW.6, Kramat Jati, Kec. Kramat Jati, Kota Jakarta Timur, DKI Jakarta 13510
+Layanan yang bisa ditanyakan: Membership, Personal Training.
+Cari Alamat di Google Maps",Cari Alamat di Google Maps → current verified map search; Hubungi Klub via WhatsApp → #club-inquiry,Keeps official club name and address associated with local intent.,Shows service inquiry scope beside the address; published offer needs roster confirmation.,"Check address, service eligibility and Maps pin.","CLUB, APEX",Marketing Lead; Club Operations; Operations for roster; GM for service promises only,Marketing CMS or records + Code / Engineering,src/sections/clubs/clubs-list.tsx; clubs table,4,5,4,4,4,3,4,5,5,4,5,4,83,91,8
+026,https://www.redfitness.co.id/clubs,RED FITNESS CILEUNGSI,P1,"KABUPATEN BOGOR
+RED FITNESS CILEUNGSI
+Metropolitan Mall Cileungsi, Jl. Kota Taman Metropolitan, Cileungsi Kidul, Kec. Cileungsi, Kabupaten Bogor, Jawa Barat 16820
+
+Inquire about Membership · Personal Training · Pilates Performer
+
+Search address on Google Maps",Production rendered text,Useful facts; keep service inquiry qualification — Supports local evaluation and trip planning.,[SUMBER] §7; [ARAH] §§19–20 • TRAIN + GUIDE,Local,gym RED FITNESS terdekat,Preserve verified place facts; localize labels,"KABUPATEN BOGOR
+RED FITNESS CILEUNGSI
+Metropolitan Mall Cileungsi, Jl. Kota Taman Metropolitan, Cileungsi Kidul, Kec. Cileungsi, Kabupaten Bogor, Jawa Barat 16820
+Layanan yang bisa ditanyakan: Membership, Personal Training, dan Pilates Performer.
+Cari Alamat di Google Maps",Cari Alamat di Google Maps → current verified map search; Hubungi Klub via WhatsApp → #club-inquiry,Keeps official club name and address associated with local intent.,Shows service inquiry scope beside the address; published offer needs roster confirmation.,"Check address, service eligibility and Maps pin.","CLUB, APEX, PILATES",Marketing Lead; Club Operations; Operations for roster; GM for service promises only; Pilates Product + qualified reviewer,Marketing CMS or records + Code / Engineering,src/sections/clubs/clubs-list.tsx; clubs table,4,5,4,4,4,3,4,5,5,4,5,4,83,91,8
+027,https://www.redfitness.co.id/clubs,RED FITNESS TAMAN PALEM,P1,"JAKARTA BARAT
+RED FITNESS TAMAN PALEM
+Superindo Building, Jl. Permata Taman Palem, Pegadungan, Kec. Kalideres, Kota Jakarta Barat, DKI Jakarta 11830
+
+Inquire about Membership · Personal Training
+
+Search address on Google Maps",Production rendered text,Useful facts; keep service inquiry qualification — Supports local evaluation and trip planning.,[SUMBER] §7; [ARAH] §§19–20 • TRAIN + GUIDE,Local,gym RED FITNESS terdekat,Preserve verified place facts; localize labels,"JAKARTA BARAT
+RED FITNESS TAMAN PALEM
+Superindo Building, Jl. Permata Taman Palem, Pegadungan, Kec. Kalideres, Kota Jakarta Barat, DKI Jakarta 11830
+Layanan yang bisa ditanyakan: Membership, Personal Training.
+Cari Alamat di Google Maps",Cari Alamat di Google Maps → current verified map search; Hubungi Klub via WhatsApp → #club-inquiry,Keeps official club name and address associated with local intent.,Shows service inquiry scope beside the address; published offer needs roster confirmation.,"Check address, service eligibility and Maps pin.","CLUB, APEX",Marketing Lead; Club Operations; Operations for roster; GM for service promises only,Marketing CMS or records + Code / Engineering,src/sections/clubs/clubs-list.tsx; clubs table,4,5,4,4,4,3,4,5,5,4,5,4,83,91,8
+028,https://www.redfitness.co.id/clubs,RED FITNESS GRAHA RAYA BINTARO,P1,"TANGERANG SELATAN
+RED FITNESS GRAHA RAYA BINTARO
+Transmart Graha Raya, Jl. Boulevard Graha Raya, Paku Jaya, Kec. Serpong Utara, Kota Tangerang Selatan, Banten 15324
+
+Inquire about Membership · Personal Training · Pilates Performer
+
+Search address on Google Maps",Production rendered text,Useful facts; keep service inquiry qualification — Supports local evaluation and trip planning.,[SUMBER] §7; [ARAH] §§19–20 • TRAIN + GUIDE,Local,gym RED FITNESS terdekat,Preserve verified place facts; localize labels,"TANGERANG SELATAN
+RED FITNESS GRAHA RAYA BINTARO
+Transmart Graha Raya, Jl. Boulevard Graha Raya, Paku Jaya, Kec. Serpong Utara, Kota Tangerang Selatan, Banten 15324
+Layanan yang bisa ditanyakan: Membership, Personal Training, dan Pilates Performer.
+Cari Alamat di Google Maps",Cari Alamat di Google Maps → current verified map search; Hubungi Klub via WhatsApp → #club-inquiry,Keeps official club name and address associated with local intent.,Shows service inquiry scope beside the address; published offer needs roster confirmation.,"Check address, service eligibility and Maps pin.","CLUB, APEX, PILATES",Marketing Lead; Club Operations; Operations for roster; GM for service promises only; Pilates Product + qualified reviewer,Marketing CMS or records + Code / Engineering,src/sections/clubs/clubs-list.tsx; clubs table,4,5,4,4,4,3,4,5,5,4,5,4,83,91,8
+029,https://www.redfitness.co.id/clubs,RED FITNESS TAMBUN,P1,"KABUPATEN BEKASI
+RED FITNESS TAMBUN
+Metland Tambun, Jl. Sultan Hasanudin, Lantai 2 Blk. A, Tambun, Kec. Tambun Selatan, Kabupaten Bekasi, Jawa Barat 17510
+
+Inquire about Membership · Personal Training
+
+Search address on Google Maps",Production rendered text,Useful facts; keep service inquiry qualification — Supports local evaluation and trip planning.,[SUMBER] §7; [ARAH] §§19–20 • TRAIN + GUIDE,Local,gym RED FITNESS terdekat,Preserve verified place facts; localize labels,"KABUPATEN BEKASI
+RED FITNESS TAMBUN
+Metland Tambun, Jl. Sultan Hasanudin, Lantai 2 Blk. A, Tambun, Kec. Tambun Selatan, Kabupaten Bekasi, Jawa Barat 17510
+Layanan yang bisa ditanyakan: Membership, Personal Training.
+Cari Alamat di Google Maps",Cari Alamat di Google Maps → current verified map search; Hubungi Klub via WhatsApp → #club-inquiry,Keeps official club name and address associated with local intent.,Shows service inquiry scope beside the address; published offer needs roster confirmation.,"Check address, service eligibility and Maps pin.","CLUB, APEX",Marketing Lead; Club Operations; Operations for roster; GM for service promises only,Marketing CMS or records + Code / Engineering,src/sections/clubs/clubs-list.tsx; clubs table,4,5,4,4,4,3,4,5,5,4,5,4,83,91,8
+030,https://www.redfitness.co.id/clubs,RED FITNESS CITRA 8,P1,"JAKARTA BARAT
+RED FITNESS CITRA 8
+Citra Garden 8, Area Aerobliss, Pegadungan, Kec. Kalideres, DKI Jakarta 11830
+
+Inquire about Membership · Personal Training · Pilates Performer
+
+Search address on Google Maps",Production rendered text,Useful facts; keep service inquiry qualification — Supports local evaluation and trip planning.,[SUMBER] §7; [ARAH] §§19–20 • TRAIN + GUIDE,Local,gym RED FITNESS terdekat,Preserve verified place facts; localize labels,"JAKARTA BARAT
+RED FITNESS CITRA 8
+Citra Garden 8, Area Aerobliss, Pegadungan, Kec. Kalideres, DKI Jakarta 11830
+Layanan yang bisa ditanyakan: Membership, Personal Training, dan Pilates Performer.
+Cari Alamat di Google Maps",Cari Alamat di Google Maps → current verified map search; Hubungi Klub via WhatsApp → #club-inquiry,Keeps official club name and address associated with local intent.,Shows service inquiry scope beside the address; published offer needs roster confirmation.,"Check address, service eligibility and Maps pin.","CLUB, APEX, PILATES",Marketing Lead; Club Operations; Operations for roster; GM for service promises only; Pilates Product + qualified reviewer,Marketing CMS or records + Code / Engineering,src/sections/clubs/clubs-list.tsx; clubs table,4,5,4,4,4,3,4,5,5,4,5,4,83,91,8
+031,https://www.redfitness.co.id/clubs,RED FITNESS GREEN PRAMUKA,P1,"JAKARTA PUSAT
+RED FITNESS GREEN PRAMUKA
+Green Pramuka Square Mall, Jl. Rw. Jaya No.49, Rawasari, Kec. Cempaka Putih, Kota Jakarta Pusat, DKI Jakarta 10570
+
+Inquire about Membership · Personal Training · Pilates Performer
+
+Search address on Google Maps",Production rendered text,Useful facts; keep service inquiry qualification — Supports local evaluation and trip planning.,[SUMBER] §7; [ARAH] §§19–20 • TRAIN + GUIDE,Local,gym RED FITNESS terdekat,Preserve verified place facts; localize labels,"JAKARTA PUSAT
+RED FITNESS GREEN PRAMUKA
+Green Pramuka Square Mall, Jl. Rw. Jaya No.49, Rawasari, Kec. Cempaka Putih, Kota Jakarta Pusat, DKI Jakarta 10570
+Layanan yang bisa ditanyakan: Membership, Personal Training, dan Pilates Performer.
+Cari Alamat di Google Maps",Cari Alamat di Google Maps → current verified map search; Hubungi Klub via WhatsApp → #club-inquiry,Keeps official club name and address associated with local intent.,Shows service inquiry scope beside the address; published offer needs roster confirmation.,"Check address, service eligibility and Maps pin.","CLUB, APEX, PILATES",Marketing Lead; Club Operations; Operations for roster; GM for service promises only; Pilates Product + qualified reviewer,Marketing CMS or records + Code / Engineering,src/sections/clubs/clubs-list.tsx; clubs table,4,5,4,4,4,3,4,5,5,4,5,4,83,91,8
+032,https://www.redfitness.co.id/classes,Class hero volume claim,P1,"ENDLESS OPTIONS
+
+7,700 CLASSES
+
+EVERY MONTH.
+
+Your toughest decision will be which of the 7,700 group fitness classes to try next.
+
+EXPLORE CLASSES",Production rendered text,Conflicting count and empty breadth claim — Highlights volume instead of finding a suitable class.,[ARAH] §5 • CONNECT; [CEK] §24,Commercial investigation / informational,kelas gym RED FITNESS,Replace,"Kelas grup RED FITNESS
+Cari kelas berdasarkan jenis latihan, lalu lihat jadwal di klub yang ingin Anda kunjungi.",Jelajahi Kelas → catalog section on /classes; Lihat Jadwal Kelas → /timetable,Owns class-type discovery and passes schedule intent to the timetable.,Explains how the class list and timetable differ.,"Verify 7,700 vs membership page 7,000 monthly classes.","CLASS, PROOF",Marketing Lead; GX Operations; Marketing + evidence owner,Marketing CMS,Supabase page_content classes/hero; src/sections/classes/classes-hero.tsx,2,2,2,1,2,2,4,5,5,4,5,4,37,91,54
+033,https://www.redfitness.co.id/classes,Signature classes,P1,"ELITE PROGRAMS
+
+SIGNATURE CLASSES.
+
+Experience our signature classes, designed to get you training like a star.
+
+CLASS 01
+DNA FLAVOR
+CLASS 02
+DNA MASK
+CLASS 03
+DNA INSANITY
+CLASS 04
+SALTAR
+CLASS 06
+DNA CORE
+EXPLORE ALL CLASSES",Production rendered text,Program names lack explanation; celebrity filler — Users cannot tell how signature classes differ.,[ARAH] §5 • CONNECT,Commercial investigation / informational,kelas gym RED FITNESS,Replace,"Kelas signature RED FITNESS
+Lihat nama dan jenis latihan yang tercantum. Untuk mengetahui kapan sebuah kelas tersedia, cek jadwal klub pilihan Anda.",Lihat Jadwal Kelas → /timetable,Preserves verified program names for branded class discovery.,Pairs program list with the availability source; add approved format descriptions.,"Verify each class name, details and navigation.",CLASS,Marketing Lead; GX Operations,Marketing CMS,Supabase page_content classes/signature; src/sections/classes/classes-signature.tsx,2,3,2,2,2,2,4,4,5,4,4,4,45,84,39
+034,https://www.redfitness.co.id/classes,Class catalog and card labels,P1,"DISCOVER
+
+EXPLORE
+ALL CLASSES.
+​
+​
+ALL
+CARDIO
+MIND AND BODY
+DANCE
+STRENGTH
+CARDIO | 60MINS
+AERO STEP
+
+VIEW DETAIL
+
+CARDIO | 60MINS
+AEROBIC
+
+VIEW DETAIL
+
+CARDIO | 60MINS
+AEROBOXING
+
+VIEW DETAIL
+
+MIND AND BODY | 60MINS
+BASIC YOGA
+
+VIEW DETAIL
+
+DANCE | 60MINS
+BELLY DANCE
+
+VIEW DETAIL
+
+DANCE | 60MINS
+BOLLY X
+
+VIEW DETAIL
+
+STRENGTH & MARTIAL ARTS | 60MINS
+BOXING DRILL
+
+VIEW DETAIL
+
+STRENGTH & MARTIAL ARTS | 60MINS
+BOXING PAD
+
+VIEW DETAIL
+
+1
+2
+3
+4
+5",Production rendered text,Generic repeated CTA; initial view is only part of catalog — Useful filters and duration are good decision inputs.,[ARAH] §20 • CONNECT,Commercial investigation / informational,kelas gym RED FITNESS,Replace,"Cari kelas grup
+Gunakan jenis latihan untuk menyaring pilihan. Lihat nama, kategori, dan durasi setiap kelas.
+Cari nama kelas · Semua jenis",Lihat Jadwal Kelas → /timetable; use Lihat Detail [nama kelas] only when a real detail opens,Supports class-format searches on the catalog.,Card template associates each title with type and duration.,Confirm catalog detail mapping and category taxonomy.,CLASS,Marketing Lead; GX Operations,Code / Engineering,src/sections/classes/classes-explore.tsx; classes table,3,4,3,3,3,3,4,5,5,4,5,4,65,91,26
+035,https://www.redfitness.co.id/classes,Timetable handoff,P1,"SCHEDULE
+
+CLASS TIMES OF
+
+
+Book our classes up to 6 days before they started.
+
+VIEW TIMETABLE",Production rendered text,Incomplete headline; advance booking rule and grammar — Visitors could assume reservations can be made directly online.,[ARAH] §§19–20 • CONNECT,Commercial investigation / informational,kelas gym RED FITNESS,Replace,"Jadwal kelas per klub
+Pilih klub dan hari untuk melihat kelas yang dijadwalkan. Jika ingin ikut, tanyakan cara reservasi ke klub.",Lihat Jadwal Kelas → /timetable,"Keeps schedule language as a handoff, with timetable as primary target.",Separates browsing from reserving and omits unverified advance-window rules.,Confirm six-day rule and club exceptions.,"CLASS, CLUB",Marketing Lead; GX Operations; Club Operations,Marketing CMS,Supabase page_content classes/time; src/sections/classes/classes-time.tsx,2,2,2,1,2,2,4,5,5,4,5,4,37,91,54
+036,https://www.redfitness.co.id/timetable,Club/day selector and slots,P1,"WEEKLY PLANNER
+
+CLASS
+SCHEDULE.
+SELECT CLUB
+RED FITNESS BOGOR
+SELECT CLUB
+SENIN
+VIEW
+SELASA
+VIEW
+RABU
+VIEW
+KAMIS
+VIEW
+JUMAT
+VIEW
+SABTU
+VIEW
+MINGGU
+VIEW
+
+MIND AND BODY
+
+STRENGTH & MARTIAL ARTS
+
+CARDIO & HIIT
+
+DANCE
+
+GENERAL FITNESS
+
+MORNING (CLASSES BEFORE 12:00PM)
+
+No classes scheduled for this time slot.
+
+AFTERNOON (12:00PM - 04:00PM)
+
+No classes scheduled for this time slot.
+
+EVENING (CLASSES FROM 04:00PM)
+
+MIND AND BODY
+
+YOGA
+18:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH MINI
+
+DANCE
+
+URBAN DANCE
+19:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH MINI",Production rendered text,Mixed languages and time conventions; repeated empty states — Scanning and choosing a class take more effort than needed.,[ARAH] §20 • CONNECT,Transactional planning / local,jadwal kelas RED FITNESS,Replace,"Jadwal kelas RED FITNESS
+Pilih klub dan hari untuk melihat jam, durasi, dan nama instruktur yang tercantum.
+Pilih klub · Pilih hari
+Pagi (sebelum 12.00) · Siang (12.00–15.59) · Sore dan malam (mulai 16.00)
+Belum ada kelas pada rentang waktu ini.",Pilih Klub dan Hari → existing timetable controls,Owns jadwal kelas plus actual local club context.,"Clarifies filters, time grouping and the scoped empty state.","Confirm interval boundaries, schedule freshness and timezone.","CLASS, CLUB",Marketing Lead; GX Operations; Club Operations,Marketing CMS or records + Code / Engineering,src/sections/timetable/timetable-section.tsx; clubs/schedules/classes tables,3,4,4,3,3,3,5,5,5,4,5,4,69,95,26
+037,https://www.redfitness.co.id/classes,Free Trial promo,P0,"TRIAL ACCESS
+
+TRY US FOR
+FREE.
+
+Get an exclusive FREE TRIAL experience. No strings attached.
+
+TRY NOW",Production rendered text,Inert button and unclear offer — Promotional copy sends visitors to a dead end.,[ARAH] §20 • TRAIN; [CEK] §24,Transactional,Free Trial RED FITNESS,Conditional draft; hide if no approved offer or working target,"Ajukan Free Trial RED FITNESS
+Isi formulir untuk mengajukan kunjungan trial. Periksa ketentuan yang tercantum sebelum mengirim.",Ajukan Free Trial → existing verified trial panel or homepage form after gate; otherwise hide card,"Secondary trial handoff, with eligibility stated at the conversion surface.",One offer definition and a request-level action across all promos.,"Verify the CTA works, offer scope and permitted use of “free.”","TRIAL, LINK",Marketing Lead; Commercial + Club Operations; Engineering,Marketing CMS or records + Code / Engineering,Supabase page_content classes/time; src/sections/classes/classes-time.tsx,2,2,1,1,1,1,4,5,4,4,4,4,29,85,56
+038,https://www.redfitness.co.id/classes,Corporate promo,P0,"B2B SOLUTIONS
+
+CORPORATE
+DEAL.
+
+Elevate your team's performance with our tailored corporate memberships.
+
+CHECK OUT NOW",Production rendered text,Inert CTA and unconfirmed B2B promise — A procurement lead cannot contact the team or request a proposal here.,[ARAH] §19; [CEK] §24 • Commercial,Commercial investigation (conditional),membership gym perusahaan,Conditional draft; hide until Commercial approves offer and intake,"Membership perusahaan
+Hubungi tim RED FITNESS untuk menanyakan pilihan keanggotaan bagi karyawan dan klub yang dapat dipertimbangkan.",Tanyakan Membership Perusahaan → staffed corporate intake after approval; otherwise hide card,Secondary B2B mention; no competing primary page target.,"Names audience and inquiry; no implication of a guaranteed proposal, discount or coverage.","Confirm owner, scope, eligibility, service area, destination and response process.","B2B, LINK",Marketing Lead; Commercial; Engineering,Marketing CMS or records + Code / Engineering,Supabase page_content classes/time; src/sections/classes/classes-time.tsx,2,2,1,1,1,1,4,4,4,4,4,4,29,80,51
+039,https://www.redfitness.co.id/timetable,Free Trial promo,P0,"TRIAL ACCESS
+
+TRY US FOR
+FREE.
+
+Experience the standard of elite training with an exclusive trial.
+
+CLAIM FREE TRIAL",Production rendered text,Inert button and unclear offer — Promotional copy sends visitors to a dead end.,[ARAH] §20 • TRAIN; [CEK] §24,Transactional,Free Trial RED FITNESS,Conditional draft; hide if no approved offer or working target,"Ajukan Free Trial RED FITNESS
+Isi formulir untuk mengajukan kunjungan trial. Periksa ketentuan yang tercantum sebelum mengirim.",Ajukan Free Trial → existing verified trial panel or homepage form after gate; otherwise hide card,"Secondary trial handoff, with eligibility stated at the conversion surface.",One offer definition and a request-level action across all promos.,"Verify the CTA works, offer scope and permitted use of “free.”","TRIAL, LINK",Marketing Lead; Commercial + Club Operations; Engineering,Marketing CMS or records + Code / Engineering,Supabase page_content timetable/cta; src/sections/timetable/timetable-cta.tsx,2,2,1,1,1,1,4,5,4,4,4,4,29,85,56
+040,https://www.redfitness.co.id/timetable,Corporate promo,P0,"B2B SOLUTIONS
+
+CORPORATE
+DEAL.
+
+Elevate your team's performance with our tailored corporate memberships.
+
+GET PROPOSAL",Production rendered text,Inert CTA and unconfirmed B2B promise — A procurement lead cannot contact the team or request a proposal here.,[ARAH] §19; [CEK] §24 • Commercial,Commercial investigation (conditional),membership gym perusahaan,Conditional draft; hide until Commercial approves offer and intake,"Membership perusahaan
+Hubungi tim RED FITNESS untuk menanyakan pilihan keanggotaan bagi karyawan dan klub yang dapat dipertimbangkan.",Tanyakan Membership Perusahaan → staffed corporate intake after approval; otherwise hide card,Secondary B2B mention; no competing primary page target.,"Names audience and inquiry; no implication of a guaranteed proposal, discount or coverage.","Confirm owner, scope, eligibility, service area, destination and response process.","B2B, LINK",Marketing Lead; Commercial; Engineering,Marketing CMS or records + Code / Engineering,Supabase page_content timetable/cta; src/sections/timetable/timetable-cta.tsx,2,2,1,1,1,1,4,4,4,4,4,4,29,80,51
+041,https://www.redfitness.co.id/highligth,Free Trial promo,P0,"TRIAL ACCESS
+
+TRY US FOR
+FREE.
+
+Experience the standard of elite training with an exclusive trial.
+
+CLAIM FREE TRIAL",Production rendered text,Inert button and unclear offer — Promotional copy sends visitors to a dead end.,[ARAH] §20 • TRAIN; [CEK] §24,Transactional,Free Trial RED FITNESS,Conditional draft; hide if no approved offer or working target,"Ajukan Free Trial RED FITNESS
+Isi formulir untuk mengajukan kunjungan trial. Periksa ketentuan yang tercantum sebelum mengirim.",Ajukan Free Trial → existing verified trial panel or homepage form after gate; otherwise hide card,"Secondary trial handoff, with eligibility stated at the conversion surface.",One offer definition and a request-level action across all promos.,"Verify the CTA works, offer scope and permitted use of “free.”","TRIAL, LINK",Marketing Lead; Commercial + Club Operations; Engineering,Marketing CMS or records + Code / Engineering,Supabase page_content highlights/cta; src/sections/highlights/highligths-cta.tsx,2,2,1,1,1,1,4,5,4,4,4,4,29,85,56
+042,https://www.redfitness.co.id/highligth,Corporate promo,P0,"B2B SOLUTIONS
+
+CORPORATE
+DEAL.
+
+Elevate your team's performance with our tailored corporate memberships.
+
+GET PROPOSAL",Production rendered text,Inert CTA and unconfirmed B2B promise — A procurement lead cannot contact the team or request a proposal here.,[ARAH] §19; [CEK] §24 • Commercial,Commercial investigation (conditional),membership gym perusahaan,Conditional draft; hide until Commercial approves offer and intake,"Membership perusahaan
+Hubungi tim RED FITNESS untuk menanyakan pilihan keanggotaan bagi karyawan dan klub yang dapat dipertimbangkan.",Tanyakan Membership Perusahaan → staffed corporate intake after approval; otherwise hide card,Secondary B2B mention; no competing primary page target.,"Names audience and inquiry; no implication of a guaranteed proposal, discount or coverage.","Confirm owner, scope, eligibility, service area, destination and response process.","B2B, LINK",Marketing Lead; Commercial; Engineering,Marketing CMS or records + Code / Engineering,Supabase page_content highlights/cta; src/sections/highlights/highligths-cta.tsx,2,2,1,1,1,1,4,4,4,4,4,4,29,80,51
+043,https://www.redfitness.co.id/pilates-performer,Pilates hero,P1,"PREMIUM PROGRAM
+
+REFORMER
+
+PILATES
+
+Explore Reformer Pilates with Pilates Performer at RED FITNESS. Ask a participating club about session formats and availability.
+
+EXPLORE PILATES PROGRAMS",Production rendered text,Useful availability qualification — Supports service discovery and sets a realistic next step.,"[ARAH] §§4, 20 • TRAIN + GUIDE",Local / commercial investigation,Reformer Pilates RED FITNESS,Replace,"Reformer Pilates di RED FITNESS
+Kenali format latihan dengan alat Reformer dan tanyakan pilihan sesi Pilates Performer ke klub yang menyediakan layanan ini.",Tanya Reformer Pilates → /clubs?service=pilates#club-inquiry,Pairs the service descriptor with the product name.,States equipment and club-specific inquiry in the lead.,Confirm participating clubs.,"PILATES, CLUB",Marketing Lead; Pilates Product + qualified reviewer; Club Operations,Marketing CMS,Supabase page_content pilates-performer/hero; src/sections/pilates-performer/pilates-performer-hero.tsx,4,4,4,4,4,4,4,5,5,4,5,4,80,91,11
+044,https://www.redfitness.co.id/pilates-performer,Benefits,P1,"WHY PILATES
+
+THE BENEFITS OF
+PERFORMANCE.
+
+Pilates is more than exercise — it's a complete system that transforms how your body moves and performs.
+
+CORE STRENGTH
+
+Build deep stabilizing muscles that support your spine and improve overall body control.
+
+FLEXIBILITY
+
+Lengthen and mobilize muscles through controlled movement patterns designed for full range of motion.
+
+INJURY PREVENTION
+
+Strengthen underused muscles and correct muscular imbalances to protect joints long term.
+
+MIND-BODY CONNECTION
+
+Train with precision and intention — every rep is purposeful, building awareness as well as strength.
+
+BETTER POSTURE
+
+Realign your body from the inside out. Stand taller, move better, feel the difference daily.
+
+PROGRESSIVE PERFORMANCE
+
+A structured program that evolves with you — from foundation to advanced performer levels.",Production rendered text,"Injury prevention, posture realignment and transformation claims — Could imply a clinical benefit or assured outcome.",[SUMBER] §8; [ARAH] §20 • GUIDE,Local / commercial investigation,Reformer Pilates RED FITNESS,Replace,"Apa yang dilakukan saat Reformer Pilates?
+Sesi menggunakan alat Reformer untuk melakukan gerakan terkontrol. Tanyakan pada tim Pilates Performer bagaimana sesi dipandu dan pilihan level di klub Anda.",Tanya Reformer Pilates → /clubs?service=pilates#club-inquiry,Addresses first-session investigation within the product page.,Describes an observable service without injury or rehabilitation claims.,Qualified instructor review of benefit and injury language.,PILATES,Marketing Lead; Pilates Product + qualified reviewer,Marketing CMS,Supabase page_content pilates-performer/benefits; src/sections/pilates-performer/pilates-performer-benefits.tsx,2,3,2,2,2,2,4,5,5,4,5,4,45,91,46
+045,https://www.redfitness.co.id/pilates-performer,Program menu and durations,P1,"OUR PROGRAMS
+
+EXPLORE PILATES PROGRAMS
+
+From beginner mat classes to advanced reformer sessions — find the program that fits your level and goals.
+
+01
+
+REFORMER PILATES
+REFORMER MACHINE
+RESISTANCE
+STRENGTH
+
+Using the Pilates Reformer machine to provide resistance-based training. Ideal for building functional strength with controlled, fluid motion.
+
+50 mins
+
+All Levels
+
+02
+
+MAT PILATES
+MAT
+CORE
+ALIGNMENT
+
+The foundation of Pilates. Body-weight exercises performed on a mat, focusing on core engagement, breath control, and spinal alignment.
+
+45 mins
+
+Beginner – Intermediate
+
+03
+
+PILATES FLOW
+DYNAMIC
+ENDURANCE
+FLOW
+
+A dynamic class linking Pilates movements in a smooth sequence. Builds endurance, coordination, and full-body control.
+
+55 mins
+
+Intermediate – Advanced
+
+04
+
+PRIVATE SESSION
+PRIVATE
+1-ON-1
+CUSTOM
+
+1-on-1 sessions with a certified Pilates instructor. Perfect for rehabilitation, specific goals, or learning correct technique.
+
+60 mins
+
+Personalised",Production rendered text,"Unverified formats, credentials and rehabilitation — Users may travel expecting a format or health service that is unavailable.",[CEK] §24 • TRAIN + GUIDE,Local / commercial investigation,Reformer Pilates RED FITNESS,Replace,"Pilih sesi Pilates Performer
+Tanyakan format, durasi, dan level yang tersedia di klub pilihan Anda. Jika ini sesi pertama Anda, tanyakan perlengkapan yang perlu dibawa dan cara reservasi.",Tanya Reformer Pilates → /clubs?service=pilates#club-inquiry,Supports differences in format and first-session needs.,Interim copy leaves formats and durations to verified club data.,"Verify Mat, Flow, private sessions, durations, level, instructor qualifications and rehab scope.","PILATES, CLUB",Marketing Lead; Pilates Product + qualified reviewer; Club Operations,Marketing CMS,Supabase page_content pilates-performer/programs; src/sections/pilates-performer/pilates-performer-programs.tsx,3,4,3,2,2,2,4,5,5,4,5,4,58,91,33
+046,https://www.redfitness.co.id/pilates-performer,Club-specific inquiry,P1,"Contact the Pilates Performer team at Citra 8, Green Pramuka, Cileungsi or Graha Raya Bintaro to ask about session formats and availability.
+
+Ask About Pilates",Production rendered text,Useful service-specific CTA — Lets a prospective participant identify four contact options and ask about sessions.,[ARAH] §§19–20 • GUIDE,Local / commercial investigation,Reformer Pilates RED FITNESS,Replace,"Tanya Reformer Pilates ke klub
+Pilih klub untuk menanyakan format sesi, jadwal, dan ketersediaan.",Tanya Reformer Pilates → /clubs?service=pilates#club-inquiry,Local inquiry supports the product’s dedicated local intent.,"Show verified branch names alongside the service link, after roster approval.",Confirm the current roster and inquiry links.,"PILATES, CLUB",Marketing Lead; Pilates Product + qualified reviewer; Club Operations,Code / Engineering,src/pages/pilates-performer.tsx; src/sections/clubs/whatsapp-routing.ts,4,5,5,4,4,4,4,5,4,4,4,4,89,85,-4
+047,https://www.redfitness.co.id/red-seitai,Hero and claim framing,P1,"WELLNESS & RECOVERY
+
+RED SEITAI
+
+THERAPY.
+
+Restore balance and relieve tension with our Red Seitai Therapy — a holistic body correction treatment tailored to your well-being.
+
+EXPLORE TREATMENTS
+VIEW CLUB DIRECTORY",Production rendered text,Holistic body correction and relief claims — Frames the visit as therapy promising physical correction.,[ARAH] §§5–6 • RECOVER; [KEPUTUSAN GM] §23 for special claims,Informational / commercial investigation,apa itu RED Seitai,Replace,"Kenali RED Seitai
+RED Seitai adalah layanan bodywork asal Jepang. Baca penjelasan tentang sesi dan cara mengecek informasi layanan.",Kenali Sesi RED Seitai → /red-seitai#seitai-treatments after checking section contents,Defines the named service without a therapeutic keyword promise.,Direct definition and appropriately limited action.,Qualified professional and legal review of service terminology and scope.,"SEITAI, GM03, LINK",Marketing Lead; Qualified Seitai practitioner + Operations + Legal; GM Commercial only for special Seitai claims; Engineering,Marketing CMS,Supabase page_content red-seitai/hero; src/sections/red-seitai/red-seitai-hero.tsx,2,2,2,1,2,2,4,5,4,4,4,4,37,85,48
+048,https://www.redfitness.co.id/red-seitai,About and benefit claims,P1,"ABOUT SEITAI
+
+WHAT IS
+RED SEITAI?
+
+Seitai is a Japanese-origin bodywork discipline focused on restoring the body's natural balance. The word means ""correct body"" — and that's exactly what this therapy aims to achieve.
+
+Red Seitai Therapy combines traditional manual techniques with modern physiological understanding to release tension, realign the skeletal structure, and support the body's self-healing capacity.
+
+Unlike conventional massage, Seitai works on the root cause of discomfort — not just the symptoms — leaving you feeling lighter, more mobile, and deeply restored.
+
+BODY REALIGNMENT
+
+CIRCULATION BOOST
+
+STRESS RELIEF
+
+HOLISTIC RECOVERY
+
+Trusted by athletes, office workers, and wellness seekers — Red Seitai is for anyone who wants to move and feel better every day.",Production rendered text,"Realignment, self-healing, root cause and circulation claims — Strong medical implications without identifiable public support.",[ARAH] §§5–6 • RECOVER; [CEK] §6,Informational / commercial investigation,apa itu RED Seitai,Replace,"Apa itu RED Seitai?
+Seitai menggunakan teknik manual. Sebelum memilih sesi, tanyakan prosesnya, apa yang perlu disampaikan kepada praktisi, dan apakah sesi sesuai dengan kondisi Anda.",No additional CTA,Answers definition intent without claiming treatment of symptoms.,One observable description plus professional suitability handoff.,"Validate etymology, technique, comparative and physiological claims, precautions and practitioner scope.","SEITAI, GM03",Marketing Lead; Qualified Seitai practitioner + Operations + Legal; GM Commercial only for special Seitai claims,Marketing CMS,Supabase page_content red-seitai/about; src/sections/red-seitai/red-seitai-about.tsx,2,2,2,1,1,1,4,5,5,4,4,4,33,89,56
+049,https://www.redfitness.co.id/red-seitai,Treatment cards,P1,"OUR TREATMENTS
+
+CHOOSE YOUR SESSION.
+
+Each session is tailored to your body's needs. Our certified therapists guide you through every step.
+
+MOST POPULAR
+
+01
+
+FULL BODY SEITAI
+
+60 mins
+
+A complete head-to-toe body correction session. Addresses overall postural imbalances, releases tension stored across the entire musculoskeletal system.
+
+02
+
+SPINAL CORRECTION
+
+45 mins
+
+Targeted therapy focusing on the spine and supporting muscles. Ideal for office workers, people with sedentary lifestyles, or those experiencing back discomfort.
+
+FOR ATHLETES
+
+03
+
+SPORTS RECOVERY
+
+50 mins
+
+Designed for athletes and active individuals. Focuses on recovering overworked muscles, reducing inflammation, and restoring peak mobility after intense training.
+
+04
+
+RELAXATION & RESET
+
+45 mins
+
+A gentler Seitai session combining body alignment with deep relaxation techniques. Perfect for stress relief, mental fatigue, and overall renewal.",Production rendered text,"Inflammation, spinal correction, popularity and credential assertions — Prospects could choose a service based on an unsupported health expectation.","[CEK] §§6,24 • RECOVER",Informational / commercial investigation,apa itu RED Seitai,Hold unverified treatment cards and use approved interim copy,"Sebelum memilih sesi RED Seitai
+Tanyakan jenis sesi, durasi, teknik yang digunakan, dan hal yang perlu disampaikan kepada praktisi sebelum sesi.",No additional CTA,Builds useful service detail slots without invented sessions.,"Use a confirmed name, duration and procedure per card only when approved.","Standing sign-off for names, durations, certification, contraindications, qualifications, most-popular data and health claims.","SEITAI, GM03",Marketing Lead; Qualified Seitai practitioner + Operations + Legal; GM Commercial only for special Seitai claims,Marketing CMS,Supabase page_content red-seitai/treatments; src/sections/red-seitai/red-seitai-treatments.tsx,3,3,2,1,2,2,4,4,4,4,4,4,46,80,34
+050,https://www.redfitness.co.id/red-seitai,Availability caveat and directory CTA,P1,"Browse club locations. The directory does not confirm RED Seitai availability or accept bookings.
+
+VIEW CLUB DIRECTORY",Production rendered text,Clear qualification; remaining inquiry gap — Reduces booking confusion and prevents directory visits from being mistaken for confirmed availability.,[ARAH] §20 • RECOVER,Informational / commercial investigation,apa itu RED Seitai,Preserve useful limitation; localize together,Direktori klub memuat alamat RED FITNESS. Informasi ketersediaan dan pemesanan RED Seitai belum tersedia di direktori ini.,Lihat Direktori Klub → /clubs,Keeps directory separate from the service and booking question.,Preserves the existing qualification at the point of action.,Establish a staffed RED Seitai inquiry route before offering a booking CTA.,"SEITAI, CLUB",Marketing Lead; Qualified Seitai practitioner + Operations + Legal; Club Operations,Code / Engineering,src/pages/red-seitai.tsx,4,5,4,4,5,4,4,5,4,4,5,4,87,87,0
+069,https://www.redfitness.co.id/,Main navigation,P0,"Membership
+Personal Training
+Group Class Exercises
+Pilates Performer
+Red Seitai Therapy
+Highlights
+Artikel",Production rendered text,Mixed taxonomy and verbose Group Class Exercises — Service labels guide first-click intent.,[SUMBER] §§7–8; [ARAH] §§19–20,Navigational / utility,No primary keyword for utility copy,Replace,Membership · Personal Training · Kelas Grup · Pilates Performer · RED Seitai · Kegiatan · Artikel,"Existing links → /membership, /personal-training, /classes, /pilates-performer, /red-seitai, /highligth, /articles respectively.",Clear page roles and stable destinations.,Consistent entity names support human recognition and link interpretation.,"Verify the label, sequence and destination in context.","LINK, APEX",Marketing Lead; Engineering; Operations for roster; GM for service promises only,Code / Engineering,src/layouts/main/config-navigation.tsx,3,4,3,3,3,3,4,5,5,4,5,4,65,91,26
+072,https://www.redfitness.co.id/,Sticky Free Trial panel,P0,"CLOSE
+
+FREE TRIAL
+
+Register your first session free
+
+First Name *
+First Name *
+Last Name
+Last Name
+Email *
+Email *
+Phone Number
+Phone Number
+Preferred Club
+​
+Preferred Club
+REGISTER NOW
+
+Your data is safe and will never be shared with third parties.",Production rendered text,First session vs. one week; absolute privacy assurance — Conflicting offer conditions and absolute privacy language can erode trust.,[ARAH] §20 • TRAIN; [CEK] §24,Transactional,Free Trial RED FITNESS,Replace,"Ajukan Free Trial RED FITNESS
+Isi formulir untuk mengajukan trial.
+Nama depan* · Nama belakang · Email* · Nomor telepon · Klub pilihan
+Lihat Kebijakan Privasi",Kirim Pengajuan Free Trial → current form submit after TRIAL gate; Lihat Kebijakan Privasi → approved URL after wiring,Matches inline offer instead of introducing a competing first-session promise.,Aligns shared and inline forms and removes absolute privacy assurance.,"Confirm whether and how club is optional, privacy practices and offer terms.","TRIAL, PRIV, CLUB",Marketing Lead; Commercial + Club Operations; Privacy/Legal; Club Operations,Code / Engineering,src/sections/home/StickyFreeTrial.tsx,2,3,2,2,2,2,4,5,4,4,4,4,45,85,40
+073,https://www.redfitness.co.id/,Trial success and uncertain submission,P0,"You're Registered!
+We'll be in touch shortly. Check your email for confirmation.
+Register again
+First name and email are required.
+Something went wrong while sending your request. It may already have been received. Please check with your club before trying again.
+We did not receive confirmation of your request. It may already have been received. Please check with your club before trying again.",Repository UI states; form never submitted,Success implies completion; email and retry expectations — Users may assume they have a booked trial or submit duplicates.,[ARAH] §§19–20 • service communication,Transactional,Free Trial RED FITNESS,Replace,"Pengajuan Free Trial diterima.
+Untuk mengecek jadwal, hubungi klub Anda.
+Masukkan nama depan dan email.
+Status pengajuan belum terkonfirmasi. Hubungi klub sebelum mengirim ulang.",Hubungi Klub → existing directory if help link added and route verified; otherwise no new CTA,Transaction support takes precedence over keywords.,Use receipt only on confirmed submit; uncertain copy guards against a duplicate request.,"Confirm process, channel, timing and whether an email actually goes out.","TRIAL, PRIV, CLUB",Marketing Lead; Commercial + Club Operations; Privacy/Legal; Club Operations,Code / Engineering,src/sections/home/StickyFreeTrial.tsx; home-color-presets.tsx; src/analytics/trial-outcome.ts,3,4,3,2,3,3,4,5,5,4,5,4,62,91,29
+074,https://www.redfitness.co.id/personal-training,Expanded FAQ answers,P1,"CERTIFIED FITNESS COACHES: THE BENEFITS
+
+Our coaches provide professional guidance, personalized programming, and the motivation you need to reach your goals safely and effectively.
+
+DEFINING GOALS WITH CERTIFIED FITNESS COACHES
+
+Your coach will perform assessments to understand your current level and help you set SMART (Specific, Measurable, Achievable, Relevant, Time-bound) goals.
+
+HOW ARE FITNESS LEVELS ACCESSED?
+
+We use a combination of postural analysis, dynamic movement screening, and strength/cardio testing to create your baseline.
+
+ADAPTING WORKOUTS TO FIT CRAZY SCHEDULES
+
+Flexibility is key. Our trainers work around your availability, offering sessions that fit into your busy lifestyle.",Production expanded accordions,Template-style claims and thin scheduling detail — Leaves practical questions about assessment and bookings unanswered.,"[ARAH] §§5, 20 • GUIDE",Commercial investigation,Personal Training RED FITNESS,Replace,"Apa yang perlu saya siapkan untuk asesmen awal? Siapkan tujuan latihan dan ceritakan pengalaman Anda. Tanyakan ke klub apa yang akan diperiksa dan apakah ada persiapan lain.
+Bagaimana cara mengecek jadwal personal trainer? Hubungi klub pilihan Anda dan sampaikan waktu yang Anda inginkan.
+Apa saja yang perlu saya tanyakan sebelum memilih paket? Tanyakan jumlah dan durasi sesi, biaya, dan ketentuan perubahan jadwal.",Tanya Personal Training → /clubs?service=personalTraining#club-inquiry,Captures practical assessment and package questions without repeating the hero.,Each answer starts with a usable instruction; align with row 021.,Check actual assessment and coach scheduling support.,"PT, PRICE, CLUB",Marketing Lead; PT Lead + Commercial; Commercial; Club Operations,Marketing CMS,Supabase page_content contact/form; src/sections/contact/contact-form.tsx,3,3,3,2,2,2,5,5,5,4,5,4,53,95,42
+080,https://www.redfitness.co.id/classes,Catalog page 3,P1,"​
+​
+ALL
+CARDIO
+MIND AND BODY
+DANCE
+STRENGTH
+MIND AND BODY | 60MINS
+MAT PILATES
+
+VIEW DETAIL
+
+DANCE | 60MINS
+MODERN DANCE
+
+VIEW DETAIL
+
+STRENGTH & MARTIAL ARTS | 60MINS
+MUAYTHAI
+
+VIEW DETAIL
+
+MIND AND BODY | 60MINS
+PILATES
+
+VIEW DETAIL
+
+MIND AND BODY | 60MINS
+PILATES ABS & GLUTES
+
+VIEW DETAIL
+
+MIND AND BODY | 60MINS
+PILATES BASIC
+
+VIEW DETAIL
+
+MIND AND BODY | 60MINS
+PILATES FLOW
+
+VIEW DETAIL
+
+CARDIO | 60MINS
+POUNDFIT
+
+VIEW DETAIL
+
+1
+2
+3
+4
+5",Production rendered text,Repeated CTA without a detail action — A listing implies further detail with no wired card action.,[ARAH] §20 • CONNECT,Commercial investigation / informational,kelas gym RED FITNESS,Preserve verified class rows; apply 034 pattern,Nama kelas · Jenis latihan · Durasi,Lihat Jadwal Kelas → /timetable; no detail CTA unless real details are available,Use real class names throughout pagination and avoid duplicate headings.,Preserve verified record content; standardize labels and duration such as “60 menit” only where the source displays 60 minutes.,"Confirm titles, duration and destinations.","CLASS, LINK",Marketing Lead; GX Operations; Engineering,Marketing CMS or records + Code / Engineering,src/sections/classes/classes-explore.tsx; classes table,3,4,3,3,3,3,4,5,4,4,4,4,65,85,20
+081,https://www.redfitness.co.id/classes,Catalog page 4,P1,"​
+​
+ALL
+CARDIO
+MIND AND BODY
+DANCE
+STRENGTH
+CARDIO | 60MINS
+POWER STEP
+
+VIEW DETAIL
+
+MIND AND BODY | 60MINS
+POWER YOGA
+
+VIEW DETAIL
+
+STRENGTH & MARTIAL ARTS | 60MINS
+PUMP CONDITIONING
+
+VIEW DETAIL
+
+STRENGTH & MARTIAL ARTS | 60MINS
+STRONG NATION
+
+VIEW DETAIL
+
+DANCE | 60MINS
+STYLE DANCE
+
+VIEW DETAIL
+
+DANCE | 60MINS
+TWERKOUT
+
+VIEW DETAIL
+
+DANCE | 60MINS
+URBAN DANCE
+
+VIEW DETAIL
+
+MIND AND BODY | 90MINS
+VINYASA YOGA
+
+VIEW DETAIL
+
+1
+2
+3
+4
+5",Production rendered text,Repeated CTA without a detail action — A listing implies further detail with no wired card action.,[ARAH] §20 • CONNECT,Commercial investigation / informational,kelas gym RED FITNESS,Preserve verified class rows; apply 034 pattern,Nama kelas · Jenis latihan · Durasi,Lihat Jadwal Kelas → /timetable; no detail CTA unless real details are available,Use real class names throughout pagination and avoid duplicate headings.,Preserve verified record content; standardize labels and duration such as “60 menit” only where the source displays 60 minutes.,"Confirm titles, duration and destinations.","CLASS, LINK",Marketing Lead; GX Operations; Engineering,Marketing CMS or records + Code / Engineering,src/sections/classes/classes-explore.tsx; classes table,3,4,3,3,3,3,4,5,4,4,4,4,65,85,20
+082,https://www.redfitness.co.id/classes,Catalog page 5,P1,"​
+​
+ALL
+CARDIO
+MIND AND BODY
+DANCE
+STRENGTH
+MIND AND BODY | 60MINS
+YIN YOGA
+
+VIEW DETAIL
+
+MIND AND BODY | 60MINS
+YOGA
+
+VIEW DETAIL
+
+DANCE | 60MINS
+ZUMBA
+
+VIEW DETAIL
+
+1
+2
+3
+4
+5",Production rendered text,Repeated CTA without a detail action — A listing implies further detail with no wired card action.,[ARAH] §20 • CONNECT,Commercial investigation / informational,kelas gym RED FITNESS,Preserve verified class rows; apply 034 pattern,Nama kelas · Jenis latihan · Durasi,Lihat Jadwal Kelas → /timetable; no detail CTA unless real details are available,Use real class names throughout pagination and avoid duplicate headings.,Preserve verified record content; standardize labels and duration such as “60 menit” only where the source displays 60 minutes.,"Confirm titles, duration and destinations.","CLASS, LINK",Marketing Lead; GX Operations; Engineering,Marketing CMS or records + Code / Engineering,src/sections/classes/classes-explore.tsx; classes table,3,4,3,3,3,3,4,5,4,4,4,4,65,85,20
+083,https://www.redfitness.co.id/timetable,Bogor timetable capture after selecting Rabu,P1,"MORNING (CLASSES BEFORE 12:00PM)
+
+MIND AND BODY
+
+MAT PILATES
+08:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH ANGGI
+
+CARDIO & HIIT
+
+AEROBIC
+09:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH ANGGI
+
+AFTERNOON (12:00PM - 04:00PM)
+
+No classes scheduled for this time slot.
+
+EVENING (CLASSES FROM 04:00PM)
+
+STRENGTH & MARTIAL ARTS
+
+STRONG NATION
+18:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH FENNY
+
+STRENGTH & MARTIAL ARTS
+
+STRONG NATION
+19:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH FENNY
+
+DANCE
+
+ZUMBA
+19:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH RUMI",Production rendered text,Mixed clocks and repeated empty states — Useful concrete class data supports attendance.,[ARAH] §20 • CONNECT,Transactional planning / local,jadwal kelas RED FITNESS,Preserve live schedule rows; normalize labels,"Jam mulai · Durasi · Kelas · Instruktur · Klub
+Belum ada kelas pada rentang waktu ini.",Pilih Hari → existing timetable days,Keeps class data associated with the selected club and day.,Apply row 036 to these states. Preserve verified schedule records from the CMS; no time or coach is generated.,Verify selected day and data freshness.,"CLASS, CLUB",Marketing Lead; GX Operations; Club Operations,Marketing CMS or records + Code / Engineering,src/sections/timetable/timetable-section.tsx; classes and schedules tables,3,4,4,3,3,3,5,5,5,4,5,4,69,95,26
+084,https://www.redfitness.co.id/timetable,Bogor timetable capture after selecting Kamis,P1,"MORNING (CLASSES BEFORE 12:00PM)
+
+CARDIO & HIIT
+
+FIT CAMP
+08:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH VIAR
+
+STRENGTH & MARTIAL ARTS
+
+MUAYTHAI
+09:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH VIAR
+
+AFTERNOON (12:00PM - 04:00PM)
+
+No classes scheduled for this time slot.
+
+EVENING (CLASSES FROM 04:00PM)
+
+STRENGTH & MARTIAL ARTS
+
+AEROBOXING
+18:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH CITRA",Production rendered text,Mixed clocks and repeated empty states — Useful concrete class data supports attendance.,[ARAH] §20 • CONNECT,Transactional planning / local,jadwal kelas RED FITNESS,Preserve live schedule rows; normalize labels,"Jam mulai · Durasi · Kelas · Instruktur · Klub
+Belum ada kelas pada rentang waktu ini.",Pilih Hari → existing timetable days,Keeps class data associated with the selected club and day.,Apply row 036 to these states. Preserve verified schedule records from the CMS; no time or coach is generated.,Verify selected day and data freshness.,"CLASS, CLUB",Marketing Lead; GX Operations; Club Operations,Marketing CMS or records + Code / Engineering,src/sections/timetable/timetable-section.tsx; classes and schedules tables,3,4,4,3,3,3,5,5,5,4,5,4,69,95,26
+085,https://www.redfitness.co.id/timetable,Bogor timetable capture after selecting Jumat,P1,"MORNING (CLASSES BEFORE 12:00PM)
+
+MIND AND BODY
+
+HATHA YOGA
+09:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH GINA
+
+MIND AND BODY
+
+GENTLE YOGA
+10:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH GINA
+
+AFTERNOON (12:00PM - 04:00PM)
+
+No classes scheduled for this time slot.
+
+EVENING (CLASSES FROM 04:00PM)
+
+CARDIO & HIIT
+
+FIT CAMP
+18:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH VIAR
+
+STRENGTH & MARTIAL ARTS
+
+MUAYTHAI
+19:30
+
+60 min
+
+Red Fitness Bogor
+
+COACH VIAR",Production rendered text,Mixed clocks and repeated empty states — Useful concrete class data supports attendance.,[ARAH] §20 • CONNECT,Transactional planning / local,jadwal kelas RED FITNESS,Preserve live schedule rows; normalize labels,"Jam mulai · Durasi · Kelas · Instruktur · Klub
+Belum ada kelas pada rentang waktu ini.",Pilih Hari → existing timetable days,Keeps class data associated with the selected club and day.,Apply row 036 to these states. Preserve verified schedule records from the CMS; no time or coach is generated.,Verify selected day and data freshness.,"CLASS, CLUB",Marketing Lead; GX Operations; Club Operations,Marketing CMS or records + Code / Engineering,src/sections/timetable/timetable-section.tsx; classes and schedules tables,3,4,4,3,3,3,5,5,5,4,5,4,69,95,26
+086,https://www.redfitness.co.id/timetable,Bogor timetable capture after selecting Sabtu,P1,"MORNING (CLASSES BEFORE 12:00PM)
+
+No classes scheduled for this time slot.
+
+AFTERNOON (12:00PM - 04:00PM)
+
+No classes scheduled for this time slot.
+
+EVENING (CLASSES FROM 04:00PM)
+
+MIND AND BODY
+
+BASIC YOGA
+16:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH ENDAH
+
+MIND AND BODY
+
+POWER YOGA
+17:00
+
+60 min
+
+Red Fitness Bogor
+
+COACH ENDAH",Production rendered text,Mixed clocks and repeated empty states — Useful concrete class data supports attendance.,[ARAH] §20 • CONNECT,Transactional planning / local,jadwal kelas RED FITNESS,Preserve live schedule rows; normalize labels,"Jam mulai · Durasi · Kelas · Instruktur · Klub
+Belum ada kelas pada rentang waktu ini.",Pilih Hari → existing timetable days,Keeps class data associated with the selected club and day.,Apply row 036 to these states. Preserve verified schedule records from the CMS; no time or coach is generated.,Verify selected day and data freshness.,"CLASS, CLUB",Marketing Lead; GX Operations; Club Operations,Marketing CMS or records + Code / Engineering,src/sections/timetable/timetable-section.tsx; classes and schedules tables,3,4,4,3,3,3,5,5,5,4,5,4,69,95,26
+087,https://www.redfitness.co.id/timetable,Bogor timetable capture after selecting Minggu,P1,"MORNING (CLASSES BEFORE 12:00PM)
+
+No classes scheduled for this time slot.
+
+AFTERNOON (12:00PM - 04:00PM)
+
+No classes scheduled for this time slot.
+
+EVENING (CLASSES FROM 04:00PM)
+
+No classes scheduled for this time slot.",Production rendered text,Mixed clocks and repeated empty states — Useful concrete class data supports attendance.,[ARAH] §20 • CONNECT,Transactional planning / local,jadwal kelas RED FITNESS,Preserve live schedule rows; normalize labels,"Jam mulai · Durasi · Kelas · Instruktur · Klub
+Belum ada kelas pada rentang waktu ini.",Pilih Hari → existing timetable days,Keeps class data associated with the selected club and day.,Apply row 036 to these states. Preserve verified schedule records from the CMS; no time or coach is generated.,Verify selected day and data freshness.,"CLASS, CLUB",Marketing Lead; GX Operations; Club Operations,Marketing CMS or records + Code / Engineering,src/sections/timetable/timetable-section.tsx; classes and schedules tables,3,4,4,3,3,3,5,5,5,4,5,4,69,95,26
+088,https://www.redfitness.co.id/,Newsletter email placeholder,P0,EMAIL ADDRESS,Repository UI copy,Align label to user purpose and page locale — A well-labeled input makes the next step easier to understand.,[SUMBER] §8; [ARAH] §19,Navigational / utility,No primary keyword for utility copy,Replace,Alamat email,Berlangganan → current newsletter form if verified,No targeting change in peripheral signup.,Describes field purpose; keep a persistent accessible label.,Keep optional status aligned with validation.,"PRIV, LINK",Marketing Lead; Privacy/Legal; Engineering,Code / Engineering,src/layouts/main/footer.tsx,3,4,3,3,3,3,4,4,4,4,4,4,65,80,15
+089,https://www.redfitness.co.id/clubs,Directory search prompt,P1,"Search by name, city or address",Repository UI copy,Align label to user purpose and page locale — A well-labeled input makes the next step easier to understand.,[ARAH] §20 • TRAIN,Local,gym RED FITNESS terdekat,Replace,"Cari nama, kota, atau alamat klub",Existing club directory search,Uses local locator terms in the appropriate control.,Names the values the filter matches.,Keep optional status aligned with validation.,CLUB,Marketing Lead; Club Operations,Code / Engineering,src/sections/clubs/clubs-list.tsx,3,4,4,3,3,3,4,5,5,4,5,4,69,91,22
+090,https://www.redfitness.co.id/classes,Class search prompt,P1,ENTER SEARCH TERMS,Repository UI copy,Align label to user purpose and page locale — A well-labeled input makes the next step easier to understand.,[ARAH] §20 • CONNECT,Commercial investigation / informational,kelas gym RED FITNESS,Replace,Cari nama kelas,Existing classes search,Matches class discovery and search behavior.,Names the actual searched field.,Keep optional status aligned with validation.,CLASS,Marketing Lead; GX Operations,Code / Engineering,src/sections/classes/classes-explore.tsx,3,3,3,3,3,3,4,5,5,4,5,4,60,91,31
+091,https://www.redfitness.co.id/,Trial club picker placeholder,P0,Select Club (optional),Repository UI copy,Align label to user purpose and page locale — A well-labeled input makes the next step easier to understand.,[ARAH] §20 • TRAIN; [CEK] §24,Transactional,Free Trial RED FITNESS,Preserve meaning; localize after optionality check,Pilih klub (opsional),Existing Free Trial club selector,No keyword targeting for field labels.,Optionality must match actual validation and routing.,Keep optional status aligned with validation.,"TRIAL, CLUB",Marketing Lead; Commercial + Club Operations; Club Operations,Code / Engineering,src/sections/home/StickyFreeTrial.tsx,4,4,3,3,3,3,4,5,5,4,5,4,69,91,22
+092,https://www.redfitness.co.id/,Inline and footer legal labels,P0,"I agree to the Terms and Data Privacy policy.
+Terms & Conditions
+Club Rules
+Privacy Policy",Production rendered text,Link-like treatment without a legal destination — Trial users cannot read the stated terms from the inline acknowledgment.,[ARAH] §19; [CEK] §24,Navigational / utility,No primary keyword for utility copy,Conditional on Legal text and working links,"Saya menyetujui Syarat dan Ketentuan. Lihat Kebijakan Privasi.
+Syarat dan Ketentuan · Peraturan Klub · Kebijakan Privasi",Each legal label → approved accessible legal document; no link label until wired,Consent and utility text needs purposeful labels.,"Separates actual acknowledgment from reading privacy information, subject to Legal sign-off.","Legal must approve agreement language, links and data handling.","PRIV, LINK",Marketing Lead; Privacy/Legal; Engineering,Code / Engineering,src/sections/home/home-color-presets.tsx; src/layouts/main/footer.tsx,2,3,2,1,1,1,4,5,4,4,4,4,38,85,47
