@@ -55,7 +55,8 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
   const [dirty, setDirty] = useState(false);
   const [preview, setPreview] = useState(false);
   const [coverError, setCoverError] = useState(false);
-  const [confirmation, setConfirmation] = useState<'publish' | 'unpublish' | null>(null);
+  const [confirmation, setConfirmation] = useState<'publish' | 'unpublish' | { cancel: Request } | null>(null);
+  const cancelling = confirmation !== null && typeof confirmation === 'object';
   useUnsavedEditorial(dirty);
   useUnsavedArticleHistory(dirty);
 
@@ -189,6 +190,17 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
     });
   }
 
+  function cancelQueued(request: Request) {
+    setConfirmation(null);
+    void run(async () => {
+      const { data, error } = await supabase.rpc('editorial_cancel_queued', { p_id: request.id });
+      if (error) throw error;
+      setRelease(await latestRequest(request.article_id));
+      if (!data) throw new Error('This release is no longer queued and could not be cancelled.');
+      setMessage('Queued release cancelled.');
+    });
+  }
+
   function download(request: Request) {
     void run(async () => {
       const { data, error } = await supabase.from('editorial_release_requests')
@@ -268,6 +280,8 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
                 onClick={() => setConfirmation('publish')}>{publishLabel}</Button>}
               {editorialRole === 'admin' && <Button disabled={busy || dirty || publishing || queued || !row || !isPublished}
                 onClick={() => setConfirmation('unpublish')}>Unpublish article</Button>}
+              {editorialRole === 'admin' && queued && release &&
+                <Button disabled={busy} onClick={() => setConfirmation({ cancel: release })}>Cancel queued release</Button>}
               {release && canPublish && (release.operation !== 'unpublish' || editorialRole === 'admin')
                 && (queued || release.automation_state === 'failed') && release.expected_revision === row?.revision
                 && <Button disabled={busy || dirty} onClick={() => setConfirmation(release.operation)}>Retry release</Button>}
@@ -276,8 +290,8 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
             <Button disabled={busy || dirty || !row || !live} onClick={() => setConfirmation('unpublish')}>Prepare unpublish</Button></>}
           </Stack>
           {dirty && <Typography variant="caption" color="warning.main">Unsaved changes</Typography>}
-          {directPublishing && release?.automation_state && <>
-            <Typography variant="subtitle2">{publishing ? 'Publishing' : queued ? 'Queued' :
+          {directPublishing && release && (release.automation_state || release.outcome === 'withdrawn') && <>
+            <Typography variant="subtitle2">{release.outcome === 'withdrawn' ? 'Withdrawn' : publishing ? 'Publishing' : queued ? 'Queued' :
               release.automation_state === 'failed' ? 'Publish failed' :
               release.operation === 'publish' ? 'Production verified' : 'Unpublished'}</Typography>
             <Typography variant="caption">Release {release.id}</Typography>
@@ -375,12 +389,15 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
     </Box>
     {preview && <ArticlePreview draft={draft} author={authorName} onClose={() => setPreview(false)} />}
     <Dialog open={Boolean(confirmation)} onClose={() => setConfirmation(null)}>
-      <DialogTitle>{directPublishing ? (confirmation === 'unpublish' ? 'Unpublish article?' : `${publishLabel}?`) : `Prepare ${confirmation} request`}</DialogTitle>
-      <DialogContent>{directPublishing
+      <DialogTitle>{cancelling ? 'Cancel queued release?' : directPublishing ? (confirmation === 'unpublish' ? 'Unpublish article?' : `${publishLabel}?`) : `Prepare ${confirmation} request`}</DialogTitle>
+      <DialogContent>{cancelling ? 'Withdraw this queued request and free the publishing queue.' : directPublishing
         ? 'This releases the saved revision after validation. The public status changes once the release is verified.'
         : 'This freezes the saved revision for the owner. The live article changes after an approved Git/Vercel release.'}</DialogContent>
       <DialogActions><Button onClick={() => setConfirmation(null)}>Cancel</Button>
-        <Button variant="contained" onClick={() => confirmation && prepare(confirmation)}>{directPublishing ? 'Confirm release' : 'Prepare request'}</Button></DialogActions>
+        <Button variant="contained" onClick={() => {
+          if (cancelling) cancelQueued(confirmation.cancel);
+          else if (confirmation === 'publish' || confirmation === 'unpublish') prepare(confirmation);
+        }}>{cancelling ? 'Confirm cancellation' : directPublishing ? 'Confirm release' : 'Prepare request'}</Button></DialogActions>
     </Dialog>
   </Stack>;
 }

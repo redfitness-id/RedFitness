@@ -1,4 +1,4 @@
--- Run on an isolated database after the base CMS migration, V3 migration and seed.
+-- Run on an isolated database after the CMS, direct publishing and cancellation migrations and seed.
 begin;
 insert into auth.users (id) values ('33333333-3333-4333-8333-333333333333'), ('44444444-4444-4444-8444-444444444444');
 insert into public.editorial_articles (document, status)
@@ -73,5 +73,43 @@ begin
 end $$;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111"}', true);
-select * from public.editorial_enqueue('a0001','unpublish',3,'repository-v3');
+select set_config('test.queued_id', id::text, true)
+  from public.editorial_enqueue('a0001','unpublish',3,'repository-v3');
+select set_config('request.jwt.claims', '{"sub":"44444444-4444-4444-8444-444444444444"}', true);
+do $$
+begin
+  begin
+    perform public.editorial_cancel_queued(current_setting('test.queued_id')::uuid);
+    raise exception 'Publisher bypassed cancellation permission';
+  exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111"}', true);
+do $$
+declare
+  queued_id uuid := current_setting('test.queued_id')::uuid;
+begin
+  if not public.editorial_cancel_queued(queued_id) then raise exception 'Queued request was not cancelled'; end if;
+  if public.editorial_cancel_queued(queued_id) then raise exception 'Repeated cancellation changed a closed request'; end if;
+  if not exists (select 1 from public.editorial_release_requests
+    where id = queued_id and outcome = 'withdrawn' and automation_state is null and worker_run_id is null)
+    then raise exception 'Withdrawal was not recorded on the original request'; end if;
+  if exists (select 1 from public.editorial_release_requests where automation_state in ('queued', 'running'))
+    then raise exception 'Active release lock was not cleared'; end if;
+end $$;
+select set_config('test.next_id', id::text, true)
+  from public.editorial_enqueue('a0009','publish',1,'repository-v3');
+set local role service_role;
+do $$
+begin
+  if (select count(*) from public.editorial_claim(current_setting('test.queued_id')::uuid, '1004')) <> 0
+    then raise exception 'Worker claimed withdrawn request'; end if;
+  if (select count(*) from public.editorial_claim(current_setting('test.next_id')::uuid, '1005')) <> 1
+    then raise exception 'Next release could not claim the queue'; end if;
+end $$;
+set local role authenticated;
+do $$
+begin
+  if public.editorial_cancel_queued(current_setting('test.next_id')::uuid)
+    then raise exception 'Cancellation succeeded after a worker claimed the request'; end if;
+end $$;
 rollback;
