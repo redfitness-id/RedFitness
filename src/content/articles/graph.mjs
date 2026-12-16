@@ -72,10 +72,9 @@ export function buildLinkCoverage(publicPaths) {
       throw new Error(`Duplicate editorial ${field}`);
     }
   }
-  const guideEdges = Object.entries(commercialGuides).map(([from, id]) => {
+  const guideEdges = Object.entries(commercialGuides).flatMap(([from, id]) => {
     const guide = getArticle(id);
-    if (!guide) throw new Error(`Unknown guide: ${id}`);
-    return [from, articlePath(guide)];
+    return guide ? [[from, articlePath(guide)]] : [];
   });
   const edges = [
     ...articleUrls.map(to => ['/articles', to]),

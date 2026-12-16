@@ -95,7 +95,9 @@ function prepare(request, date) {
     }
     for (const id of [next.authorId, next.reviewedByAuthorId].filter(Boolean)) {
       if (!Object.hasOwn(request.payload.authors, id)) throw new Error(`Missing frozen author: ${id}`);
-      authors[id] = cleanAuthor(id, request.payload.authors[id]);
+      // A direct article release may introduce an author but cannot push an
+      // unrelated draft change to an already-public author profile.
+      if (!request.automation_state || !authors[id]) authors[id] = cleanAuthor(id, request.payload.authors[id]);
     }
     next.datePublished = priorUrl?.datePublished ?? date;
     if (date < (priorUrl?.dateModified ?? next.datePublished)) throw new Error('Release date precedes the existing editorial date');

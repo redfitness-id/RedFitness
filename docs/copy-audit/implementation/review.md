@@ -2,6 +2,16 @@
 
 This feature implements the commercial website copy as one review batch. The approved homepage hero is used verbatim. The branch starts from the 2027 V2 audit over the observed `main` baseline `8e7b2b0`. V2 evidence and editorial decisions remain in [the original 67-section inventory](../v2/rewrite-inventory.csv).
 
+## GM release decision
+
+Approve the commercial copy as one batch, with membership and Personal Training as the primary inquiry paths. The three decisions that affect this release are:
+
+1. **Trial and contact.** Approve request-only Free Trial wording and the contact acknowledgment with Commercial and Privacy/Legal. Keep duration, eligibility and inclusions out of the offer until approved.
+2. **Claims and club routing.** Approve the current inquiry-led wording and keep unsupported prices, package promises, corporate offers, proof claims and medical benefit language on hold. Club Operations should confirm the existing Taman Palem WhatsApp destination before release.
+3. **Live copy.** Approve the targeted comparison of existing CMS overrides with the package below. Resolve any conflicting active override before releasing the affected copy.
+
+The copywriting branch includes production CMS V3 and automatic article slug generation from `main` at `ddf73f5`.
+
 | Page or surface | V2 entries | Before → after |
 | --- | --- | --- |
 | Home | 001–009 | Motivational headline, unscoped price/rating, access guarantees and unverifiable testimonial → approved gym, classes and Personal Training hero, membership and club CTAs, service-led benefits, visit planning and direct club WhatsApp. Testimonials and unverified Instagram promo are held. |

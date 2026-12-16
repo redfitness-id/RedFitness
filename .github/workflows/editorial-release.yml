@@ -1,0 +1,44 @@
+name: Editorial production release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_id:
+        description: Frozen editorial release UUID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editorial-production-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'redfitness-id/RedFitness' && github.ref == 'refs/heads/main' && vars.EDITORIAL_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Release frozen article
+        run: node scripts/editorial-release-worker.mjs
+        env:
+          EDITORIAL_RELEASE_ID: ${{ inputs.release_id }}
+          EDITORIAL_EDGE_URL: ${{ vars.EDITORIAL_EDGE_URL }}
+          EDITORIAL_WORKER_SECRET: ${{ secrets.EDITORIAL_WORKER_SECRET }}
+          EDITORIAL_GIT_APP_ID: ${{ vars.EDITORIAL_GIT_APP_ID }}
+          EDITORIAL_GIT_INSTALLATION_ID: ${{ vars.EDITORIAL_GIT_INSTALLATION_ID }}
+          EDITORIAL_GIT_APP_PRIVATE_KEY: ${{ secrets.EDITORIAL_GIT_APP_PRIVATE_KEY }}
+          EDITORIAL_GIT_AUTHOR: ${{ vars.EDITORIAL_GIT_AUTHOR }}
+          EDITORIAL_GIT_EMAIL: ${{ vars.EDITORIAL_GIT_EMAIL }}
+          EDITORIAL_VERCEL_TOKEN: ${{ secrets.EDITORIAL_VERCEL_TOKEN }}
+          EDITORIAL_VERCEL_TEAM: ${{ vars.EDITORIAL_VERCEL_TEAM }}
+          EDITORIAL_VERCEL_PROJECT: ${{ vars.EDITORIAL_VERCEL_PROJECT }}

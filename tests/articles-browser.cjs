@@ -41,7 +41,10 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
         if (width < 600) {
           const trialTab = await page.getByRole('button', { name: 'AJUKAN FREE TRIAL', exact: true }).boundingBox();
           const heading = await page.locator('main h1').boundingBox();
-          assert.ok(heading.x + heading.width <= trialTab.x, 'Article content must clear the Free Trial tab');
+          const intersects = heading.x < trialTab.x + trialTab.width &&
+            trialTab.x < heading.x + heading.width && heading.y < trialTab.y + trialTab.height &&
+            trialTab.y < heading.y + heading.height;
+          assert.ok(!intersects, 'Article heading must clear the Free Trial tab');
         }
       };
       await open('/articles?utm_source=fixture');

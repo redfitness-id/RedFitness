@@ -1,3 +1,4 @@
+import { directPublishing, useAdminAuth } from 'src/contexts/admin-auth-context';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -17,7 +18,7 @@ import {
 } from 'src/sections/admin-editorial/editorial-data';
 import { articlePath, articles, rubrics, rubricSlugs } from 'src/content/articles/index.mjs';
 import { pillars, relatedArticleIds } from 'src/content/articles/graph.mjs';
-import { editorialInternalLinks, isEditorialImage } from 'src/content/articles/editorial-draft.mjs';
+import { editorialInternalLinks, editorialKeywordSlug, isEditorialImage } from 'src/content/articles/editorial-draft.mjs';
 import { SITE_ORIGIN } from 'src/seo/routes.mjs';
 import snapshot from 'src/content/articles/published-snapshot.mjs';
 
@@ -30,13 +31,15 @@ function Section({ title, children, expanded = false }: { title: string; childre
 
 async function latestRequest(id: string) {
   const { data, error } = await supabase.from('editorial_release_requests')
-    .select('id,article_id,operation,base_release,outcome,feedback').eq('article_id', id).order('created_at', { ascending: false }).limit(1).maybeSingle();
+    .select('id,article_id,operation,base_release,outcome,feedback' +
+      (directPublishing ? ',automation_state,expected_revision,deployed_sha' : '')).eq('article_id', id).order('created_at', { ascending: false }).limit(1).maybeSingle();
   if (error) throw error;
   return data as Request | null;
 }
 
 function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
   const navigate = useNavigate();
+  const { editorialRole } = useAdminAuth();
   const location = useLocation();
   const [row, setRow] = useState<Row | null>(null);
   const [initialBody, setInitialBody] = useState('');
@@ -84,11 +87,28 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
     return () => { current = false; };
   }, [id, copy]);
 
-  const live = id ? liveArticles.get(id) : undefined;
+  useEffect(() => {
+    if (!directPublishing || !id) return undefined;
+    const refresh = window.setInterval(() => {
+      void latestRequest(id).then(setRelease).catch(() => {});
+    }, 5000);
+    return () => window.clearInterval(refresh);
+  }, [id]);
+
+  const confirmed = release?.automation_state === 'deployed';
+  const live = id && !(confirmed && release.operation === 'unpublish') ? liveArticles.get(id) : undefined;
+  const isPublished = Boolean(live || (confirmed && release.operation === 'publish'));
+  const canPublish = editorialRole === 'publisher' || editorialRole === 'admin';
+  const publishing = release?.automation_state === 'running';
+  const queued = release?.automation_state === 'queued';
+  const publishLabel = isPublished ? 'Publish update' : 'Publish article';
   const history = id ? snapshot?.history[id] : undefined;
-  const locked = Boolean(live || history);
-  const canonical = id ? SITE_ORIGIN + articlePath({ articleId: id, rubricSlug: live?.rubricSlug ?? history?.rubricSlug ?? draft.rubricSlug,
-    keywordSlug: live?.keywordSlug ?? history?.keywordSlug ?? draft.keywordSlug }) : '';
+  const publishedIdentity = (id ? liveArticles.get(id) : undefined) ?? history;
+  const locked = Boolean(publishedIdentity);
+  const keywordSlug = publishedIdentity?.keywordSlug ?? editorialKeywordSlug(draft.title, draft.keywordSlug);
+  const validKeywordSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(keywordSlug);
+  const canonical = id ? SITE_ORIGIN + articlePath({ articleId: id, rubricSlug: publishedIdentity?.rubricSlug ?? draft.rubricSlug,
+    keywordSlug }) : '';
   const authorName = authorOptions.find(author => author.author_id === draft.authorId)?.document.name;
   const candidates = articles.filter(article => article.articleId !== id);
   const automatic = relatedArticleIds({ ...draft, articleId: id ?? '', relatedArticleIds: undefined,
@@ -111,7 +131,7 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
   }
 
   const checks = [
-    ['Title and URL keyword', Boolean(draft.title.trim() && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(draft.keywordSlug.trim()))],
+    ['Title and URL keyword', Boolean(draft.title.trim() && validKeywordSlug)],
     ['Meta description', Boolean(draft.description.trim())],
     ['Primary and secondary keywords', Boolean(draft.primaryKeyword.trim() && secondary.split(',').some(word => word.trim()))],
     ['Topic cluster and search intent', Boolean(draft.topicCluster.trim())],
@@ -121,11 +141,13 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
 
   function save(status: Row['status']) {
     void run(async () => {
-      const document = { ...draft, title: draft.title.trim(), keywordSlug: draft.keywordSlug.trim(),
+      const document = { ...draft, title: draft.title.trim(), keywordSlug,
+        rubricSlug: publishedIdentity?.rubricSlug ?? draft.rubricSlug,
         seoTitle: draft.seoTitle?.trim(), editorialUpdatedAt: new Date().toISOString(),
         secondaryKeywords: secondary.split(',').map(value => value.trim()).filter(Boolean),
         internalLinkTargets: editorialInternalLinks(draft.body) };
-      if (!checks[0][1]) throw new Error('Enter a title and a lowercase, hyphenated URL keyword.');
+      if (!document.title) throw new Error('Enter an article title.');
+      if (!validKeywordSlug) throw new Error('Use only lowercase letters, numbers, and single hyphens in the URL keyword.');
       if (document.image && (!isEditorialImage(document.image) || coverError)) throw new Error('Use a valid public HTTPS cover or repository image.');
       if (status === 'review' && checks.some(([, complete]) => !complete)) throw new Error('Complete the items in the SEO and editorial checklist before review.');
       const table = supabase.from('editorial_articles');
@@ -146,6 +168,18 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
     if (!row) return;
     setConfirmation(null);
     void run(async () => {
+      if (directPublishing) {
+        const { error } = await supabase.functions.invoke('editorial-publish', { body: {
+          action: 'start', articleId: row.article_id, operation, revision: row.revision, base: activeRelease,
+        } });
+        setRelease(await latestRequest(row.article_id));
+        if (error) {
+          const detail = await error.context?.json?.().catch(() => null);
+          throw new Error(detail?.message ?? 'Could not start publishing. Refresh and try again.');
+        }
+        setMessage('Release submitted. Public status updates after production verification.');
+        return;
+      }
       const { error } = await supabase.from('editorial_release_requests').insert({
         article_id: row.article_id, expected_revision: row.revision, base_release: activeRelease, operation,
       });
@@ -179,7 +213,7 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
     });
   }
 
-  const field = (key: 'title' | 'keywordSlug' | 'description' | 'primaryKeyword' | 'topicCluster' | 'directAnswer' | 'image' | 'seoTitle' | 'imageAlt' | 'imageCaption',
+  const field = (key: 'title' | 'description' | 'primaryKeyword' | 'topicCluster' | 'directAnswer' | 'image' | 'seoTitle' | 'imageAlt' | 'imageCaption',
     label: string, options: { rows?: number; disabled?: boolean; max?: number } = {}) => (
     <TextField label={label} value={draft[key] ?? ''} onChange={event => {
       if (key === 'image') setCoverError(false);
@@ -216,20 +250,41 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
       <Stack spacing={1.5} sx={{ minWidth: 0 }}>
         <Section title="Publishing" expanded>
           <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
-            <Chip size="small" color={live ? 'success' : 'default'} label={live ? 'Public: Published' : 'Public: Unpublished'} />
+            <Chip size="small" color={isPublished ? 'success' : 'default'} label={isPublished ? 'Public: Published' : 'Public: Unpublished'} />
             <Chip size="small" variant="outlined" label={row?.status === 'review' ? 'Editorial: Review' : row ? 'Editorial: Draft' : 'Editorial: Unsaved'} />
           </Stack>
-          {live && <Typography variant="caption">Published {editorialDate(live.datePublished)}</Typography>}
-          <Typography variant="body2" color="text.secondary">Save a draft, submit it for review, then prepare a frozen request. An owner releases it through Git/Vercel.</Typography>
+          {live && <Typography variant="caption">Published {editorialDate(live.datePublished)}{live.dateModified ? ` · Updated ${editorialDate(live.dateModified)}` : ''}</Typography>}
+          {isPublished && <Button size="small" href={canonical} target="_blank" rel="noopener noreferrer">Open public article</Button>}
+          {directPublishing && confirmed && release.id !== activeRelease && <Alert severity="success">
+            Production verified. Reload to see the current release details.
+          </Alert>}
+          <Typography variant="body2" color="text.secondary">{directPublishing ? 'Save for review. An authorized publisher can release the saved revision.' : 'Save a draft, submit it for review, then prepare a frozen request. An owner releases it through Git/Vercel.'}</Typography>
           <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
             <Button disabled={busy} onClick={() => save('draft')} variant="outlined">Save draft</Button>
             <Button disabled={busy} onClick={() => save('review')} variant="contained">Save for review</Button>
             <Button disabled={busy} onClick={() => setPreview(true)}>Preview</Button>
+            {directPublishing ? <>
+              {canPublish && <Button disabled={busy || dirty || publishing || row?.status !== 'review' || queued}
+                onClick={() => setConfirmation('publish')}>{publishLabel}</Button>}
+              {editorialRole === 'admin' && <Button disabled={busy || dirty || publishing || queued || !row || !isPublished}
+                onClick={() => setConfirmation('unpublish')}>Unpublish article</Button>}
+              {release && canPublish && (release.operation !== 'unpublish' || editorialRole === 'admin')
+                && (queued || release.automation_state === 'failed') && release.expected_revision === row?.revision
+                && <Button disabled={busy || dirty} onClick={() => setConfirmation(release.operation)}>Retry release</Button>}
+            </> : <>
             <Button disabled={busy || dirty || row?.status !== 'review'} onClick={() => setConfirmation('publish')}>Prepare publish</Button>
-            <Button disabled={busy || dirty || !row || !live} onClick={() => setConfirmation('unpublish')}>Prepare unpublish</Button>
+            <Button disabled={busy || dirty || !row || !live} onClick={() => setConfirmation('unpublish')}>Prepare unpublish</Button></>}
           </Stack>
           {dirty && <Typography variant="caption" color="warning.main">Unsaved changes</Typography>}
-          {release && <>
+          {directPublishing && release?.automation_state && <>
+            <Typography variant="subtitle2">{publishing ? 'Publishing' : queued ? 'Queued' :
+              release.automation_state === 'failed' ? 'Publish failed' :
+              release.operation === 'publish' ? 'Production verified' : 'Unpublished'}</Typography>
+            <Typography variant="caption">Release {release.id}</Typography>
+            {confirmed && release.expected_revision !== row?.revision && <Chip size="small" label="Update pending" />}
+            {release.feedback && <Alert severity="warning">{release.feedback}</Alert>}
+          </>}
+          {!directPublishing && release && <>
             <Typography variant="subtitle2">{release.operation} request · {
               release.id === activeRelease ? 'Deployed on this site build' : release.outcome !== 'pending' ? release.outcome
                 : release.base_release !== activeRelease ? 'Stale snapshot' : 'Pending owner release'
@@ -254,7 +309,12 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
           }}>
             {Object.entries(rubrics).map(([key, label]) => <MenuItem key={key} value={key}>{label}</MenuItem>)}
           </TextField>
-          {field('keywordSlug', 'URL keyword', { disabled: locked })}
+          <TextField label="URL keyword" disabled={locked}
+            value={publishedIdentity?.keywordSlug ?? draft.keywordSlug}
+            placeholder={draft.title.trim() ? keywordSlug : undefined}
+            onChange={event => change('keywordSlug', event.target.value)}
+            helperText={locked ? 'This article’s canonical URL is locked.' : 'Optional. Leave blank to generate from the article title.'}
+            InputLabelProps={{ shrink: true }} />
           <Typography variant="caption" sx={{ overflowWrap: 'anywhere' }}>{canonical || 'Save a draft to see its canonical URL.'}</Typography>
         </Section>
         <Section title="Author" expanded>
@@ -315,10 +375,12 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
     </Box>
     {preview && <ArticlePreview draft={draft} author={authorName} onClose={() => setPreview(false)} />}
     <Dialog open={Boolean(confirmation)} onClose={() => setConfirmation(null)}>
-      <DialogTitle>Prepare {confirmation} request</DialogTitle>
-      <DialogContent>This freezes the saved revision for the owner. The live article changes after an approved Git/Vercel release.</DialogContent>
+      <DialogTitle>{directPublishing ? (confirmation === 'unpublish' ? 'Unpublish article?' : `${publishLabel}?`) : `Prepare ${confirmation} request`}</DialogTitle>
+      <DialogContent>{directPublishing
+        ? 'This releases the saved revision after validation. The public status changes once the release is verified.'
+        : 'This freezes the saved revision for the owner. The live article changes after an approved Git/Vercel release.'}</DialogContent>
       <DialogActions><Button onClick={() => setConfirmation(null)}>Cancel</Button>
-        <Button variant="contained" onClick={() => confirmation && prepare(confirmation)}>Prepare request</Button></DialogActions>
+        <Button variant="contained" onClick={() => confirmation && prepare(confirmation)}>{directPublishing ? 'Confirm release' : 'Prepare request'}</Button></DialogActions>
     </Dialog>
   </Stack>;
 }

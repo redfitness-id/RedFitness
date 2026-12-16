@@ -1,3 +1,4 @@
+import publishedSnapshot from './src/content/articles/published-snapshot.mjs';
 import path from 'path';
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
@@ -6,6 +7,7 @@ import { commercialPages, renderCommercialHtml } from './scripts/prerender-comme
 import { getSectionDefaults } from './src/content';
 import { buildSitemap, editorialPaths, publicPaths } from './src/seo/routes.mjs';
 import { buildLinkCoverage } from './src/content/articles/graph.mjs';
+import { articlePath, getArticle } from './src/content/articles/index.mjs';
 import { articleRedirects } from './src/content/articles/redirects.mjs';
 import { renderEditorialHtml } from './scripts/prerender-editorial.mjs';
 
@@ -27,15 +29,23 @@ export default defineConfig({
       configurePreviewServer(server) {
         server.middlewares.use((request, response, next) => {
           const url = new URL(request.url ?? '/', 'http://localhost');
-          const commercial = commercialPages(getSectionDefaults);
-          if (url.pathname !== '/' && commercial.has(url.pathname)) {
-            request.url = `${url.pathname}.html${url.search}`;
-            return next();
+          const pathname = url.pathname.replace(/\/+$/, '') || '/';
+          const destination = redirectsBySource.get(pathname);
+          if (destination) {
+            response.writeHead(308, { Location: destination + url.search });
+            response.end();
+            return;
           }
-          const destination = redirectsBySource.get(url.pathname);
-          if (!destination) return next();
-          response.writeHead(308, { Location: destination + url.search });
-          response.end();
+          const commercial = commercialPages(getSectionDefaults);
+          if (pathname !== '/' && (commercial.has(pathname) || editorialPaths().includes(pathname) ||
+            Object.entries(publishedSnapshot?.history ?? {}).some(([articleId, entry]) =>
+              articlePath({ ...entry, articleId }) === pathname))) {
+            request.url = `${pathname}.html${url.search}`;
+          } else if (pathname !== '/' && !path.extname(pathname) && request.headers.accept?.includes('text/html')) {
+            // Match Vercel's SPA fallback instead of serving the prerendered homepage.
+            request.url = `/app.html${url.search}`;
+          }
+          return next();
         });
       },
       generateBundle: {
@@ -49,13 +59,21 @@ export default defineConfig({
           const paths = publicPaths();
           const coverage = buildLinkCoverage(paths);
           const vercel = JSON.parse(readFileSync(path.resolve('vercel.json'), 'utf8'));
+          const retired = Object.entries(publishedSnapshot?.history ?? {})
+            .filter(([id]) => !getArticle(id)).map(([articleId, history]) => articlePath({ ...history, articleId }));
           if (JSON.stringify(redirects) !== JSON.stringify(vercel.redirects)
-            || redirects.some(({ source, destination }) => paths.includes(source) || !paths.includes(destination))) {
+            || redirects.some(({ source, destination }) => paths.includes(source) || (!paths.includes(destination) && !retired.includes(destination)))) {
             throw new Error('Vercel article redirects must match the retired URL catalog and target canonical pages directly');
           }
           this.info(`Editorial link coverage: ${JSON.stringify(coverage)}`);
           this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: buildSitemap() });
+          this.emitFile({ type: 'asset', fileName: 'editorial-release.json',
+            source: JSON.stringify({ id: publishedSnapshot?.id ?? 'repository-v3' }) });
 
+          for (const route of retired) {
+            this.emitFile({ type: 'asset', fileName: `${route.slice(1)}.html`,
+              source: '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Artikel tidak tersedia | RED FITNESS</title><main><h1>Artikel tidak tersedia</h1><a href="/articles">Lihat artikel</a></main></html>' });
+          }
           for (const route of editorialPaths()) {
             const source = await renderEditorialHtml(index.source, route);
             this.emitFile({ type: 'asset', fileName: `${route.slice(1)}.html`, source });

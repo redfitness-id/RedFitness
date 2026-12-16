@@ -1,0 +1,2 @@
+[functions.editorial-publish]
+verify_jwt = false

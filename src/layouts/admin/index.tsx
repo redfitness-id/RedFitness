@@ -23,7 +23,7 @@ const NAV_ITEMS: { label: string; path: string; icon: string; roles: AdminRole[]
 ];
 
 export default function AdminLayout() {
-  const { user, role, loading, signOut } = useAdminAuth();
+  const { user, role, editorialRole, loading, signOut } = useAdminAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const compact = useMediaQuery('(max-width: 899px)');
@@ -45,7 +45,8 @@ export default function AdminLayout() {
 
   if (!user) return null;
 
-  const visibleItems = NAV_ITEMS.filter((item) => role && item.roles.includes(role));
+  const visibleItems = NAV_ITEMS.filter(item => (role && item.roles.includes(role)) ||
+    (editorialRole && item.path === '/rf-admin/articles'));
 
   const handleSignOut = async () => {
     if (!allowEditorialNavigation()) return;

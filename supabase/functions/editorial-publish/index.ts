@@ -1,0 +1,98 @@
+const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const site = 'https://www.redfitness.co.id';
+const headers = {
+  'access-control-allow-origin': site,
+  'access-control-allow-headers': 'authorization, apikey, x-client-info, content-type',
+  'access-control-allow-methods': 'POST, OPTIONS',
+  'cache-control': 'no-store',
+};
+
+const reply = (status: number, value: unknown) => Response.json(value, { status, headers });
+const env = (name: string) => Deno.env.get(name) ?? '';
+
+function database(path: string, key: string, authorization: string, body: unknown, method = 'POST') {
+  return fetch(env('SUPABASE_URL') + '/rest/v1/' + path, {
+    method,
+    headers: { apikey: key, authorization, 'content-type': 'application/json', prefer: 'return=representation' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(10000),
+  });
+}
+
+async function workerAuthorized(token: string) {
+  const secret = env('EDITORIAL_WORKER_SECRET');
+  if (secret.length < 32 || !token) return false;
+  const bytes = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', bytes.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+  const input = bytes.encode('editorial-worker');
+  const signature = await crypto.subtle.sign('HMAC', key, input);
+  const candidate = await crypto.subtle.importKey('raw', bytes.encode(token), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+  return crypto.subtle.verify('HMAC', candidate, signature, input);
+}
+
+Deno.serve(async request => {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+  if (request.method !== 'POST') return reply(405, { message: 'Use POST.' });
+  if (env('EDITORIAL_PUBLISH_ENABLED') !== 'true') return reply(503, { message: 'Direct publishing is disabled.' });
+  try {
+    const raw = await request.text();
+    if (raw.length > 2000) return reply(413, { message: 'Invalid release details.' });
+    const input = JSON.parse(raw);
+    if (!input || typeof input !== 'object') return reply(400, { message: 'Invalid request.' });
+    if (input.action === 'claim' || input.action === 'finish') {
+      if (!(await workerAuthorized(request.headers.get('x-editorial-worker') ?? ''))) return reply(403, { message: 'Worker access denied.' });
+      if (!uuid.test(input.id ?? '') || !/^\d{1,20}$/.test(input.run ?? '')) return reply(400, { message: 'Invalid release ID.' });
+      const key = env('SUPABASE_SERVICE_ROLE_KEY');
+      if (input.action === 'claim') {
+        const response = await database('rpc/editorial_claim', key, 'Bearer ' + key, { p_id: input.id, p_run: input.run });
+        if (!response.ok) return reply(502, { message: 'Could not claim the release.' });
+        const [release] = await response.json();
+        return reply(200, { release: release ?? null });
+      }
+      const deployed = input.state === 'deployed' && /^[a-f0-9]{40}$/.test(input.sha ?? '');
+      const failed = input.state === 'failed' && typeof input.feedback === 'string' && input.feedback.trim().length > 0;
+      if (!deployed && !failed) return reply(400, { message: 'Invalid release result.' });
+      const response = await database('editorial_release_requests?id=eq.' + input.id + '&automation_state=eq.running&worker_run_id=eq.' + input.run + '&select=id',
+        key, 'Bearer ' + key, {
+          automation_state: deployed ? 'deployed' : 'failed',
+          deployed_sha: deployed ? input.sha : null,
+          verified_at: deployed ? new Date().toISOString() : null,
+          feedback: deployed ? null : input.feedback.slice(0, 500),
+        }, 'PATCH');
+      if (!response.ok || (await response.json()).length !== 1) return reply(409, { message: 'No running release matched.' });
+      return reply(200, { ok: true });
+    }
+
+    const authorization = request.headers.get('authorization') ?? '';
+    const dispatch = env('EDITORIAL_DISPATCH_TOKEN');
+    if (!dispatch) return reply(503, { message: 'Publishing is awaiting configuration.' });
+    if (!/^Bearer \S+$/.test(authorization)) return reply(401, { message: 'Sign in before publishing.' });
+    if (input.action !== 'start' || !/^a\d{4,15}$/.test(input.articleId ?? '')
+      || !['publish', 'unpublish'].includes(input.operation) || !Number.isSafeInteger(input.revision)
+      || input.revision < 1 || (input.base !== 'repository-v3' && !uuid.test(input.base ?? ''))) {
+      return reply(400, { message: 'Invalid release details.' });
+    }
+    // PostgREST validates the user's JWT and the RPC checks the user's database role.
+    const response = await database('rpc/editorial_enqueue', env('SUPABASE_ANON_KEY'), authorization, {
+      p_article: input.articleId, p_operation: input.operation, p_revision: input.revision, p_base: input.base,
+    });
+    if (!response.ok) {
+      const failure = await response.json();
+      const denied = [401, 403].includes(response.status);
+      return reply(denied ? response.status : 409, { message: denied ? 'Publishing permission required.' :
+        failure.code === 'P0001' ? failure.message : 'The release could not be queued. Refresh and try again.' });
+    }
+    const [release] = await response.json();
+    if (release.automation_state !== 'queued') return reply(200, release);
+    const result = await fetch('https://api.github.com/repos/redfitness-id/RedFitness/actions/workflows/editorial-release.yml/dispatches', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + dispatch, 'content-type': 'application/json', accept: 'application/vnd.github+json' },
+      body: JSON.stringify({ ref: 'main', inputs: { release_id: release.id } }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!result.ok) return reply(502, { message: 'The request is queued. Retry to start publishing.', id: release.id });
+    return reply(202, release);
+  } catch {
+    return reply(502, { message: 'Publishing service unavailable. Retry the same request shortly.' });
+  }
+});

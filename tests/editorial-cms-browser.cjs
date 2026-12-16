@@ -68,7 +68,7 @@ async function contextFor(browser, user) {
     const limited = await contextFor(browser, scheduler);
     const limitedPage = await limited.newPage();
     await limitedPage.goto(base + '/rf-admin/articles');
-    await limitedPage.getByText('Editorial administration requires the admin role.').waitFor();
+    await limitedPage.getByText('Your account does not have access to this editorial area.').waitFor();
     assert.equal(await limitedPage.getByRole('button', { name: 'New article' }).count(), 0);
     await limited.close();
 
@@ -135,7 +135,13 @@ async function contextFor(browser, user) {
     await page.getByRole('link', { name: 'Articles', exact: true }).click();
     await page.getByRole('link', { name: 'New article' }).click();
     await page.getByLabel('Article title', { exact: true }).fill('Unpublished editorial pilot');
-    await page.getByLabel('URL keyword').fill('unpublished-editorial-pilot');
+    const slug = page.getByLabel('URL keyword');
+    assert.equal(await slug.inputValue(), '');
+    assert.equal(await slug.getAttribute('placeholder'), 'unpublished-editorial-pilot');
+    await slug.fill('Invalid SEO slug');
+    await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+    await page.getByText('Use only lowercase letters, numbers, and single hyphens in the URL keyword.').waitFor();
+    await slug.clear();
     await page.getByLabel('Rubric').click();
     await page.getByRole('option', { name: 'Personal Training', exact: true }).click();
     await page.getByLabel('Author', { exact: true }).click();
@@ -190,6 +196,7 @@ async function contextFor(browser, user) {
     await page.getByRole('button', { name: 'Save draft', exact: true }).click();
     await page.getByText('Draft saved.', { exact: true }).waitFor();
     await page.getByText('Edit a0009', { exact: true }).waitFor();
+    assert.equal(await slug.inputValue(), 'unpublished-editorial-pilot');
     await page.goBack();
     await page.getByRole('table', { name: 'Editorial articles' }).waitFor();
     await page.goForward();
@@ -219,6 +226,7 @@ async function contextFor(browser, user) {
     response = await fetch(rest + '/editorial_release_requests?article_id=eq.a0009&select=payload', { headers: permitted });
     const [request] = await response.json();
     assert.equal(request.payload.article.title, 'Unpublished editorial pilot revised');
+    assert.equal(request.payload.article.keywordSlug, 'unpublished-editorial-pilot');
     assert.equal(request.payload.article.seoTitle, 'Editorial pilot SEO title');
     assert.equal(request.payload.article.imageAlt, 'Trainer next to the benches');
     assert.equal(request.payload.article.imageCaption, 'Planning a first training session');

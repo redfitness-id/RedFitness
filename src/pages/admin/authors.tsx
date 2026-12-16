@@ -1,3 +1,4 @@
+import { directPublishing } from 'src/contexts/admin-auth-context';
 import { useEffect, useState } from 'react';
 import {
   Alert, Avatar, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Paper, Stack,
@@ -137,6 +138,40 @@ function AuthorEditor() {
   );
 }
 
+function EditorialPermissions() {
+  const [userId, setUserId] = useState('');
+  const [role, setRole] = useState('publisher');
+  const [result, setResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function assign() {
+    setBusy(true);
+    try {
+      const { error } = await supabase.rpc('editorial_assign', {
+        p_user: userId.trim(), p_role: role === 'none' ? null : role,
+      });
+      setResult(error ? { success: false, message: 'Could not save access. Confirm the existing user ID.' }
+        : { success: true, message: 'Editorial access saved. The user can sign in again to refresh access.' });
+    } catch {
+      setResult({ success: false, message: 'Could not reach the permissions service. Retry shortly.' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <Paper sx={{ p: 2, mt: 3 }}><Stack spacing={2}>
+    <Typography variant="h6">Editorial permissions</Typography>
+    <TextField label="Existing Supabase user ID" value={userId} onChange={event => setUserId(event.target.value)} />
+    <TextField select label="Editorial access" value={role} onChange={event => setRole(event.target.value)}>
+      <MenuItem value="editor">Editor</MenuItem>
+      <MenuItem value="publisher">Publisher</MenuItem>
+      <MenuItem value="none">Remove editorial access</MenuItem>
+    </TextField>
+    <Button variant="outlined" disabled={busy || !/^[0-9a-f-]{36}$/i.test(userId.trim())} onClick={assign}>Save access</Button>
+    {result && <Alert severity={result.success ? 'success' : 'error'}>{result.message}</Alert>}
+  </Stack></Paper>;
+}
+
 export default function AdminAuthorsPage() {
-  return <EditorialAccess><AuthorEditor /></EditorialAccess>;
+  return <EditorialAccess adminOnly><AuthorEditor />{directPublishing && <EditorialPermissions />}</EditorialAccess>;
 }
