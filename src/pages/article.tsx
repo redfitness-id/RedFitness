@@ -65,11 +65,11 @@ export default function ArticlePage() {
           {updated && <Typography variant="body2">Terakhir diperbarui: <time dateTime={updated}>{formatEditorialDate(updated)}</time></Typography>}
           {reviewer && <Typography variant="body2">Ditinjau oleh <Link component={RouterLink} to={authorPath(reviewer.slug)} color="inherit">{reviewer.name}</Link></Typography>}
         </Box>
-        <Box component="img" src={article.image} alt={article.imageAlt ?? ''} sx={{ display: 'block', width: 1, aspectRatio: '16 / 7', objectFit: 'cover', mt: 3 }} />
-        {article.imageCaption && <Typography variant="caption" component="p" sx={{ mt: 1, color: '#ccc' }}>{article.imageCaption}</Typography>}
-        <Typography sx={{ mt: 3, p: 2.5, borderLeft: '3px solid #DF2026', bgcolor: '#171111', lineHeight: 1.7 }}>
+        {article.image && <Box component="img" src={article.image} alt={article.imageAlt ?? ''} sx={{ display: 'block', width: 1, aspectRatio: '16 / 7', objectFit: 'cover', mt: 3 }} />}
+        {article.image && article.imageCaption && <Typography variant="caption" component="p" sx={{ mt: 1, color: '#ccc' }}>{article.imageCaption}</Typography>}
+        {article.directAnswer.trim() && <Typography sx={{ mt: 3, p: 2.5, borderLeft: '3px solid #DF2026', bgcolor: '#171111', lineHeight: 1.7 }}>
           {article.directAnswer}
-        </Typography>
+        </Typography>}
         <Box sx={{
           color: '#dedede', fontSize: { xs: '1rem', md: '1.0625rem' }, lineHeight: 1.8,
           '& h2': { color: '#fff', fontSize: { xs: '1.375rem', md: '1.625rem' }, lineHeight: 1.3, mt: 4, mb: 1 },

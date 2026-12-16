@@ -147,23 +147,20 @@ async function contextFor(browser, user) {
     await page.getByLabel('Author', { exact: true }).click();
     await page.getByRole('option', { name: 'Editorial QA fixture' }).click();
     await page.getByRole('button', { name: 'Cover image', exact: true }).click();
-    await page.getByLabel('Cover image URL or repository asset').fill('javascript:invalid');
+    const cover = page.getByLabel('Cover image URL or repository asset (optional)', { exact: true });
+    await cover.fill('javascript:invalid');
     await page.getByText('This URL could not be previewed as a public image.').waitFor();
-    await page.getByLabel('Cover image URL or repository asset').fill('/assets/background/member.webp');
-    await page.getByLabel('Cover alt text').fill('Trainer next to the benches');
-    await page.getByLabel('Cover caption (optional)').fill('Planning a first training session');
+    await cover.clear();
     await page.getByRole('button', { name: 'SEO settings', exact: true }).click();
     await page.getByLabel('SEO title (optional)').fill('Editorial pilot SEO title');
     await page.getByLabel('Excerpt / meta description').fill('An isolated pilot for the article publishing integration.');
-    await page.getByLabel('Primary keyword').fill('unpublished editorial pilot');
-    await page.getByLabel('Secondary keywords (comma-separated)').fill('editorial QA');
-    await page.getByLabel('Topic cluster').fill('coaching');
-    await page.getByLabel('Search intent').click();
-    await page.getByRole('option', { name: 'plan', exact: true }).click();
+    for (const label of ['Primary keyword', 'Secondary keywords (comma-separated)', 'Topic cluster', 'Search intent']) {
+      assert.equal(await page.getByLabel(label, { exact: true }).count(), 0, label);
+    }
     await page.getByRole('button', { name: 'Commercial CTA', exact: true }).click();
     await page.getByLabel('Commercial CTA', { exact: true }).click();
     await page.getByRole('option', { name: 'Lihat Personal Training' }).click();
-    await page.getByLabel('Direct answer').fill('This fixture is only for a local publication test.');
+    assert.equal(await page.getByLabel('Direct answer (optional)').inputValue(), '');
     const body = page.getByRole('textbox', { name: 'Article body' });
     await body.fill('Pilot checklist');
     await page.getByRole('button', { name: 'H2', exact: true }).click();
@@ -228,8 +225,12 @@ async function contextFor(browser, user) {
     assert.equal(request.payload.article.title, 'Unpublished editorial pilot revised');
     assert.equal(request.payload.article.keywordSlug, 'unpublished-editorial-pilot');
     assert.equal(request.payload.article.seoTitle, 'Editorial pilot SEO title');
-    assert.equal(request.payload.article.imageAlt, 'Trainer next to the benches');
-    assert.equal(request.payload.article.imageCaption, 'Planning a first training session');
+    assert.equal(request.payload.article.image, '');
+    assert.equal(request.payload.article.directAnswer, '');
+    assert.equal(request.payload.article.primaryKeyword, 'Unpublished editorial pilot');
+    assert.deepEqual(request.payload.article.secondaryKeywords, ['unpublished editorial pilot']);
+    assert.equal(request.payload.article.topicCluster, 'training');
+    assert.equal(request.payload.article.searchIntent, 'compare');
     assert.deepEqual(request.payload.article.internalLinkTargets, ['/articles/a0003']);
     assert.match(request.payload.article.body, /^## Pilot checklist/);
     assert.match(request.payload.article.body, /\*\*Verify draft isolation\*\*/);

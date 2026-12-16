@@ -36,7 +36,7 @@ export function editorialSchema({ article, author, canonical, description, langu
       '@type': 'Article',
       headline: article.title,
       description,
-      image: [new URL(article.image, SITE_ORIGIN).href],
+      ...(article.image ? { image: [new URL(article.image, SITE_ORIGIN).href] } : {}),
       url: canonical,
       mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
       inLanguage: language,

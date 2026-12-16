@@ -53,9 +53,9 @@ async function editorialBody({ author, article, description }) {
       h('p', null, links.author.biography),
       date(article.datePublished, 'Diterbitkan:'), date(editorialUpdate(article), 'Terakhir diperbarui:'),
       reviewer && h('p', null, 'Ditinjau oleh ', anchor(authorPath(reviewer.slug), reviewer.name)),
-      h('img', { src: article.image, alt: article.imageAlt ?? '', className: 'editorial-cover' }),
-      article.imageCaption && h('p', null, article.imageCaption),
-      h('p', { className: 'editorial-answer' }, article.directAnswer),
+      article.image && h('img', { src: article.image, alt: article.imageAlt ?? '', className: 'editorial-cover' }),
+      article.image && article.imageCaption && h('p', null, article.imageCaption),
+      article.directAnswer.trim() && h('p', { className: 'editorial-answer' }, article.directAnswer),
       h(Markdown, { children: articleMarkdown(article), remarkPlugins: [remarkGfm] }),
       h('p', null, anchor(links.pillar.href, links.pillar.label)),
       links.related.length > 0 && h('section', null, h('h2', null, 'Artikel terkait'), articleList(links.related)));
