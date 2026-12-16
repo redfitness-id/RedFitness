@@ -163,7 +163,7 @@ export default function RedSeitaiHero() {
                 '&:hover': { bgcolor: RED_DARK, boxShadow: 'none' },
               }}
             >
-              Explore Treatments
+              {content.button1}
             </Button>
 
             <Button
@@ -186,7 +186,7 @@ export default function RedSeitaiHero() {
                 '&:hover': { borderColor: RED, bgcolor: alpha(RED, 0.1) },
               }}
             >
-              View Club Directory
+              {content.button2}
             </Button>
           </Stack>
         </m.div>

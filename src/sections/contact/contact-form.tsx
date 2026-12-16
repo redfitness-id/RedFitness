@@ -51,10 +51,10 @@ export default function PersonalTrainingFinal() {
                 }}
               >
                 <Typography variant="h4" component="h2" sx={{ mb: 2 }}>
-                  Ask a Club About Personal Training
+                  Tanya Personal Training ke Klub
                 </Typography>
                 <Typography variant="body2" sx={{ mb: 3, color: alpha('#fff', 0.72) }}>
-                  Choose a RED FITNESS club and ask about trainer availability or what to expect at your first assessment.
+                  Pilih klub RED FITNESS untuk menanyakan ketersediaan trainer dan persiapan asesmen awal.
                 </Typography>
                 <Button
                   component={InquiryInfoLink}
@@ -65,7 +65,7 @@ export default function PersonalTrainingFinal() {
                   endIcon={<Iconify icon="solar:arrow-right-up-bold" />}
                   sx={{ borderRadius: 0, bgcolor: RED, '&:hover': { bgcolor: RED_DARK } }}
                 >
-                  Ask About Personal Training
+                  Tanya Personal Training
                 </Button>
               </Box>
             </m.div>
@@ -118,7 +118,7 @@ export default function PersonalTrainingFinal() {
           </m.div>
 
           <Stack spacing={2} sx={{ maxWidth: 800, mx: 'auto' }}>
-            {FAQ.map((item, index) => (
+            {FAQ.filter((item) => item.question && item.answer).map((item, index) => (
               <m.div key={index} variants={varFade().inUp}>
                 <Accordion 
                   sx={{ 

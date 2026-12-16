@@ -1,3 +1,4 @@
+import { homeIntro } from 'src/content/commercial-copy.mjs';
 import { m, useScroll } from 'framer-motion';
 import { useEffect, useRef, useState, useCallback } from 'react';
 // @mui
@@ -5,7 +6,6 @@ import { styled, alpha, useTheme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
-import Rating from '@mui/material/Rating';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import Grid from '@mui/material/Unstable_Grid2';
@@ -135,30 +135,13 @@ export default function HomeHero() {
       sx={{
         height: 1,
         mx: 'auto',
-        maxWidth: 520,
+        maxWidth: 680,
         opacity: opacity > 0 ? opacity : 0,
         mt: {
           md: `-${HEADER.H_DESKTOP + percent * 2.5}px`,
         },
       }}
     >
-      {/* Small overline label */}
-      <m.div variants={varFade().inDown}>
-        <Box
-          sx={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 1,
-            mb: 3,
-            px: 2,
-            py: 0.75,
-            border: `1px solid ${alpha(RED, 0.4)}`,
-            borderRadius: 0.5,
-          }}
-        >
-        </Box>
-      </m.div>
-
       {/* Main heading */}
       <m.div variants={varFade().in}>
         <Typography
@@ -168,17 +151,13 @@ export default function HomeHero() {
             fontWeight: 900,
             lineHeight: 1.1,
             letterSpacing: -1,
-            fontSize: { xs: '2.8rem', md: '4rem' },
+            fontSize: { xs: '2rem', sm: '2.8rem', md: '3.5rem' },
             color: 'common.white',
             mb: 2,
             fontFamily: "'Poppins', sans-serif",
-            textTransform: 'uppercase',
           }}
         >
-          Train Better.{' '}
-          <Box component="span" sx={{ color: RED }}>
-            Achieve More.
-          </Box>
+          {homeIntro.title}
         </Typography>
       </m.div>
 
@@ -187,55 +166,21 @@ export default function HomeHero() {
           variant="body1"
           textAlign="center"
           sx={{
-            color: alpha('#fff', 0.5),
+            color: alpha('#fff', 0.86),
             mb: 2,
             mx: 'auto',
-            maxWidth: 400,
+            maxWidth: 570,
             lineHeight: 1.7,
             fontSize: { xs: '0.9rem', md: '1rem' },
           }}
         >
-          A modern fitness experience built to elevate your strength, performance, and lifestyle.
+          {homeIntro.description}
         </Typography>
       </m.div>
 
       <m.div variants={varFade().in}>
-        <Stack
-          spacing={0.75}
-          direction="row"
-          alignItems="center"
-          justifyContent="center"
-          sx={{ my: 2.5 }}
-        >
-          <Rating
-            readOnly
-            value={4.9}
-            precision={0.1}
-            max={5}
-            sx={{ '& .MuiRating-iconFilled': { color: RED } }}
-          />
-          <Typography variant="caption" sx={{ color: alpha('#fff', 0.45) }}>
-            <Box component="strong" sx={{ mr: 0.5, color: 'common.white' }}>
-              4.9/5
-            </Box>
-            from 1000+ members
-          </Typography>
-        </Stack>
-      </m.div>
-
-      <m.div variants={varFade().in}>
-        <Stack spacing={1.5} direction={{ xs: 'column-reverse', sm: 'row' }} sx={{ mb: 5 }}>
-          <Stack alignItems="center" spacing={1.5}>
-            <Typography
-              variant="caption"
-              sx={{ color: alpha('#fff', 0.45), fontWeight: 600, letterSpacing: 1 }}
-            >
-              Starting from{' '}
-              <Box component="span" sx={{ color: 'common.white', fontWeight: 800, fontSize: '1rem' }}>
-                195k/month
-              </Box>
-            </Typography>
-
+        <Stack spacing={1.5} direction={{ xs: 'column', sm: 'row' }} sx={{ mb: 5 }}>
+          <Stack alignItems="center" spacing={1.5} direction={{ xs: 'column', sm: 'row' }}>
             <Button
               component={RouterLink}
               href={paths.about}
@@ -258,7 +203,7 @@ export default function HomeHero() {
                 },
               }}
             >
-              View Membership
+              Lihat Membership
             </Button>
 
             <Link
@@ -268,7 +213,7 @@ export default function HomeHero() {
               href={paths.clubs}
               preserveCampaignSearch
               sx={{
-                color: alpha('#fff', 0.4),
+                color: alpha('#fff', 0.82),
                 textDecoration: 'underline',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -276,7 +221,7 @@ export default function HomeHero() {
               }}
             >
               <Iconify icon="eva:pin-outline" width={16} sx={{ mr: 0.5 }} />
-              Find a Club
+              Cari Klub
             </Link>
           </Stack>
         </Stack>

@@ -1,3 +1,4 @@
+import { trialCopy } from 'src/content/commercial-copy.mjs';
 import { useState, useEffect, useId, useRef } from 'react';
 import { classifyTrialOutcome, unconfirmedTrialMessages } from 'src/analytics/trial-outcome';
 import { useTrialAnalytics } from 'src/analytics/use-trial-analytics';
@@ -28,9 +29,9 @@ const fieldSx = (theme: any) => ({
     '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.3)' },
     '&.Mui-focused fieldset': { borderColor: '#DF2026' },
   },
-  '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.4)', fontSize: '0.875rem' },
-  '& .MuiInputLabel-root.Mui-focused': { color: '#DF2026' },
-  '& .MuiSelect-icon': { color: 'rgba(255,255,255,0.4)' },
+  '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.68)', fontSize: '0.875rem' },
+  '& .MuiInputLabel-root.Mui-focused': { color: '#FF8588' },
+  '& .MuiSelect-icon': { color: 'rgba(255,255,255,0.68)' },
 });
 
 // ----------------------------------------------------------------------
@@ -64,7 +65,11 @@ export default function StickyFreeTrial() {
   const handleSubmit = async () => {
     if (submissionLocked.current) return;
     if (!form.first_name.trim() || !form.email.trim()) {
-      setError('First name and email are required.');
+      setError(trialCopy.required);
+      return;
+    }
+    if (import.meta.env.VITE_COPY_REVIEW === 'true') {
+      setError('Mode Preview. Pengajuan ini tidak dikirim.');
       return;
     }
     submissionLocked.current = true;
@@ -108,12 +113,14 @@ export default function StickyFreeTrial() {
       sx={{
         '--trial-panel-width': 'min(380px, calc(100vw - 52px))',
         position: 'fixed',
-        top: { xs: open ? 12 : '20%', sm: '20%' },
-        transform: open ? 'translateX(0)' : 'translateX(var(--trial-panel-width))',
+        top: { xs: open ? 12 : 'auto', sm: '20%' },
+        bottom: { xs: open ? 'auto' : 12, sm: 'auto' },
+        transform: { xs: 'none', sm: open ? 'translateX(0)' : 'translateX(var(--trial-panel-width))' },
         transition: 'transform 240ms ease-out',
         '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-        left: 'max(0px, calc(100vw - 432px))',
-        width: 'min(432px, 100vw)',
+        left: { xs: open ? 0 : 'auto', sm: 'max(0px, calc(100vw - 432px))' },
+        right: { xs: open ? 'auto' : 12, sm: 'auto' },
+        width: { xs: open ? '100vw' : 'auto', sm: 'min(432px, 100vw)' },
         zIndex: 9999,
         display: 'flex',
         alignItems: 'flex-start',
@@ -130,7 +137,7 @@ export default function StickyFreeTrial() {
         sx={{
           cursor: 'pointer',
           border: 0,
-          width: 52,
+          width: { xs: open ? 52 : 'auto', sm: 52 },
           flexShrink: 0,
           bgcolor: '#DF2026',
           color: 'common.white',
@@ -138,13 +145,13 @@ export default function StickyFreeTrial() {
           borderTopLeftRadius: 8,
           borderBottomLeftRadius: 8,
           boxShadow: theme.customShadows.z24,
-          writingMode: 'vertical-rl',
+          writingMode: { xs: open ? 'vertical-rl' : 'horizontal-tb', sm: 'vertical-rl' },
           textOrientation: 'mixed',
-          transform: 'rotate(180deg)',
+          transform: { xs: open ? 'rotate(180deg)' : 'none', sm: 'rotate(180deg)' },
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          minHeight: 120,
+          minHeight: { xs: open ? 120 : 44, sm: 120 },
           fontWeight: 800,
           letterSpacing: 2,
           fontSize: 13,
@@ -153,7 +160,7 @@ export default function StickyFreeTrial() {
           '&:hover': { bgcolor: '#A8171C' },
         }}
       >
-        {open ? 'CLOSE' : 'TRY US FOR FREE'}
+        {open ? 'TUTUP' : 'AJUKAN FREE TRIAL'}
       </Box>
 
       {/* FORM PANEL */}
@@ -173,20 +180,20 @@ export default function StickyFreeTrial() {
 
           boxShadow: `-24px 24px 72px -8px ${alpha(theme.palette.common.black, 0.48)}`,
           borderLeft: `3px solid #DF2026`,
-          display: 'flex',
+          display: { xs: open ? 'flex' : 'none', sm: 'flex' },
           flexDirection: 'column',
         }}
       >
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
           <Box>
             <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: '1rem', fontFamily: "'Poppins', sans-serif", textTransform: 'uppercase', letterSpacing: 0.5 }}>
-              Free Trial
+              {trialCopy.title}
             </Typography>
-            <Typography sx={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.72rem', fontFamily: 'monospace', letterSpacing: 1 }}>
-              Register your first session free
+            <Typography sx={{ color: 'rgba(255,255,255,0.68)', fontSize: '0.72rem', fontFamily: 'monospace', letterSpacing: 1 }}>
+              {trialCopy.intro}
             </Typography>
           </Box>
-          <IconButton aria-label="Close free trial" onClick={() => { setOpen(false); triggerRef.current?.focus(); }} size="small" sx={{ color: 'rgba(255,255,255,0.35)', '&:hover': { color: '#fff' } }}>
+          <IconButton aria-label="Tutup Free Trial" onClick={() => { setOpen(false); triggerRef.current?.focus(); }} size="small" sx={{ color: 'rgba(255,255,255,0.68)', '&:hover': { color: '#fff' } }}>
             <Iconify icon="eva:close-fill" />
           </IconButton>
         </Stack>
@@ -197,17 +204,17 @@ export default function StickyFreeTrial() {
               <Iconify icon="solar:check-circle-bold-duotone" width={32} sx={{ color: '#DF2026' }} />
             </Box>
             <Typography sx={{ color: '#fff', fontWeight: 700, textAlign: 'center', fontFamily: "'Poppins', sans-serif" }}>
-              You&apos;re Registered!
+              <span role="status">{trialCopy.received}</span>
             </Typography>
-            <Typography sx={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.85rem', textAlign: 'center', lineHeight: 1.7 }}>
-              We&apos;ll be in touch shortly. Check your email for confirmation.
+            <Typography sx={{ color: 'rgba(255,255,255,0.68)', fontSize: '0.85rem', textAlign: 'center', lineHeight: 1.7 }}>
+              {trialCopy.next}
             </Typography>
             <Button
               size="small"
               onClick={() => { submissionLocked.current = false; setSuccess(false); }}
               sx={{ color: '#DF2026', fontSize: '0.75rem', fontFamily: 'monospace', letterSpacing: 1, textTransform: 'uppercase' }}
             >
-              Register again
+              Ajukan Lagi
             </Button>
           </Stack>
         ) : (
@@ -215,7 +222,7 @@ export default function StickyFreeTrial() {
             <TextField
               fullWidth
               size="small"
-              label="First Name *"
+              required label="Nama depan"
               value={form.first_name}
               onChange={handleChange('first_name')}
               sx={fieldSx(theme)}
@@ -223,7 +230,7 @@ export default function StickyFreeTrial() {
             <TextField
               fullWidth
               size="small"
-              label="Last Name"
+              label="Nama belakang"
               value={form.last_name}
               onChange={handleChange('last_name')}
               sx={fieldSx(theme)}
@@ -231,7 +238,7 @@ export default function StickyFreeTrial() {
             <TextField
               fullWidth
               size="small"
-              label="Email *"
+              required label="Email"
               type="email"
               value={form.email}
               onChange={handleChange('email')}
@@ -240,7 +247,7 @@ export default function StickyFreeTrial() {
             <TextField
               fullWidth
               size="small"
-              label="Phone Number"
+              label="Nomor telepon"
               type="tel"
               autoComplete="tel"
               value={form.phone}
@@ -251,20 +258,20 @@ export default function StickyFreeTrial() {
               select
               fullWidth
               size="small"
-              label="Preferred Club"
+              label="Klub pilihan"
               value={form.club_id}
               onChange={handleChange('club_id')}
               sx={fieldSx(theme)}
               SelectProps={{ MenuProps: { sx: { zIndex: 10001 }, PaperProps: { sx: { bgcolor: '#1a1a1a', color: '#fff', '& .MuiMenuItem-root:hover': { bgcolor: 'rgba(223,32,38,0.08)' } } } } }}
             >
-              <MenuItem value="">Select Club (optional)</MenuItem>
+              <MenuItem value="">Pilih klub (opsional)</MenuItem>
               {clubs.map((c) => (
                 <MenuItem key={c.id} value={String(c.id)}>{c.name}</MenuItem>
               ))}
             </TextField>
 
             {error && (
-              <Typography role="alert" sx={{ color: '#DF2026', fontSize: '0.78rem', fontFamily: 'monospace' }}>
+              <Typography role="alert" sx={{ color: '#FF8588', fontSize: '0.78rem', fontFamily: 'monospace' }}>
                 {error}
               </Typography>
             )}
@@ -291,11 +298,11 @@ export default function StickyFreeTrial() {
                 '&.Mui-disabled': { bgcolor: 'rgba(223,32,38,0.4)', color: 'rgba(255,255,255,0.5)' },
               }}
             >
-              {submitting ? <CircularProgress size={20} color="inherit" /> : 'Register Now'}
+              {submitting ? <CircularProgress size={20} color="inherit" /> : trialCopy.submit}
             </Button>
 
-            <Typography sx={{ color: 'rgba(255,255,255,0.25)', fontSize: '0.7rem', textAlign: 'center', lineHeight: 1.6 }}>
-              Your data is safe and will never be shared with third parties.
+            <Typography sx={{ color: 'rgba(255,255,255,0.68)', fontSize: '0.7rem', textAlign: 'center', lineHeight: 1.6 }}>
+              Gunakan email yang bisa kamu akses untuk pengajuan ini.
             </Typography>
           </Stack>
         )}

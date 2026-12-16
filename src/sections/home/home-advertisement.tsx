@@ -54,7 +54,7 @@ export default function HomeAdvertisement() {
               fontFamily: 'monospace',
             }}
           >
-            Level Up Today
+            Membership RED FITNESS
           </Typography>
         </Stack>
       </m.div>
@@ -76,7 +76,7 @@ export default function HomeAdvertisement() {
             fontSize: { xs: '2.5rem', md: '4.2rem' },
           }}
         >
-          Get Started With <br />
+          Mulai dari pilihan <br />
           <Box component="span" sx={{ color: RED, fontStyle: 'italic', display: 'block' }}>
             Red Fitness.
           </Box>
@@ -106,7 +106,7 @@ export default function HomeAdvertisement() {
             '&:hover': { bgcolor: RED_DARK, boxShadow: 'none' },
           }}
         >
-          Explore Membership
+          Lihat Membership
         </Button>
       </m.div>
     </Box>

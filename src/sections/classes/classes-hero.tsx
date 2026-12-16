@@ -123,6 +123,7 @@ export default function ClassesHero() {
 
         <m.div variants={varFade().inRight}>
             <Button
+            href="#class-catalog"
             variant="contained"
             size="large"
             endIcon={<Iconify icon="solar:arrow-right-up-bold" />}

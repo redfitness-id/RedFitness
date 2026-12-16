@@ -159,7 +159,7 @@ export default function PilatesPerformerHero() {
               '&:hover': { bgcolor: RED_DARK, boxShadow: 'none' },
             }}
           >
-            Explore Pilates Programs
+            {content.button}
           </Button>
         </m.div>
       </Container>

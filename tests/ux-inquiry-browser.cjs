@@ -60,8 +60,10 @@ const clubs = [
 
       const inquiry = async (label, service, selected, expectedClubCount) => {
         const destination = '/clubs' + campaign + '&service=' + service + '#club-inquiry';
-        assert.equal(await link(label).getAttribute('href'), destination);
-        await link(label).click();
+        const serviceLink = page.locator('main').getByRole('link', { name: label, exact: true })
+          .and(page.locator(`a[href="${destination}"]`));
+        assert.equal(await serviceLink.getAttribute('href'), destination);
+        await serviceLink.click();
         await page.waitForURL(origin + destination);
         const form = page.locator('#club-inquiry');
         await form.getByText(selected, { exact: true }).waitFor();
@@ -82,29 +84,29 @@ const clubs = [
         page.waitForResponse(response => response.url().includes('page_key=eq.membership') && response.url().includes('section_key=eq.hero')),
         open('/membership'),
       ]);
-      await page.getByRole('heading', { name: 'GYM MEMBERSHIP', exact: true }).waitFor();
+      await page.getByRole('heading', { name: /gym\s*membership/i }).waitFor();
       assert.equal(await page.locator('main').getByRole('button', { name: /try now|check out now/i }).count(), 0);
-      await inquiry('Ask About Gym Membership', 'membership', 'Membership', 8);
+      await inquiry('Tanya Membership ke Klub', 'membership', 'Membership', 8);
       await open('/membership');
-      await link('Explore Personal Training').click();
+      await link('Kenali Personal Training').click();
       await page.waitForURL(origin + '/personal-training' + campaign);
       await open('/personal-training');
-      await visitSection('See Personal Training Inquiry Options', 'pt-inquiry-options');
+      await visitSection('Tanya Personal Training', 'pt-inquiry-options');
       assert.equal(await page.locator('main input[type=email]').count(), 0);
-      await inquiry('Ask About Personal Training', 'personalTraining', 'Personal Training', 8);
+      await inquiry('Tanya Personal Training', 'personalTraining', 'Personal Training', 8);
 
       await open('/pilates-performer');
-      await visitSection('Explore Pilates Programs', 'pilates-programs');
+      await visitSection('Lihat Pilihan Sesi', 'pilates-programs');
       assert.equal(await page.getByRole('button', { name: 'Start Your Program', exact: true }).count(), 0);
-      await inquiry('Ask About Pilates', 'pilates', 'Pilates Performer', 4);
+      await inquiry('Tanya Reformer Pilates', 'pilates', 'Pilates Performer', 4);
 
       await open('/red-seitai');
-      await visitSection('Explore Treatments', 'seitai-treatments');
+      await visitSection('Kenali Sesi RED Seitai', 'seitai-treatments');
       assert.equal(await page.getByRole('button', { name: 'Book a Session', exact: true }).count(), 0);
-      await link('View Club Directory').click();
+      await link('Lihat Direktori Klub').click();
       await page.waitForURL(origin + '/clubs' + campaign);
       await page.getByText('Fixture Central', { exact: true }).waitFor();
-      await page.getByText('Inquire about Membership · Personal Training · Pilates Performer').waitFor();
+      await page.getByText('Layanan yang bisa ditanyakan: Membership · Personal Training · Pilates Performer').waitFor();
       const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
       assert.equal(schema['@type'], 'ItemList');
       assert.deepEqual(schema.itemListElement.at(-1).item, {
@@ -112,22 +114,22 @@ const clubs = [
       });
       assert.equal(schema.itemListElement.some(({ item }) => item.name === 'Fixture Unlisted'), false);
       assert.equal(await page.locator('main').getByRole('button', { name: /virtual tour|claim free trial|get proposal/i }).count(), 0);
-      const map = page.getByRole('link', { name: /address of Fixture Central on Google Maps/ });
+      const map = page.getByRole('link', { name: /alamat Fixture Central di Google Maps/ });
       const mapUrl = new URL(await map.getAttribute('href'));
       assert.equal(mapUrl.origin, 'https://www.google.com');
       assert.equal(mapUrl.pathname, '/maps/search/');
       assert.deepEqual([...mapUrl.searchParams], [['api', '1'], ['query', '1 Test Road']]);
       assert.equal(await map.getAttribute('rel'), 'noopener noreferrer');
-      assert.equal(await page.getByRole('link', { name: /address of Fixture Unlisted on Google Maps/ }).count(), 0);
-      const search = page.getByRole('searchbox', { name: 'Search club locations' });
+      assert.equal(await page.getByRole('link', { name: /alamat Fixture Unlisted di Google Maps/ }).count(), 0);
+      const search = page.getByRole('searchbox', { name: 'Cari lokasi klub' });
       await search.fill('sample street');
       await page.getByText('Fixture South', { exact: true }).waitFor();
       assert.equal(await page.getByText('Fixture Central', { exact: true }).count(), 0);
       await search.fill('no matching fixture');
-      await page.getByText('No clubs match your search.').waitFor();
+      await page.getByText('Belum ada klub yang cocok dengan pencarianmu.').waitFor();
 
       await open('/membership');
-      const toggle = page.getByRole('button', { name: 'TRY US FOR FREE', exact: true });
+      const toggle = page.getByRole('button', { name: 'AJUKAN FREE TRIAL', exact: true });
       await toggle.focus();
       await page.keyboard.press('Enter');
       const panel = page.getByRole('region', { name: 'Free Trial' });
@@ -140,20 +142,20 @@ const clubs = [
         vh: window.innerHeight,
       }));
       assert.ok(bounds.left >= 0 && bounds.right <= bounds.vw + 1 && bounds.bottom <= bounds.vh + 1, JSON.stringify(bounds));
-      await panel.getByRole('button', { name: 'Close free trial' }).click();
+      await panel.getByRole('button', { name: 'Tutup Free Trial' }).click();
       assert.equal(await toggle.evaluate((element) => element === document.activeElement), true);
       await toggle.click();
-      await panel.getByLabel('First Name *', { exact: true }).fill('Fixture');
-      const email = panel.getByLabel('Email *', { exact: true });
+      await panel.getByLabel(/^Nama depan/).fill('Fixture');
+      const email = panel.getByLabel(/^Email/);
       await email.fill('fixture@example.invalid');
-      const register = panel.getByRole('button', { name: 'Register Now', exact: true });
+      const register = panel.getByRole('button', { name: 'Kirim Pengajuan Free Trial', exact: true });
       await register.click();
       if (width === 320) {
-        await panel.getByRole('alert').filter({ hasText: 'may already have been received' }).waitFor();
+        await panel.getByRole('alert').filter({ hasText: 'Status pengajuan belum terkonfirmasi' }).waitFor();
         assert.equal(await register.isDisabled(), true);
         assert.equal(await email.inputValue(), 'fixture@example.invalid');
       } else {
-        await panel.getByText("You're Registered!", { exact: true }).waitFor();
+        await panel.getByText("Pengajuan Free Trial diterima.", { exact: true }).waitFor();
       }
       assert.equal(submissions, 1);
       assert.deepEqual(blockedAnalytics, []);

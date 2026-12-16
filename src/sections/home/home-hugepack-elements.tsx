@@ -26,42 +26,48 @@ const BLACK = '#060606';
 
 const PROMOS = [
   {
-    title: 'Train Anywhere. Anytime.',
+    title: 'Membership sesuai kebutuhanmu',
+    href: paths.about,
     description:
-      'One membership, access to multiple locations making it easier to stay consistent wherever you go.',
+      'Tanyakan biaya, akses cabang, dan kelas yang termasuk di klub pilihanmu.',
     icon: 'solar:map-point-bold-duotone',
   },
   {
-    title: 'Personal Training That Delivers',
+    title: 'Latihan dengan personal trainer',
+    href: paths.contact,
     description:
-      'Work with certified trainers and follow structured programs designed for real progress.',
+      'Bahas tujuan dan pengalaman latihanmu, lalu tanyakan cara memulai sesi.',
     icon: 'solar:dumbbells-bold-duotone',
   },
   {
-    title: 'More Than a Gym',
+    title: 'Kelas grup',
+    href: paths.classes,
     description:
-      'Join a community that motivates you to grow stronger—physically and mentally.',
+      'Cari jenis kelas yang kamu minati dan cek jadwal di klub pilihanmu.',
     icon: 'solar:people-nearby-bold-duotone',
   },
 ];
 
 const FEATURES = [
   {
-    title: 'Expert-Led Service',
+    title: 'Pilih klub yang dekat',
+    href: paths.clubs,
     description:
-      'Our professional team is dedicated to delivering a seamless and personalized fitness experience—ensuring every visit feels supported, efficient, and results-driven.',
+      'Bandingkan alamat klub dan layanan yang bisa kamu tanyakan sebelum berkunjung.',
     icon: 'solar:shield-user-bold-duotone',
   },
   {
-    title: 'Premium Reformer Pilates',
+    title: 'Reformer Pilates',
+    href: '/pilates-performer',
     description:
-      'Enhance strength, flexibility, and posture through guided Reformer Pilates sessions in a premium, focused environment.',
+      'Tanyakan format sesi Pilates Performer di klub yang menyediakan layanan ini.',
     icon: 'solar:meditation-round-bold-duotone',
   },
   {
-    title: 'Complimentary Japanese Seitai Therapy',
+    title: 'RED Seitai',
+    href: '/red-seitai',
     description:
-      'Experience the benefit of Japanese Seitai therapy included in your membership to support recovery, alignment, and overall well-being.',
+      'Kenali layanan bodywork asal Jepang dan informasi yang perlu ditanyakan sebelum memilih sesi.',
     icon: 'solar:hand-heart-bold-duotone',
   },
 ];
@@ -117,7 +123,7 @@ export default function HomeHugePackElements() {
               fontFamily: 'monospace',
             }}
           >
-            Why Red Fitness
+            Latihan di RED FITNESS
           </Typography>
         </Stack>
       </m.div>
@@ -145,13 +151,13 @@ export default function HomeHugePackElements() {
               flexShrink: 0,
             }}
           >
-            Complete Fitness.
+            Temukan cara
             <Box
               component="span"
               display="block"
               sx={{ color: RED, fontStyle: 'italic' }}
             >
-              Elevated Experience.
+              latihanmu
             </Box>
           </Typography>
 
@@ -165,8 +171,7 @@ export default function HomeHugePackElements() {
                 mb: 3,
               }}
             >
-              More than just a gym — enjoy expert service, premium training, and exclusive
-              recovery designed to support your full journey.
+              Mulai dari pilihan membership dan klub, lalu lihat kelas dan layanan yang ingin kamu coba.
             </Typography>
 
             <Button
@@ -193,7 +198,7 @@ export default function HomeHugePackElements() {
                 '&:hover': { bgcolor: RED_DARK, boxShadow: 'none' },
               }}
             >
-              View Membership
+              Lihat Membership
             </Button>
           </Box>
         </Stack>
@@ -286,7 +291,7 @@ export default function HomeHugePackElements() {
                     fontFamily: "'Poppins', sans-serif",
                   }}
                 >
-                  {promo.title}
+                  <RouterLink href={promo.href} preserveCampaignSearch style={{ color: 'inherit' }}>{promo.title}</RouterLink>
                 </Typography>
 
                 <Typography
@@ -382,7 +387,7 @@ export default function HomeHugePackElements() {
                   fontFamily: "'Poppins', sans-serif",
                 }}
               >
-                {feature.title}
+                <RouterLink href={feature.href} preserveCampaignSearch style={{ color: 'inherit' }}>{feature.title}</RouterLink>
               </Typography>
             </Box>
 

@@ -1,0 +1,104 @@
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { homeIntro, trialCopy } from '../src/content/commercial-copy.mjs';
+import { getPublicMetadata, SITE_NAME, SOCIAL_IMAGE } from '../src/seo/routes.mjs';
+import { articlePath, getArticle } from '../src/content/articles/index.mjs';
+import { commercialGuides } from '../src/content/articles/graph.mjs';
+import { organization } from '../src/seo/editorial-schema.mjs';
+
+const link = (href, text) => h('a', { href }, text);
+const section = (title, description, ...children) => h('section', null, h('h2', null, title),
+  description && h('p', null, description), ...children);
+const intro = (title, description, ...children) => h('main', null, h('h1', null, title),
+  description && h('p', null, description), ...children);
+const join = (...values) => values.filter(Boolean).join(' ');
+const membership = () => link('/clubs?service=membership#club-inquiry', 'Tanya Membership ke Klub');
+const trainer = () => link('/clubs?service=personalTraining#club-inquiry', 'Tanya Personal Training');
+const pilates = () => link('/clubs?service=pilates#club-inquiry', 'Tanya Reformer Pilates');
+const timetable = () => link('/timetable', 'Lihat Jadwal Kelas');
+
+export function commercialPages(get) {
+  const member = get('membership', 'hero');
+  const steps = get('membership', 'what');
+  const access = get('membership', 'vision');
+  const crossSell = get('membership', 'team');
+  const pt = get('contact', 'hero');
+  const assessment = get('contact', 'comparation');
+  const faq = get('contact', 'form');
+  const clubs = get('clubs', 'hero');
+  const classes = get('classes', 'hero');
+  const signature = get('classes', 'signature');
+  const schedule = get('classes', 'time');
+  const reformer = get('pilates-performer', 'hero');
+  const pilatesBenefits = get('pilates-performer', 'benefits');
+  const sessions = get('pilates-performer', 'programs');
+  const seitai = get('red-seitai', 'hero');
+  const about = get('red-seitai', 'about');
+  const session = get('red-seitai', 'treatments');
+
+  return new Map([
+    ['/', intro(homeIntro.title, homeIntro.description,
+      link('/membership', 'Lihat Membership'), ' ', link('/clubs', 'Cari Klub'),
+      section('Pilihan latihan di RED FITNESS', null,
+        h('ul', null, ...[['/personal-training', 'Personal Training'], ['/classes', 'Kelas Grup'],
+          ['/pilates-performer', 'Pilates Performer'], ['/red-seitai', 'RED Seitai']].map(([url, label]) => h('li', null, link(url, label))))),
+      section(trialCopy.title, trialCopy.intro))],
+    ['/membership', intro(join(member.title_line1, member.title_line2, member.title_line3), member.description,
+      membership(),
+      section(join(steps.steps_title, steps.steps_title_highlight), null,
+        h('ol', null, ...[1, 2, 3].map(n => h('li', null, steps[`step${n}_desc`])))),
+      section(join(access.title, access.title_highlight), access.description, timetable()),
+      section(join(crossSell.goals_title, crossSell.goals_title_highlight), crossSell.goals_description,
+        link('/personal-training', crossSell.goals_button)))],
+    ['/personal-training', intro(join(pt.title, pt.title_highlight), pt.description, trainer(),
+      section(join(assessment.process_title, assessment.process_title_highlight), assessment.process_description,
+        h('ol', null, ...[1, 2, 3].map(n => h('li', null, assessment[`step${n}_desc`])))),
+      section(join(faq.faq_title, faq.faq_title_highlight), null,
+        h('dl', null, ...[1, 2, 3].flatMap(n => [h('dt', null, faq[`faq${n}_q`]), h('dd', null, faq[`faq${n}_a`])]))))],
+    ['/clubs', intro(join(clubs.title, clubs.title_highlight), clubs.description, membership(), ' ', trainer())],
+    ['/classes', intro(join(classes.title, classes.title_highlight), classes.description,
+      section(join(signature.title, signature.title_highlight), signature.description),
+      section(join(schedule.schedule_title, schedule.schedule_title_highlight), schedule.schedule_description, timetable()))],
+    ['/timetable', intro('Jadwal Kelas RED FITNESS', 'Pilih klub dan hari untuk melihat kelas yang dijadwalkan.',
+      link('/classes', 'Kenali Kelas Grup'), ' ', link('/clubs', 'Lihat Lokasi Klub'))],
+    ['/pilates-performer', intro(join(reformer.title, reformer.title_highlight), reformer.description,
+      section(join(pilatesBenefits.title, pilatesBenefits.title_highlight), pilatesBenefits.description),
+      section(join(sessions.title, sessions.title_highlight), sessions.subtitle, pilates()))],
+    ['/red-seitai', intro(join(seitai.title, seitai.title_highlight), seitai.description,
+      section(join(about.title, about.title_highlight), about.paragraph1),
+      section(join(session.title, session.title_highlight), session.description,
+        h('p', null, 'Informasi ketersediaan dan pemesanan RED Seitai belum tersedia di direktori klub.'),
+        link('/clubs', 'Lihat Direktori Klub')))],
+  ]);
+}
+
+export function renderCommercialHtml(shell, path, content) {
+  const metadata = getPublicMetadata(path);
+  const root = '<div id="root"></div>';
+  const headPattern = /<title>[^<]*<\/title>\s*<meta[^>]+name="description"[^>]*>/;
+  if (!metadata || !shell.includes(root) || !headPattern.test(shell)) {
+    throw new Error(`Cannot prerender commercial route ${path}`);
+  }
+  const { title, description, canonical } = metadata;
+  const named = (name, value) => h('meta', { name, content: value, 'data-rh': 'true' });
+  const og = (property, value) => h('meta', { property: `og:${property}`, content: value, 'data-rh': 'true' });
+  const head = renderToStaticMarkup(h('head', null, h('title', null, title),
+    named('description', description), h('link', { rel: 'canonical', href: canonical, 'data-rh': 'true' }),
+    og('type', 'website'), og('site_name', SITE_NAME), og('title', title), og('description', description),
+    og('url', canonical), og('image', SOCIAL_IMAGE), og('image:type', 'image/png'),
+    og('image:width', '512'), og('image:height', '512'), og('image:alt', 'RED FITNESS logo'),
+    named('twitter:card', 'summary'), named('twitter:title', title), named('twitter:description', description),
+    named('twitter:image', SOCIAL_IMAGE), named('twitter:image:alt', 'RED FITNESS logo')))
+    .replace(/^<head>|<\/head>$/g, '');
+  const schema = path === '/' ? `<script type="application/ld+json" data-rh="true">${JSON.stringify({
+    '@context': 'https://schema.org', ...organization,
+  }).replace(/</g, '\\u003c')}</script>` : '';
+  const guide = getArticle(commercialGuides[path]);
+  const fallback = h('div', { className: 'commercial-static' }, content,
+    guide && h('p', null, link(articlePath(guide), guide.title)));
+  const fallbackStyle = '<style>.commercial-static{margin:2rem auto;max-width:48rem;padding:0 1.25rem;line-height:1.6}</style>';
+  return shell.replace('<html lang="en">', '<html lang="id">')
+    .replace(headPattern, () => fallbackStyle + head + schema)
+    .replace(root, () => `<div id="root">${renderToStaticMarkup(fallback)}</div>`)
+    .replace('<noscript>You need to enable JavaScript to run this app.</noscript>', '');
+}

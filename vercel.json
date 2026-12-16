@@ -55,8 +55,40 @@
       "destination": "/authors/:slug.html"
     },
     {
+      "source": "/membership",
+      "destination": "/membership.html"
+    },
+    {
+      "source": "/personal-training",
+      "destination": "/personal-training.html"
+    },
+    {
+      "source": "/clubs",
+      "destination": "/clubs.html"
+    },
+    {
+      "source": "/classes",
+      "destination": "/classes.html"
+    },
+    {
+      "source": "/timetable",
+      "destination": "/timetable.html"
+    },
+    {
+      "source": "/pilates-performer",
+      "destination": "/pilates-performer.html"
+    },
+    {
+      "source": "/red-seitai",
+      "destination": "/red-seitai.html"
+    },
+    {
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/"
+      "destination": "/app.html"
     }
   ]
 }

@@ -138,7 +138,7 @@ export default function HomeRockstarWorkouts() {
                 }}
               >
                   <Stack spacing={3}>
-                    {FEATURES.map((feature, index) => (
+                    {FEATURES.filter((feature) => feature.text).map((feature, index) => (
                       <Stack key={index} direction="row" spacing={2.5} alignItems="center">
                         <Iconify 
                             icon={feature.icon} 
@@ -173,7 +173,7 @@ export default function HomeRockstarWorkouts() {
                                 '&:hover': { bgcolor: RED_DARK, boxShadow: 'none' }
                             }}
                         >
-                            View Group Class Timetables
+                            {content.button}
                         </Button>
                     </Box>
                   </Stack>

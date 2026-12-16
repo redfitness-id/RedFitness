@@ -1,3 +1,4 @@
+import { trialCopy } from 'src/content/commercial-copy.mjs';
 import { useState, useEffect, useRef } from 'react';
 import { classifyTrialOutcome, unconfirmedTrialMessages } from 'src/analytics/trial-outcome';
 import { useTrialAnalytics } from 'src/analytics/use-trial-analytics';
@@ -32,49 +33,6 @@ const BLACK = '#060606';
 
 // ----------------------------------------------------------------------
 
-const BENEFITS = [
-  {
-    icon: 'solar:dumbbell-large-bold-duotone',
-    node: (
-      <>
-        World-class equipment, high-performance classes, and{' '}
-        <Box component="span" sx={{ fontWeight: 800, color: 'common.white', fontFamily: "'Poppins', sans-serif" }}>
-          Premium Reformer Pilates
-        </Box>{' '}
-        built for those who expect more.
-      </>
-    ),
-  },
-  {
-    icon: 'solar:heart-pulse-bold-duotone',
-    node: "Precision-led fitness assessment to unlock your body's full potential.",
-  },
-  {
-    icon: 'solar:diploma-bold-duotone',
-    node: "Elite, certified trainers who don't just guide you — evolve with them.",
-  },
-  {
-    icon: 'solar:users-group-rounded-bold-duotone',
-    node: 'A driven community that pushes you further, every single day.',
-  },
-  {
-    icon: 'solar:hand-stars-bold-duotone',
-    node: (
-      <>
-        <Box component="span" sx={{ fontWeight: 800, color: 'common.white', fontFamily: "'Poppins', sans-serif" }}>
-          The first chain gym to include complimentary Japanese Seitai Therapy by Red Seitai seamlessly included in your membership. 
-        </Box>{' '}
-      </>
-    ),
-  },
-  {
-    icon: 'solar:map-bold-duotone',
-    node: 'One membership. Multiple clubs. Unlimited access to your next level.',
-  },
-];
-
-// ----------------------------------------------------------------------
-
 const inputSx = {
   '& .MuiOutlinedInput-root': {
     borderRadius: 0, // Input form dibuat tajam ujungnya
@@ -83,9 +41,9 @@ const inputSx = {
     '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.25)' },
     '&.Mui-focused fieldset': { borderColor: RED },
   },
-  '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.4)' },
-  '& .MuiInputLabel-root.Mui-focused': { color: RED },
-  '& .MuiSelect-icon': { color: 'rgba(255,255,255,0.4)' },
+  '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.68)' },
+  '& .MuiInputLabel-root.Mui-focused': { color: '#FF8588' },
+  '& .MuiSelect-icon': { color: 'rgba(255,255,255,0.68)' },
 };
 
 // ----------------------------------------------------------------------
@@ -96,7 +54,7 @@ export default function HomeFreeTrial() {
   const theme = useTheme();
   const mdUp = useResponsive('up', 'md');
   const [clubs, setClubs] = useState<Club[]>([]);
-  const [form, setForm] = useState({ first_name: '', last_name: '', email: '', phone: '', club_id: '', agreed: true });
+  const [form, setForm] = useState({ first_name: '', last_name: '', email: '', phone: '', club_id: '', agreed: false });
   const trialAnalytics = useTrialAnalytics('inline_free_trial');
   const submissionLocked = useRef(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
@@ -120,7 +78,11 @@ export default function HomeFreeTrial() {
   const handleSubmit = async () => {
     if (submissionLocked.current) return;
     if (!form.first_name.trim() || !form.email.trim()) {
-      setError('First name and email are required.');
+      setError(trialCopy.required);
+      return;
+    }
+    if (import.meta.env.VITE_COPY_REVIEW === 'true') {
+      setError('Mode Preview. Pengajuan ini tidak dikirim.');
       return;
     }
     submissionLocked.current = true;
@@ -149,7 +111,7 @@ export default function HomeFreeTrial() {
 
       setSuccess(true);
       trialAnalytics.reset();
-      setForm({ first_name: '', last_name: '', email: '', phone: '', club_id: '', agreed: true });
+      setForm({ first_name: '', last_name: '', email: '', phone: '', club_id: '', agreed: false });
     } catch {
       completeAnalytics('request_failed');
       setUnconfirmed(true);
@@ -173,24 +135,9 @@ export default function HomeFreeTrial() {
       <Stack spacing={3}>
         <Box>
           {/* Overline Form */}
-          <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 2 }}>
-            <Box sx={{ width: 28, height: 2, bgcolor: RED, flexShrink: 0 }} />
-            <Typography
-              sx={{
-                fontSize: '0.65rem',
-                fontWeight: 800,
-                letterSpacing: 4,
-                textTransform: 'uppercase',
-                color: RED,
-                fontFamily: 'monospace',
-              }}
-            >
-              Limited Offer
-            </Typography>
-          </Stack>
 
           <Typography 
-            variant="h4" 
+            variant="h4" component="h2"
             sx={{ 
               color: 'common.white', 
               mb: 1.5, 
@@ -201,13 +148,10 @@ export default function HomeFreeTrial() {
               letterSpacing: -1,
             }}
           >
-            Claim Your 1-Week{' '}
-            <Box component="span" sx={{ color: RED, display: 'block', fontStyle: 'italic' }}>
-              Free Membership
-            </Box>
+            {trialCopy.title}
           </Typography>
-          <Typography variant="body2" sx={{ color: alpha('#fff', 0.5), lineHeight: 1.7 }}>
-            Experience full access to our facilities, classes, and premium services — on us.
+          <Typography variant="body2" sx={{ color: alpha('#fff', 0.68), lineHeight: 1.7 }}>
+            {trialCopy.intro}
           </Typography>
         </Box>
 
@@ -219,34 +163,34 @@ export default function HomeFreeTrial() {
               <Iconify icon="solar:check-circle-bold-duotone" width={32} sx={{ color: RED }} />
             </Box>
             <Typography sx={{ color: '#fff', fontWeight: 700, textAlign: 'center', fontFamily: "'Poppins', sans-serif", fontSize: '1.1rem' }}>
-              You&apos;re Registered!
+              <span role="status">{trialCopy.received}</span>
             </Typography>
-            <Typography sx={{ color: alpha('#fff', 0.5), fontSize: '0.875rem', textAlign: 'center', lineHeight: 1.7 }}>
-              We&apos;ll be in touch shortly. Check your email for confirmation.
+            <Typography sx={{ color: alpha('#fff', 0.68), fontSize: '0.875rem', textAlign: 'center', lineHeight: 1.7 }}>
+              {trialCopy.next}
             </Typography>
             <Button size="small" onClick={() => { submissionLocked.current = false; setSuccess(false); }} sx={{ color: RED, fontFamily: 'monospace', letterSpacing: 1, textTransform: 'uppercase', fontSize: '0.75rem' }}>
-              Register again
+              Ajukan Lagi
             </Button>
           </Stack>
         ) : (
           <>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-              <TextField fullWidth label="First Name *" size="small" value={form.first_name} onChange={handleChange('first_name')} sx={inputSx} />
-              <TextField fullWidth label="Last Name" size="small" value={form.last_name} onChange={handleChange('last_name')} sx={inputSx} />
+              <TextField fullWidth required label="Nama depan" size="small" value={form.first_name} onChange={handleChange('first_name')} sx={inputSx} />
+              <TextField fullWidth label="Nama belakang" size="small" value={form.last_name} onChange={handleChange('last_name')} sx={inputSx} />
             </Stack>
 
-            <TextField fullWidth label="Email Address *" type="email" size="small" value={form.email} onChange={handleChange('email')} sx={inputSx} />
-            <TextField fullWidth label="Phone Number" size="small" value={form.phone} onChange={handleChange('phone')} sx={inputSx} />
+            <TextField fullWidth required label="Email" type="email" size="small" value={form.email} onChange={handleChange('email')} sx={inputSx} />
+            <TextField fullWidth label="Nomor telepon" size="small" value={form.phone} onChange={handleChange('phone')} sx={inputSx} />
 
-            <TextField select fullWidth label="Preferred Club" size="small" value={form.club_id} onChange={handleChange('club_id')} sx={inputSx}>
-              <MenuItem value="">Select Club (optional)</MenuItem>
+            <TextField select fullWidth label="Klub pilihan" size="small" value={form.club_id} onChange={handleChange('club_id')} sx={inputSx}>
+              <MenuItem value="">Pilih klub (opsional)</MenuItem>
               {clubs.map((c) => (
                 <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>
               ))}
             </TextField>
 
             {error && (
-              <Typography role="alert" sx={{ color: RED, fontSize: '0.78rem', fontFamily: 'monospace' }}>{error}</Typography>
+              <Typography role="alert" sx={{ color: '#FF8588', fontSize: '0.78rem', fontFamily: 'monospace' }}>{error}</Typography>
             )}
 
             <FormControlLabel
@@ -259,10 +203,8 @@ export default function HomeFreeTrial() {
                 />
               }
               label={
-                <Typography variant="caption" sx={{ color: alpha('#fff', 0.45) }}>
-                  I agree to the{' '}
-                  <Box component="span" sx={{ color: RED, textDecoration: 'underline', cursor: 'pointer' }}>Terms</Box>{' '}
-                  and Data Privacy policy.
+                <Typography variant="caption" sx={{ color: alpha('#fff', 0.68) }}>
+                  Saya bersedia dihubungi RED FITNESS terkait pengajuan ini.
                 </Typography>
               }
             />
@@ -289,7 +231,7 @@ export default function HomeFreeTrial() {
                 '&.Mui-disabled': { bgcolor: alpha(RED, 0.4), color: 'rgba(255,255,255,0.5)' },
               }}
             >
-              {submitting ? <CircularProgress size={20} color="inherit" /> : 'Claim My Free Week'}
+              {submitting ? <CircularProgress size={20} color="inherit" /> : trialCopy.submit}
             </Button>
           </>
         )}
@@ -313,7 +255,7 @@ export default function HomeFreeTrial() {
                 fontFamily: 'monospace',
               }}
             >
-              Why Choose Us
+              Rencana kunjungan
             </Typography>
         </Stack>
 
@@ -330,59 +272,17 @@ export default function HomeFreeTrial() {
             fontSize: { xs: '2.5rem', md: '4.5rem' },
           }}
         >
-          Check Us <br/>
+          Siapkan kunjungan <br/>
           <Box component="span" sx={{ color: RED, fontStyle: 'italic' }}>
-            Out.
+ke klub
           </Box>
         </Typography>
         <Typography sx={{ color: alpha('#fff', 0.55), lineHeight: 1.85, fontSize: '0.88rem' }}>
-          This isn&apos;t just fitness. This is a standard — a place where discipline meets lifestyle,
-          and results become identity. Train with intent. Move with purpose. Become your strongest self.
+          Cek lokasi klub dan jadwal kelas. Kalau ingin latihan dengan personal trainer, tanyakan pilihan sesi ke klub.
         </Typography>
       </m.div>
 
-      <Stack spacing={0}>
-        {BENEFITS.map((item, index) => (
-          <m.div key={index} variants={varFade({ distance: 20 }).inRight}>
-            <Stack 
-              direction="row" 
-              spacing={2.5} 
-              alignItems="flex-start" 
-              sx={{ 
-                py: 2.5, 
-                borderBottom: `1px solid ${alpha('#fff', 0.06)}`,
-                transition: 'background 0.3s',
-                '&:hover': { bgcolor: alpha(RED, 0.025) },
-              }}
-            >
-              <Box
-                sx={{
-                  mt: 0.2,
-                  minWidth: 42,
-                  height: 42,
-                  borderRadius: 0, // Icon box tajam
-                  bgcolor: 'transparent',
-                  border: `1px solid ${alpha(RED, 0.2)}`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  transition: 'background 0.2s',
-                  '&:hover': { bgcolor: alpha(RED, 0.1) },
-                }}
-              >
-                <Iconify icon={item.icon} width={22} sx={{ color: RED }} />
-              </Box>
-              <Typography
-                variant="body2"
-                sx={{ color: alpha('#fff', 0.72), fontWeight: 500, lineHeight: 1.75, pt: 0.7, fontSize: '0.82rem' }}
-              >
-                {item.node}
-              </Typography>
-            </Stack>
-          </m.div>
-        ))}
-      </Stack>
+
     </Stack>
   );
 
@@ -425,7 +325,7 @@ export default function HomeFreeTrial() {
       />
 
       <Container component={MotionViewport}>
-        <Grid container spacing={{ xs: 8, md: 10 }} alignItems="center">
+        <Grid container spacing={{ xs: 4, md: 10 }} alignItems="center">
           <Grid xs={12} md={5}>
             <m.div variants={varFade().inLeft}>
               {renderForm}

@@ -1,4 +1,3 @@
-import HighligthDualCTA from "../highligths-cta";
 import HightligthHero from "../highligths-hero";
 import HighlightsList from "../highligths-list";
 
@@ -7,7 +6,6 @@ export default function HightligthsView() {
         <>
         <HightligthHero />
         <HighlightsList />
-        <HighligthDualCTA/>
         </>
     );
 }

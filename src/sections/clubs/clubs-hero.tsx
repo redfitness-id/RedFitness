@@ -34,7 +34,7 @@ export default function ClubsHero() {
       }}
     >
       <Image
-        alt="world class gym facilities"
+        alt="Area latihan RED FITNESS"
         src={bannerUrl || DEFAULT_BG}
         sx={{
           width: 1,
@@ -144,7 +144,7 @@ export default function ClubsHero() {
                 '&:hover': { bgcolor: RED_DARK, boxShadow: 'none' },
               }}
             >
-              Browse Club Locations
+              {content.button1}
             </Button>
           </Stack>
         </m.div>

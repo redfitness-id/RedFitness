@@ -3,6 +3,8 @@ import path from 'path';
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { commercialPages, renderCommercialHtml } from './scripts/prerender-commercial.mjs';
+import { getSectionDefaults } from './src/content';
 import { buildSitemap, editorialPaths, publicPaths } from './src/seo/routes.mjs';
 import { buildLinkCoverage } from './src/content/articles/graph.mjs';
 import { articlePath, getArticle } from './src/content/articles/index.mjs';
@@ -15,6 +17,11 @@ const redirectsBySource = new Map(redirects.map(({ source, destination }) => [so
 // ----------------------------------------------------------------------
 
 export default defineConfig({
+  define: {
+    'import.meta.env.VITE_COPY_REVIEW': JSON.stringify(
+      process.env.VITE_COPY_REVIEW === 'true' || process.env.VERCEL_ENV === 'preview' ? 'true' : 'false'
+    ),
+  },
   plugins: [
     react(),
     {
@@ -22,10 +29,23 @@ export default defineConfig({
       configurePreviewServer(server) {
         server.middlewares.use((request, response, next) => {
           const url = new URL(request.url ?? '/', 'http://localhost');
-          const destination = redirectsBySource.get(url.pathname);
-          if (!destination) return next();
-          response.writeHead(308, { Location: destination + url.search });
-          response.end();
+          const pathname = url.pathname.replace(/\/+$/, '') || '/';
+          const destination = redirectsBySource.get(pathname);
+          if (destination) {
+            response.writeHead(308, { Location: destination + url.search });
+            response.end();
+            return;
+          }
+          const commercial = commercialPages(getSectionDefaults);
+          if (pathname !== '/' && (commercial.has(pathname) || editorialPaths().includes(pathname) ||
+            Object.entries(publishedSnapshot?.history ?? {}).some(([articleId, entry]) =>
+              articlePath({ ...entry, articleId }) === pathname))) {
+            request.url = `${pathname}.html${url.search}`;
+          } else if (pathname !== '/' && !path.extname(pathname) && request.headers.accept?.includes('text/html')) {
+            // Match Vercel's SPA fallback instead of serving the prerendered homepage.
+            request.url = `/app.html${url.search}`;
+          }
+          return next();
         });
       },
       generateBundle: {
@@ -58,6 +78,25 @@ export default defineConfig({
             const source = await renderEditorialHtml(index.source, route);
             this.emitFile({ type: 'asset', fileName: `${route.slice(1)}.html`, source });
           }
+        },
+      },
+    },
+    {
+      name: 'red-fitness-commercial',
+      generateBundle: {
+        order: 'post',
+        handler(_options, bundle) {
+          const index = bundle['index.html'];
+          if (!index || index.type !== 'asset' || typeof index.source !== 'string') {
+            throw new Error('Commercial prerender requires the built index.html');
+          }
+          const shell = index.source;
+          for (const [route, content] of Array.from(commercialPages(getSectionDefaults))) {
+            const source = renderCommercialHtml(shell, route, content);
+            if (route === '/') index.source = source;
+            else this.emitFile({ type: 'asset', fileName: `${route.slice(1)}.html`, source });
+          }
+          this.emitFile({ type: 'asset', fileName: 'app.html', source: shell });
         },
       },
     },

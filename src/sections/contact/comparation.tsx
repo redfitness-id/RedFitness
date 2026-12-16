@@ -11,13 +11,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 // @mui
 import { alpha } from '@mui/material/styles';
-import Table from '@mui/material/Table';
 import Button from '@mui/material/Button';
-import TableRow from '@mui/material/TableRow';
-import TableHead from '@mui/material/TableHead';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
@@ -36,20 +30,6 @@ import { useSectionContent } from 'src/hooks/use-page-content';
 const RED = '#DF2026';
 const RED_DARK = '#A8171C';
 const BLACK = '#060606';
-
-const ROWS = [
-  { benefit: 'Postural & Dynamic Movement Assessment', value: true, rockstar: true, pt100: true },
-  { benefit: 'Nutrition Consultation', value: true, rockstar: true, pt100: true },
-  { benefit: 'Full session with fitness pro with personalized fitness program', value: true, rockstar: true, pt100: true },
-  { benefit: 'Choose up to 3 Personal Trainers under 1 package', value: false, rockstar: true, pt100: true },
-  { benefit: 'Customized session 30/60/90 minutes', value: false, rockstar: true, pt100: true },
-  { benefit: 'PT Buddy eligibility at anytime** Train with a friend', value: false, rockstar: true, pt100: true },
-  { benefit: 'Virtual PT', value: false, rockstar: true, pt100: true },
-  { benefit: '1:1 Pilates***', value: false, rockstar: true, pt100: true },
-  { benefit: '1:1 Group Fitness Exercise***', value: false, rockstar: true, pt100: true },
-  { benefit: 'Unlimited GX class access*', value: false, rockstar: false, pt100: true },
-  { benefit: 'Free membership dues', value: false, rockstar: false, pt100: true },
-];
 
 const STEP_IMAGES = [
   { id: '01', img: '/assets/background/TRAINER/19.webp' },
@@ -79,33 +59,10 @@ export default function PersonalTrainingComparison() {
               </Typography>
               <Box sx={{ width: 28, height: 2, bgcolor: RED }} />
           </Stack>
-          <Typography variant="h2" sx={{ textAlign: 'center', fontWeight: 800, mb: 8, textTransform: 'uppercase', fontFamily: "'Poppins', sans-serif", letterSpacing: -2, lineHeight: 0.9 }}>
+          <Typography variant="h2" sx={{ textAlign: 'center', fontWeight: 800, mb: 3, textTransform: 'uppercase', fontFamily: "'Poppins', sans-serif", letterSpacing: -2, lineHeight: 0.9 }}>
             {content.title} <br /> <Box component="span" sx={{ color: RED, fontStyle: 'italic' }}>{content.title_highlight}</Box>
           </Typography>
         </m.div>
-
-        <TableContainer sx={{ borderRadius: 0, border: `1px solid ${alpha('#fff', 0.1)}`, bgcolor: '#080808' }}>
-          <Table sx={{ minWidth: 800 }}>
-            <TableHead>
-              <TableRow sx={{ bgcolor: alpha(RED, 0.1) }}>
-                <TableCell sx={{ color: '#fff', fontWeight: 800, fontFamily: 'monospace', letterSpacing: 1 }}>BENEFITS</TableCell>
-                <TableCell align="center" sx={{ color: '#fff', fontWeight: 800, fontFamily: 'monospace', letterSpacing: 1 }}>VALUE</TableCell>
-                <TableCell align="center" sx={{ color: '#fff', bgcolor: RED, fontWeight: 800, fontFamily: 'monospace', letterSpacing: 1 }}>ROCKSTAR</TableCell>
-                <TableCell align="center" sx={{ color: '#fff', fontWeight: 800, fontFamily: 'monospace', letterSpacing: 1 }}>PT 100</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {ROWS.map((row) => (
-                <TableRow key={row.benefit} sx={{ '&:hover': { bgcolor: alpha('#fff', 0.05) } }}>
-                  <TableCell sx={{ color: alpha('#fff', 0.8), borderColor: alpha('#fff', 0.1), fontSize: '0.85rem' }}>{row.benefit}</TableCell>
-                  <TableCell align="center" sx={{ borderColor: alpha('#fff', 0.1) }}>{renderCheck(row.value)}</TableCell>
-                  <TableCell align="center" sx={{ borderColor: alpha('#fff', 0.1), bgcolor: alpha(RED, 0.05) }}>{renderCheck(row.rockstar)}</TableCell>
-                  <TableCell align="center" sx={{ borderColor: alpha('#fff', 0.1) }}>{renderCheck(row.pt100)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
 
         {/* CTA Button */}
         <Box sx={{ textAlign: 'center', mt: 6, mb: 15 }}>
@@ -129,7 +86,7 @@ export default function PersonalTrainingComparison() {
                     '&:hover': { bgcolor: RED_DARK, boxShadow: 'none' } 
                 }}
             >
-              See Personal Training Inquiry Options
+              {content.cta_button}
             </Button>
           </m.div>
         </Box>
@@ -153,12 +110,14 @@ export default function PersonalTrainingComparison() {
               
               <Stack direction="row" spacing={2}>
                 <IconButton 
+                  aria-label="Langkah sebelumnya"
                   onClick={() => swiperRef.current?.slidePrev()}
                   sx={{ borderRadius: 0, border: `1px solid ${alpha('#fff', 0.2)}`, color: '#fff', '&:hover': { bgcolor: RED, borderColor: RED } }}
                 >
                   <Iconify icon="eva:arrow-back-fill" />
                 </IconButton>
                 <IconButton 
+                  aria-label="Langkah berikutnya"
                   onClick={() => swiperRef.current?.slideNext()}
                   sx={{ borderRadius: 0, bgcolor: RED, color: '#fff', border: `1px solid ${RED}`, '&:hover': { bgcolor: RED_DARK } }}
                 >
@@ -197,7 +156,7 @@ export default function PersonalTrainingComparison() {
                       position: 'absolute', bottom: 0, left: 0, width: 1, p: 3, 
                       background: `linear-gradient(to top, ${BLACK} 0%, transparent 100%)` 
                     }}>
-                      <Typography variant="h5" sx={{ fontWeight: 800, color: '#fff', mb: 1, textTransform: 'uppercase', fontFamily: "'Poppins', sans-serif" }}>{slide.title}</Typography>
+                      <Typography variant="h5" component="h3" sx={{ fontWeight: 800, color: '#fff', mb: 1, textTransform: 'uppercase', fontFamily: "'Poppins', sans-serif" }}>{slide.title}</Typography>
                       <Typography variant="caption" sx={{ color: alpha('#fff', 0.7), display: 'block', fontSize: '0.8rem' }}>{slide.description}</Typography>
                     </Box>
                   </Box>
@@ -208,15 +167,5 @@ export default function PersonalTrainingComparison() {
         </Grid>
       </Container>
     </Box>
-  );
-}
-
-function renderCheck(isValid: boolean) {
-  return (
-    <Iconify 
-      icon={isValid ? "solar:check-circle-bold" : "solar:close-circle-bold"} 
-      width={24}
-      sx={{ color: isValid ? RED : alpha('#fff', 0.2) }} 
-    />
   );
 }

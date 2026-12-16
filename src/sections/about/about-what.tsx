@@ -21,14 +21,6 @@ const BLACK = '#060606';
 export default function HomeJoinSteps() {
   const content = useSectionContent('membership', 'what');
 
-  const STATS = [
-    { value: content.stat1_value, label: content.stat1_label },
-    { value: content.stat2_value, label: content.stat2_label },
-    { value: content.stat3_value, label: content.stat3_label },
-    { value: content.stat4_value, label: content.stat4_label },
-    { value: content.stat5_value, label: content.stat5_label },
-  ];
-
   const STEPS = [
     {
       step: '01',
@@ -49,54 +41,6 @@ export default function HomeJoinSteps() {
       icon: 'solar:card-verified-bold-duotone',
     },
   ];
-
-  const renderStats = (
-    <Grid container spacing={3} justifyContent="center" sx={{ mb: { xs: 10, md: 15 } }}>
-      {STATS.map((stat, index) => (
-        <Grid key={index} xs={6} md={2.4}>
-          <m.div variants={varFade().inUp} transition={{ delay: index * 0.1 }} style={{ height: '100%' }}>
-            <Box
-              sx={{
-                py: 5,
-                px: 2,
-                height: '100%',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                textAlign: 'center',
-                borderRadius: 0, // Sharp
-                bgcolor: '#080808',
-                border: `1px solid ${alpha(RED, 0.15)}`,
-                transition: 'all 0.3s',
-                '&:hover': {
-                    borderColor: RED,
-                    bgcolor: '#0c0c0c',
-                    transform: 'translateY(-4px)'
-                }
-              }}
-            >
-              <Typography
-                variant="h2"
-                sx={{
-                  mb: 1,
-                  fontWeight: 900,
-                  color: RED,
-                  fontFamily: "'Poppins', sans-serif",
-                  lineHeight: 1
-                }}
-              >
-                {stat.value}
-              </Typography>
-              <Typography sx={{ color: alpha('#fff', 0.6), fontFamily: 'monospace', fontSize: '0.7rem', fontWeight: 800, letterSpacing: 1 }}>
-                {stat.label}
-              </Typography>
-            </Box>
-          </m.div>
-        </Grid>
-      ))}
-    </Grid>
-  );
 
   const renderSteps = (
     <Box>
@@ -163,7 +107,7 @@ export default function HomeJoinSteps() {
                   {item.step}
                 </Typography>
 
-                <Typography variant="h5" sx={{ mb: 3, fontWeight: 800, color: '#fff', fontFamily: "'Poppins', sans-serif", textTransform: 'uppercase' }}>
+                <Typography variant="h5" component="h3" sx={{ mb: 3, fontWeight: 800, color: '#fff', fontFamily: "'Poppins', sans-serif", textTransform: 'uppercase' }}>
                   {item.title}
                 </Typography>
 
@@ -195,7 +139,6 @@ export default function HomeJoinSteps() {
       }}
     >
       <Container component={MotionViewport}>
-        {renderStats}
         {renderSteps}
       </Container>
     </Box>

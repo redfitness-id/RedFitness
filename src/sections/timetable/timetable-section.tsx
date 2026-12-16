@@ -93,7 +93,7 @@ export default function TimetableSection() {
         supabase.from('clubs').select('*'),
         supabase.from('schedules').select(`
           *,
-          classes ( title ),
+          classes ( title, category_full ),
           clubs ( name, club_key )
         `)
       ]);
@@ -125,21 +125,21 @@ export default function TimetableSection() {
     );
 
     const groups = {
-      MORNING: { timeSlot: 'MORNING (Classes before 12:00pm)', classes: [] as any[] },
-      AFTERNOON: { timeSlot: 'AFTERNOON (12:00pm - 04:00pm)', classes: [] as any[] },
-      EVENING: { timeSlot: 'EVENING (Classes from 04:00pm)', classes: [] as any[] },
+      MORNING: { timeSlot: 'Pagi (sebelum 12.00)', classes: [] as any[] },
+      AFTERNOON: { timeSlot: 'Siang (12.00–15.59)', classes: [] as any[] },
+      EVENING: { timeSlot: 'Sore dan malam (mulai 16.00)', classes: [] as any[] },
     };
 
     filtered.forEach((item) => {
       const timeStr = item.start_time;
       const hour = parseInt(timeStr.split(':')[0], 10);
-      const className = item.classes?.title || 'Unknown Class';
+      const className = item.classes?.title || 'Kelas';
       const category = getClassCategory(className);
 
       const enrichedClass = {
         name: className,
         time: timeStr.substring(0, 5),
-        duration: '60 min',
+        duration: item.classes?.category_full?.match(/(\d+)\s*mins?\b/i)?.[1],
         instructor: item.trainer_name,
         location: currentClub?.name,
         type: category.label,
@@ -169,12 +169,12 @@ export default function TimetableSection() {
              <Stack direction="row" alignItems="center" justifyContent="center" spacing={1.5} sx={{ mb: 2 }}>
               <Box sx={{ width: 28, height: 2, bgcolor: RED }} />
               <Typography sx={{ fontSize: '0.65rem', fontWeight: 800, letterSpacing: 4, textTransform: 'uppercase', color: RED, fontFamily: 'monospace' }}>
-                Weekly Planner
+                Pilih klub dan hari
               </Typography>
               <Box sx={{ width: 28, height: 2, bgcolor: RED }} />
             </Stack>
             <Typography variant="h2" component="h1" sx={{ fontWeight: 800, textTransform: 'uppercase', fontFamily: "'Poppins', sans-serif", letterSpacing: -3, lineHeight: 0.9, fontSize: { xs: '2.5rem', md: '4rem' } }}>
-              Class <Box component="span" sx={{ color: RED, fontStyle: 'italic', display: 'block' }}>Schedule.</Box>
+              Jadwal Kelas <Box component="span" sx={{ color: RED, fontStyle: 'italic', display: 'block' }}>RED FITNESS</Box>
             </Typography>
           </m.div>
         </Box>
@@ -184,7 +184,7 @@ export default function TimetableSection() {
           <m.div variants={varFade().inLeft}>
             <TextField
               select
-              label="SELECT CLUB"
+              label="Pilih klub"
               value={selectedClubId}
               onChange={(e) => setSelectedClubId(e.target.value)}
               disabled={isLoading}
@@ -213,6 +213,7 @@ export default function TimetableSection() {
                     <Button
                         key={index}
                         onClick={() => setSelectedDayIndex(index)}
+                      aria-pressed={isSelected}
                         sx={{
                         borderRadius: 0, // Sharp edges
                         minWidth: 90,
@@ -226,7 +227,7 @@ export default function TimetableSection() {
                     >
                         <Stack spacing={0}>
                         <Typography lang="id" variant="caption" sx={{ fontWeight: 800, fontSize: '0.7rem' }}>{day.toUpperCase()}</Typography>
-                        <Typography variant="caption" sx={{ fontSize: '0.6rem', opacity: 0.5 }}>VIEW</Typography>
+
                         </Stack>
                     </Button>
                     );
@@ -268,7 +269,7 @@ export default function TimetableSection() {
 
                 {section.classes.length === 0 ? (
                   <Typography variant="body2" sx={{ color: alpha('#fff', 0.4), fontStyle: 'italic', fontFamily: 'monospace' }}>
-                    No classes scheduled for this time slot.
+                    Belum ada kelas pada rentang waktu ini.
                   </Typography>
                 ) : (
                   <Grid container spacing={2}>
@@ -297,25 +298,25 @@ export default function TimetableSection() {
                             <Typography sx={{ color: cls.color, fontSize: '0.65rem', fontWeight: 800, fontFamily: 'monospace', mb: 1, textTransform: 'uppercase' }}>
                                 {cls.type}
                             </Typography>
-                            <Typography variant="h5" sx={{ fontWeight: 800, fontFamily: "'Poppins', sans-serif", textTransform: 'uppercase', mb: 0.5, lineHeight: 1.1 }}>
+                            <Typography variant="h5" component="h3" sx={{ fontWeight: 800, fontFamily: "'Poppins', sans-serif", textTransform: 'uppercase', mb: 0.5, lineHeight: 1.1 }}>
                                 {cls.name}
                             </Typography>
-                            <Typography variant="h4" sx={{ fontWeight: 900, mb: 3, color: alpha('#fff', 0.9), fontFamily: 'monospace' }}>
+                            <Typography variant="h4" component="p" sx={{ fontWeight: 900, mb: 3, color: alpha('#fff', 0.9), fontFamily: 'monospace' }}>
                                 {cls.time}
                             </Typography>
 
                             <Stack spacing={1.5}>
-                                <Stack direction="row" alignItems="center" spacing={1.5} sx={{ color: alpha('#fff', 0.4) }}>
+                                {cls.duration && <Stack direction="row" alignItems="center" spacing={1.5} sx={{ color: alpha('#fff', 0.6) }}>
                                     <Iconify icon="solar:clock-circle-bold" width={16} />
-                                    <Typography sx={{ fontSize: '0.75rem', fontFamily: 'monospace' }}>{cls.duration}</Typography>
-                                </Stack>
+                                    <Typography sx={{ fontSize: '0.75rem', fontFamily: 'monospace' }}>{cls.duration} menit</Typography>
+                                </Stack>}
                                 <Stack direction="row" alignItems="center" spacing={1.5} sx={{ color: alpha('#fff', 0.4) }}>
                                     <Iconify icon="solar:map-point-bold" width={16} />
                                     <Typography sx={{ fontSize: '0.75rem', fontFamily: 'monospace' }}>{cls.location}</Typography>
                                 </Stack>
                                 <Stack direction="row" alignItems="center" spacing={1.5} sx={{ color: alpha('#fff', 0.4) }}>
                                     <Iconify icon="solar:user-bold" width={16} sx={{ color: RED }} />
-                                    <Typography sx={{ fontSize: '0.75rem', fontFamily: 'monospace' }}>COACH {cls.instructor.toUpperCase()}</Typography>
+                                    <Typography sx={{ fontSize: '0.75rem', fontFamily: 'monospace' }}>{cls.instructor ? `Instruktur: ${cls.instructor}` : null}</Typography>
                                 </Stack>
                             </Stack>
                             </Box>

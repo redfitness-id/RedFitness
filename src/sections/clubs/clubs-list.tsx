@@ -110,29 +110,28 @@ export default function ClubsGrid() {
              <Stack direction="row" alignItems="center" justifyContent="center" spacing={1.5} sx={{ mb: 2 }}>
               <Box sx={{ width: 28, height: 2, bgcolor: RED }} />
               <Typography sx={{ fontSize: '0.65rem', fontWeight: 800, letterSpacing: 4, textTransform: 'uppercase', color: RED, fontFamily: 'monospace' }}>
-                Our Locations
+                Lokasi RED FITNESS
               </Typography>
               <Box sx={{ width: 28, height: 2, bgcolor: RED }} />
             </Stack>
             <Typography variant="h2" sx={{ fontWeight: 800, textTransform: 'uppercase', textAlign: 'center', fontFamily: "'Poppins', sans-serif", letterSpacing: -2, lineHeight: 0.9 }}>
-              Gym <Box component="span" sx={{ color: RED, fontStyle: 'italic' }}>Locations</Box>
+              Alamat <Box component="span" sx={{ color: RED, fontStyle: 'italic' }}>Klub</Box>
             </Typography>
           </m.div>
 
           <Typography variant="body2" sx={{ textAlign: 'center', maxWidth: 520 }}>
-            Search by club, city or address. Compare{' '}
-            <Link component={InquiryInfoLink} href="/membership" color="inherit">gym membership</Link>,{' '}
-            <Link component={InquiryInfoLink} href="/personal-training" color="inherit">personal training</Link> and{' '}
-            <Link component={InquiryInfoLink} href="/pilates-performer" color="inherit">Pilates Performer</Link>,
-            then ask your preferred club about availability.
+            Cari nama klub, kota, atau alamat. Tanyakan pilihan{' '}
+            <Link component={InquiryInfoLink} href="/membership" color="inherit">membership</Link>,{' '}
+            <Link component={InquiryInfoLink} href="/personal-training" color="inherit">Personal Training</Link> atau{' '}
+            <Link component={InquiryInfoLink} href="/pilates-performer" color="inherit">Pilates Performer</Link> langsung ke klub pilihanmu.
           </Typography>
           <m.div variants={varFade().inUp}>
             <TextField
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              inputProps={{ 'aria-label': 'Search club locations' }}
-              placeholder="Search by name, city or address"
+              inputProps={{ 'aria-label': 'Cari lokasi klub' }}
+              placeholder="Cari nama, kota, atau alamat klub"
               variant="outlined"
               sx={{
                 width: { xs: 1, md: 480 },
@@ -173,7 +172,7 @@ export default function ClubsGrid() {
             {matchingClubs.length === 0 && (
               <Grid xs={12}>
                 <Typography role="status">
-                  {clubs.length ? 'No clubs match your search.' : 'Club locations are unavailable right now.'}
+                  {clubs.length ? 'Belum ada klub yang cocok dengan pencarianmu.' : 'Lokasi klub belum bisa ditampilkan. Coba lagi nanti.'}
                 </Typography>
               </Grid>
             )}
@@ -236,7 +235,7 @@ export default function ClubsGrid() {
                           </Typography>
                           {serviceLabels.length > 0 && (
                             <Typography variant="body2" sx={{ mb: 2 }}>
-                              Inquire about {serviceLabels.join(' · ')}
+                              Layanan yang bisa ditanyakan: {serviceLabels.join(' · ')}
                             </Typography>
                           )}
                       </Box>
@@ -245,11 +244,11 @@ export default function ClubsGrid() {
                           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(club.address.trim())}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={`Search the address of ${club.name} on Google Maps (opens in a new tab)`}
+                          aria-label={`Cari alamat ${club.name} di Google Maps (tab baru)`}
                           variant="body2"
                           sx={{ alignSelf: 'flex-start', color: '#fff' }}
                         >
-                          Search address on Google Maps
+                          Cari Alamat di Google Maps
                         </Link>
                       )}
                     </Box>
