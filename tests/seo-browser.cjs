@@ -13,7 +13,14 @@ const campaign = '?utm_source=fixture&gclid=fixture';
     assert.equal(response.status, 200, path);
     const html = await response.text();
     assert.ok(html.includes(`<title>${getPublicMetadata(path).title.replaceAll('&', '&amp;')}</title>`), path);
-    assert.match(html, /name="description"/, path);
+    const { title, description, language } = getPublicMetadata(path);
+    const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+    assert.ok(html.includes(`<html lang="${language}">`), path);
+    assert.ok(html.includes(`name="description" content="${escape(description)}"`), path);
+    for (const [name, value] of [['title', title], ['description', description]]) {
+      assert.ok(html.includes(`property="og:${name}" content="${escape(value)}"`), path);
+      assert.ok(html.includes(`name="twitter:${name}" content="${escape(value)}"`), path);
+    }
     assert.ok(html.includes(`href="${getPublicMetadata(path).canonical}"`), path);
     assert.match(html, /<main><h1>/, path);
   }
@@ -136,20 +143,20 @@ const campaign = '?utm_source=fixture&gclid=fixture';
         await open(`/${campaign}&token=fixture`);
         await page.getByRole('link',{name:'Lihat Membership',exact:true}).first().click();
         await page.waitForURL(`${base}/membership${campaign}`);
-        await page.waitForFunction(() => document.title.startsWith('Gym Membership'));
+        await page.waitForFunction(() => document.title.startsWith('Membership Gym'));
         const headerClub = page.locator('header').getByRole('link',{name:'Club Finder'});
         assert.equal(await headerClub.getAttribute('href'), `/clubs${campaign}`);
         // External icons are blocked by the fixture. Exercise the visible footer
         // link for the same destination and check the header target separately.
         await page.locator('footer').getByRole('link',{name:'Cari Klub',exact:true}).click();
         await page.waitForURL(`${base}/clubs${campaign}`);
-        await page.waitForFunction(() => document.title.startsWith('Gym Locations'));
+        await page.waitForFunction(() => document.title.startsWith('Cari Gym Terdekat'));
       }
 
       // Simulate a browser-history transition so the same mounted head manager
       // must clear the previous page's metadata, including the document title.
       await open('/membership');
-      await page.waitForFunction(() => document.title.startsWith('Gym Membership'));
+      await page.waitForFunction(() => document.title.startsWith('Membership Gym'));
       await page.evaluate(() => {
         const args = [null, '', '/rf-admin/login'];
         window.history.pushState(...args);
@@ -163,7 +170,7 @@ const campaign = '?utm_source=fixture&gclid=fixture';
       assert.equal(admin.ogTitles,0);
       assert.equal(admin.twitterTitles,0);
       await page.goBack({waitUntil:'domcontentloaded'});
-      await page.waitForFunction(() => document.title.startsWith('Gym Membership'));
+      await page.waitForFunction(() => document.title.startsWith('Membership Gym'));
       assert.equal((await head()).robots,undefined);
       console.log(`PASS ${width}px: 10 public pages, metadata/canonicals, H1s, nonpublic noindex, unknown routes, SPA metadata reset and restore${withFix01 ? ' and FIX-01 redirects/CTA allowlisting' : ''}`);
       await context.close();
