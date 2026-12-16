@@ -30,6 +30,32 @@ async function workerAuthorized(token: string) {
   return crypto.subtle.verify('HMAC', candidate, signature, input);
 }
 
+const workflow = 'https://api.github.com/repos/redfitness-id/RedFitness/actions/workflows/editorial-release.yml';
+
+function githubWorkflow(token: string, dispatch?: object) {
+  return fetch(workflow + (dispatch ? '/dispatches' : ''), {
+    method: dispatch ? 'POST' : 'GET',
+    headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json', accept: 'application/vnd.github+json' },
+    body: dispatch ? JSON.stringify(dispatch) : undefined,
+    signal: AbortSignal.timeout(10000),
+  });
+}
+
+async function githubFailure(response: Response) {
+  const { status } = response;
+  const details = await response.json().catch(() => null);
+  const message = typeof details?.message === 'string' ? details.message : '';
+  if (status === 401) return 'authentication_rejected';
+  if (status === 429 || (status === 403 &&
+    (response.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(message)))) return 'rate_limited';
+  if (status === 403 && /resource not accessible|permission denied/i.test(message)) return 'permission_denied';
+  if (status === 403) return 'access_denied';
+  if (status === 404) return 'workflow_not_found_or_token_denied';
+  if (status === 422) return 'validation_rejected';
+  if (status >= 500) return 'github_unavailable';
+  return 'request_rejected';
+}
+
 Deno.serve(async request => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (request.method !== 'POST') return reply(405, { message: 'Use POST.' });
@@ -67,6 +93,23 @@ Deno.serve(async request => {
     const dispatch = env('EDITORIAL_DISPATCH_TOKEN');
     if (!dispatch) return reply(503, { message: 'Publishing is awaiting configuration.' });
     if (!/^Bearer \S+$/.test(authorization)) return reply(401, { message: 'Sign in before publishing.' });
+    if (input.action === 'check_dispatch') {
+      const access = await database('rpc/editorial_role', env('SUPABASE_ANON_KEY'), authorization, {});
+      if (!access.ok || await access.json() !== 'admin') return reply(403, { message: 'Administrator access required.' });
+      const lookup = await githubWorkflow(dispatch);
+      if (!lookup.ok) return reply(200, {
+        stage: 'workflow_lookup', githubStatus: lookup.status, classification: await githubFailure(lookup),
+      });
+      if ((await lookup.json()).state !== 'active') return reply(200, {
+        stage: 'workflow_lookup', githubStatus: lookup.status, classification: 'workflow_inactive',
+      });
+      // GitHub requires a ref. Sending neither a ref nor inputs cannot start a run.
+      const probe = await githubWorkflow(dispatch, {});
+      return reply(200, {
+        stage: 'dispatch_probe', githubStatus: probe.status,
+        classification: probe.ok ? 'unexpected_probe_response' : await githubFailure(probe),
+      });
+    }
     if (input.action !== 'start' || !/^a\d{4,15}$/.test(input.articleId ?? '')
       || !['publish', 'unpublish'].includes(input.operation) || !Number.isSafeInteger(input.revision)
       || input.revision < 1 || (input.base !== 'repository-v3' && !uuid.test(input.base ?? ''))) {
@@ -84,13 +127,16 @@ Deno.serve(async request => {
     }
     const [release] = await response.json();
     if (release.automation_state !== 'queued') return reply(200, release);
-    const result = await fetch('https://api.github.com/repos/redfitness-id/RedFitness/actions/workflows/editorial-release.yml/dispatches', {
-      method: 'POST',
-      headers: { authorization: 'Bearer ' + dispatch, 'content-type': 'application/json', accept: 'application/vnd.github+json' },
-      body: JSON.stringify({ ref: 'main', inputs: { release_id: release.id } }),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!result.ok) return reply(502, { message: 'The request is queued. Retry to start publishing.', id: release.id });
+    const result = await githubWorkflow(dispatch, { ref: 'main', inputs: { release_id: release.id } });
+    if (!result.ok) {
+      const classification = await githubFailure(result);
+      const failure = { githubStatus: result.status, classification };
+      console.warn('Editorial workflow dispatch rejected', { releaseId: release.id, ...failure });
+      return reply(502, {
+        message: `GitHub rejected dispatch (HTTP ${result.status}). The same release is still queued.`,
+        id: release.id, ...failure,
+      });
+    }
     return reply(202, release);
   } catch {
     return reply(502, { message: 'Publishing service unavailable. Retry the same request shortly.' });
