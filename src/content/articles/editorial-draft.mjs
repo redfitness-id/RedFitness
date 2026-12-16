@@ -25,3 +25,12 @@ export const editorialInternalLinks = body =>
   Array.from(body.matchAll(/(!?)\[(?:\\.|[^\]\\])*\]\(([^)]+)\)/g))
     .filter(match => !match[1] && match[2].startsWith('/'))
     .map(match => match[2]);
+
+/** @param {string} title @param {string} [override] */
+export function editorialKeywordSlug(title, override = '') {
+  if (override.trim()) return override.trim();
+  return title.trim().normalize('NFKD').toLowerCase()
+    .replace(/\p{M}/gu, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'artikel';
+}
