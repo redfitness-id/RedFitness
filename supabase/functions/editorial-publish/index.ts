@@ -90,7 +90,13 @@ Deno.serve(async request => {
       body: JSON.stringify({ ref: 'main', inputs: { release_id: release.id } }),
       signal: AbortSignal.timeout(10000),
     });
-    if (!result.ok) return reply(502, { message: 'The request is queued. Retry to start publishing.', id: release.id });
+    if (!result.ok) {
+      console.warn('Editorial workflow dispatch rejected', { releaseId: release.id, githubStatus: result.status });
+      return reply(502, {
+        message: `GitHub rejected the publishing request (HTTP ${result.status}). The same release is still queued.`,
+        id: release.id,
+      });
+    }
     return reply(202, release);
   } catch {
     return reply(502, { message: 'Publishing service unavailable. Retry the same request shortly.' });

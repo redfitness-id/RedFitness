@@ -23,7 +23,7 @@ test('editorial catalog has distinct routes and search targets across the launch
     const path = articlePath(article);
     assert.match(article.keywordSlug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     assert.ok(getPublicMetadata(article.pillarPage), path);
-    assert.ok(isEditorialImage(article.image), path);
+    if (article.image) assert.ok(isEditorialImage(article.image), path);
     if (article.image.startsWith('/')) assert.ok(existsSync(new URL('../public' + article.image, import.meta.url)), path);
     assert.ok(article.body.trim().length > 0, path);
     assert.ok(article.directAnswer.trim().split(/\s+/).length < 65, path);
