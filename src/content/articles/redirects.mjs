@@ -1,5 +1,6 @@
 // @ts-check
 import { articlePath, getArticle } from './index.mjs';
+import snapshot from './published-snapshot.mjs';
 
 // Origin paths are permanent aliases for retired URLs, keyed to a stable article ID.
 export const retiredArticlePaths = {
@@ -15,7 +16,8 @@ export const retiredArticlePaths = {
 
 export function articleRedirects() {
   return Object.entries(retiredArticlePaths).map(([source, id]) => {
-    const article = getArticle(id);
+    const history = snapshot?.history[id];
+    const article = getArticle(id) ?? (history && { ...history, articleId: id });
     if (!article) throw new Error(`Unknown redirect target: ${source} -> ${id}`);
     return { source, destination: articlePath(article), permanent: true };
   });

@@ -9,6 +9,9 @@ export type AuthorOption = { author_id: string; document: { name: string } };
 export type Request = {
   id: string; article_id: string; operation: 'publish' | 'unpublish'; base_release: string;
   outcome: 'pending' | 'failed' | 'withdrawn'; feedback: string | null;
+  automation_state?: 'queued' | 'running' | 'failed' | 'deployed' | null;
+  expected_revision?: number;
+  deployed_sha?: string | null;
 };
 export const activeRelease = snapshot?.id ?? 'repository-v3';
 export const articleAdmin = '/rf-admin/articles';
