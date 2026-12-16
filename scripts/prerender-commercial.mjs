@@ -79,7 +79,7 @@ export function renderCommercialHtml(shell, path, content) {
   if (!metadata || !shell.includes(root) || !headPattern.test(shell)) {
     throw new Error(`Cannot prerender commercial route ${path}`);
   }
-  const { title, description, canonical } = metadata;
+  const { title, description, canonical, language } = metadata;
   const named = (name, value) => h('meta', { name, content: value, 'data-rh': 'true' });
   const og = (property, value) => h('meta', { property: `og:${property}`, content: value, 'data-rh': 'true' });
   const head = renderToStaticMarkup(h('head', null, h('title', null, title),
@@ -97,7 +97,7 @@ export function renderCommercialHtml(shell, path, content) {
   const fallback = h('div', { className: 'commercial-static' }, content,
     guide && h('p', null, link(articlePath(guide), guide.title)));
   const fallbackStyle = '<style>.commercial-static{margin:2rem auto;max-width:48rem;padding:0 1.25rem;line-height:1.6}</style>';
-  return shell.replace('<html lang="en">', '<html lang="id">')
+  return shell.replace('<html lang="en">', `<html lang="${language}">`)
     .replace(headPattern, () => fallbackStyle + head + schema)
     .replace(root, () => `<div id="root">${renderToStaticMarkup(fallback)}</div>`)
     .replace('<noscript>You need to enable JavaScript to run this app.</noscript>', '');

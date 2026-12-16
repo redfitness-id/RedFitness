@@ -22,11 +22,8 @@ export default function RouteSeo() {
   const socialImage = article ? new URL(article.image, SITE_ORIGIN).href : SOCIAL_IMAGE;
   const schema = editorialSchema(metadata) ?? (path === '/' ? { '@context': 'https://schema.org', ...organization } : undefined);
 
-  const indonesianCommercial = ['/', '/membership', '/personal-training', '/clubs', '/classes',
-    '/timetable', '/pilates-performer', '/red-seitai'].includes(path);
-
   return (
-    <Helmet htmlAttributes={{ lang: indonesianCommercial ? 'id' : language }}>
+    <Helmet htmlAttributes={{ lang: language }}>
       <title>{title}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={canonical} />

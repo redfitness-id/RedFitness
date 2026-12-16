@@ -10,28 +10,34 @@ export const SOCIAL_IMAGE = `${SITE_ORIGIN}/logo/favicon.png`;
 
 const publicPages = new Map([
   ['/', {
-    title: 'RED FITNESS Indonesia | Gym, Personal Training & Classes',
-    description: 'Explore RED FITNESS gym membership, personal training and group classes. Find a club and explore Pilates Performer and RED Seitai.',
+    title: 'RED FITNESS Indonesia | Gym dan Tempat Fitness',
+    description: 'Kenali RED FITNESS, tempat fitness untuk latihan mandiri, kelas grup, dan Personal Training. Lihat pilihan membership dan cari klub yang cocok.',
+    language: 'id',
   }],
   ['/membership', {
-    title: 'Gym Membership in Jakarta & Nearby | RED FITNESS',
-    description: 'Explore RED FITNESS gym membership in Jakarta, Bogor, Bekasi and South Tangerang. Choose a club and ask about membership options on WhatsApp.',
+    title: 'Membership Gym dan Info Harga | RED FITNESS',
+    description: 'Ingin tahu harga membership gym? Pilih klub RED FITNESS di Jakarta, Bogor, Bekasi, atau Tangerang Selatan untuk menanyakan biaya dan ketentuan lewat WhatsApp.',
+    language: 'id',
   }],
   ['/personal-training', {
-    title: 'Personal Training in Jakarta & Nearby | RED FITNESS',
-    description: 'Learn how RED FITNESS personal training works, from fitness assessments to one-on-one coaching. Ask your preferred club about sessions on WhatsApp.',
+    title: 'Personal Trainer di Jakarta dan Sekitarnya | RED FITNESS',
+    description: 'Cari personal trainer? Pelajari asesmen awal dan sesi latihan satu lawan satu di RED FITNESS, lalu tanyakan pilihan sesi ke klub yang kamu pilih.',
+    language: 'id',
   }],
   ['/clubs', {
-    title: 'Gym Locations in Jakarta & Nearby | RED FITNESS',
-    description: 'Find RED FITNESS gyms in Jakarta, Bogor, Bekasi and South Tangerang. Check branch addresses and ask about membership, personal training or Pilates.',
+    title: 'Cari Gym Terdekat | Lokasi Klub RED FITNESS',
+    description: 'Cari gym RED FITNESS terdekat di Jakarta, Bogor, Bekasi, atau Tangerang Selatan. Cek alamat klub dan pilih layanan yang ingin kamu tanyakan lewat WhatsApp.',
+    language: 'id',
   }],
   ['/classes', {
-    title: 'Group Fitness Classes | RED FITNESS Indonesia',
-    description: 'Explore RED FITNESS group fitness classes and find class schedules by club.',
+    title: 'Pilihan Kelas Fitness Grup | RED FITNESS',
+    description: 'Kenali pilihan kelas fitness grup di RED FITNESS. Telusuri jenis kelas yang sesuai dengan latihanmu dan cek jadwalnya di klub pilihan.',
+    language: 'id',
   }],
   ['/timetable', {
-    title: 'Group Class Timetable | RED FITNESS Indonesia',
-    description: 'Choose a RED FITNESS club and day to view its scheduled group fitness classes.',
+    title: 'Jadwal Kelas Gym per Klub | RED FITNESS',
+    description: 'Cek jadwal kelas gym RED FITNESS berdasarkan klub dan hari. Lihat jam kelas grup yang terjadwal sebelum merencanakan kunjungan.',
+    language: 'id',
   }],
   ['/highligth', {
     title: 'Highlights | RED FITNESS Indonesia',
@@ -42,16 +48,18 @@ const publicPages = new Map([
     description: 'Explore career areas and find application information at RED FITNESS Indonesia.',
   }],
   ['/pilates-performer', {
-    title: 'Reformer Pilates in Jakarta & Nearby | RED FITNESS',
-    description: 'Explore Reformer Pilates with RED FITNESS. Ask the Pilates Performer team at Citra 8, Green Pramuka, Cileungsi or Graha Raya Bintaro about sessions.',
+    title: 'Reformer Pilates di Jakarta dan Sekitarnya | RED FITNESS',
+    description: 'Kenali sesi Reformer Pilates di RED FITNESS. Tanyakan format dan ketersediaan sesi di Citra 8, Green Pramuka, Cileungsi, atau Graha Raya Bintaro.',
+    language: 'id',
   }],
   ['/articles', {
     title: 'Panduan Gym, Pilates & Latihan | RED FITNESS',
     description: 'Baca panduan RED FITNESS untuk memilih gym dan membership, mencoba personal training atau Pilates, serta menyusun rutinitas latihan.',
   }],
   ['/red-seitai', {
-    title: 'RED Seitai Therapy | RED FITNESS Indonesia',
-    description: 'Explore RED Seitai, a Japanese bodywork service, and learn about its treatment options.',
+    title: 'RED Seitai | Layanan Perawatan Tubuh dari Jepang',
+    description: 'Kenali layanan perawatan tubuh RED Seitai dan hal yang bisa ditanyakan sebelum sesi. Informasi pemesanan belum tersedia di direktori klub.',
+    language: 'id',
   }],
 ]);
 
@@ -64,7 +72,7 @@ export function getPublicMetadata(pathname) {
   const metadata = article ? { title: `${article.seoTitle || article.title} | RED FITNESS`, description: article.description }
     : author ? { title: `${author.name} | Profil Penulis Panduan Latihan`, description: author.biography }
       : publicPages.get(path);
-  const language = article || author || path === '/articles' ? 'id' : 'en';
+  const language = article || author || path === '/articles' ? 'id' : publicPages.get(path)?.language ?? 'en';
 
   return metadata ? { ...metadata, path, canonical: `${SITE_ORIGIN}${path}`, language, article, author } : undefined;
 }
