@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { articlePath } from '../src/content/articles/index.mjs';
 import { buildSitemap, SITE_ORIGIN, getPublicMetadata } from '../src/seo/routes.mjs';
 import { renderEditorialHtml } from '../scripts/prerender-editorial.mjs';
-import { isEligibleArticleId, publicationCandidate, publicCatalog, starterCatalog } from '../scripts/editorial-runtime.mjs';
+import { isEligibleArticleId, publicationCandidate, publicationStatus, publicCatalog, starterCatalog, withdrawalCandidate } from '../scripts/editorial-runtime.mjs';
 
 const noIndex = '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Artikel tidak tersedia | RED FITNESS</title><main><h1>Artikel tidak tersedia</h1><a href="/articles">Lihat artikel</a></main></html>';
 const send = (res, status, body, type = 'application/json; charset=utf-8') => {
@@ -41,6 +41,24 @@ export function createEditorialHandler({
     return row ?? { version: 0, catalog: starterCatalog };
   }
 
+  async function editorialRole(token) {
+    if (!/^Bearer \S+$/.test(token)) return null;
+    const role = await db('/rest/v1/rpc/editorial_role', token, {});
+    return role.ok ? role.json() : null;
+  }
+
+  async function commit(res, { actor, articleId, revision, version, catalog, operation, path }) {
+    if (Buffer.byteLength(JSON.stringify(publicCatalog(catalog))) > 4_000_000) {
+      return send(res, 422, { message: 'The public article catalog exceeds the supported response size.' });
+    }
+    const saved = await db('/rest/v1/rpc/editorial_publish_catalog', privileged(), {
+      p_actor: actor.id, p_article: articleId, p_revision: revision, p_version: version, p_catalog: catalog, p_operation: operation,
+    });
+    if (!saved.ok) return send(res, saved.status >= 500 ? 503 : 409, { message: 'The change could not be completed. Reload and check the article status.' });
+    if (!await saved.json()) return send(res, 409, { message: 'Another publication changed the catalog. Reload before retrying.' });
+    return send(res, 200, { path });
+  }
+
   async function publish(req, res) {
     if (!enabled) return send(res, 503, { message: 'Database publishing is disabled.' });
     const token = req.headers.authorization ?? '';
@@ -48,15 +66,23 @@ export function createEditorialHandler({
     const user = await db('/auth/v1/user', token);
     if (!user.ok) return send(res, 401, { message: 'Sign in again before publishing.' });
     const actor = await user.json();
-    const role = await db('/rest/v1/rpc/editorial_role', token, {});
-    if (!role.ok || !['publisher', 'admin'].includes(await role.json())) {
+    const role = await editorialRole(token);
+    const input = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+    const { articleId, revision, operation = 'publish' } = input ?? {};
+    if (!['publish', 'unpublish'].includes(operation) || typeof articleId !== 'string' || !isEligibleArticleId(articleId)) {
+      return send(res, 400, { message: 'Select an eligible article.' });
+    }
+    if (!(role === 'admin' || (role === 'publisher' && operation === 'publish'))) {
       return send(res, 403, { message: 'Publishing permission required.' });
     }
-
-    const input = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    const { articleId, revision } = input ?? {};
-    if (typeof articleId !== 'string' || !isEligibleArticleId(articleId) || !Number.isSafeInteger(revision) || revision < 1) {
-      return send(res, 400, { message: 'Select an eligible reviewed article.' });
+    if (operation === 'unpublish') {
+      const { version, catalog } = await catalogRow();
+      const next = withdrawalCandidate(catalog, articleId);
+      if (!next) return send(res, 200, {});
+      return commit(res, { actor, articleId, revision: null, version, catalog: next, operation });
+    }
+    if (!Number.isSafeInteger(revision) || revision < 1) {
+      return send(res, 400, { message: 'Select an eligible reviewed revision.' });
     }
     const [{ version, catalog }, drafts] = await Promise.all([
       catalogRow(),
@@ -66,10 +92,8 @@ export function createEditorialHandler({
     if (!draft || draft.revision !== revision || draft.status !== 'review') {
       return send(res, 409, { message: 'Reload and review the latest revision before publishing.' });
     }
-    if (catalog.revisions[articleId] === revision) {
-      const article = catalog.articles.find(item => item.articleId === articleId);
-      return send(res, 200, { path: articlePath(article) });
-    }
+    const live = catalog.articles.find(item => item.articleId === articleId);
+    if (live && catalog.revisions[articleId] === revision) return send(res, 200, { path: articlePath(live) });
     const ids = [draft.document.authorId, draft.document.reviewedByAuthorId].filter(Boolean);
     if (!ids.every(id => typeof id === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))) {
       return send(res, 400, { message: 'Select an existing author or reviewer.' });
@@ -80,15 +104,7 @@ export function createEditorialHandler({
     try { candidate = publicationCandidate(catalog, draft, people, today); }
     catch { return send(res, 422, { message: 'Check the reviewed article, author and internal links before publishing.' }); }
 
-    if (Buffer.byteLength(JSON.stringify(publicCatalog(candidate.catalog))) > 4_000_000) {
-      return send(res, 422, { message: 'The public article catalog exceeds the supported response size.' });
-    }
-    const saved = await db('/rest/v1/rpc/editorial_publish_catalog', privileged(), {
-      p_actor: actor.id, p_article: articleId, p_revision: revision, p_version: version, p_catalog: candidate.catalog,
-    });
-    if (!saved.ok) return send(res, saved.status >= 500 ? 503 : 409, { message: 'Publishing could not be completed. Reload and check the article status.' });
-    if (!await saved.json()) return send(res, 409, { message: 'Another article was published. Reload before retrying.' });
-    return send(res, 200, { path: candidate.canonicalPath });
+    return commit(res, { actor, articleId, revision, version, catalog: candidate.catalog, operation, path: candidate.canonicalPath });
   }
 
   return async (req, res) => {
@@ -101,8 +117,16 @@ export function createEditorialHandler({
       const paths = params.getAll('path');
       if (paths.length !== 1) return send(res, 404, noIndex, 'text/html; charset=utf-8');
       const path = paths[0];
-      const { catalog } = await catalogRow();
-      if (path === 'catalog') return send(res, 200, publicCatalog(catalog));
+      if (path === 'status') {
+        if (!enabled) return send(res, 503, { message: 'Database publishing is disabled.' });
+        const role = await editorialRole(req.headers.authorization ?? '');
+        if (!['admin', 'publisher', 'editor'].includes(role)) return send(res, 403, { message: 'Editorial access required.' });
+        const id = params.get('id');
+        if (!/^a\d{4,15}$/.test(id ?? '')) return send(res, 400, { message: 'Invalid article ID.' });
+        return send(res, 200, publicationStatus((await catalogRow()).catalog, id));
+      }
+      const catalog = publicCatalog((await catalogRow()).catalog);
+      if (path === 'catalog') return send(res, 200, catalog);
       if (path === '/sitemap.xml') return send(res, 200, buildSitemap(catalog), 'application/xml; charset=utf-8');
       const meta = getPublicMetadata(path, catalog);
       if (!meta || (!meta.article && !meta.author && meta.path !== '/articles')) return send(res, 404, noIndex, 'text/html; charset=utf-8');

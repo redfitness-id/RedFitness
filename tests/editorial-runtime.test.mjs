@@ -38,7 +38,7 @@ test('runtime public reads and atomic publication use an isolated published cata
       assert.equal(options.headers.authorization, 'Bearer fixture-service-role');
       const body = JSON.parse(options.body);
       assert.equal(body.p_actor, actor);
-      assert.equal(body.p_revision, draft.revision);
+      assert.equal(body.p_revision, body.p_operation === 'unpublish' ? null : draft.revision);
       assert.equal(body.p_version, stored?.version ?? 0);
       if (conflicts) return Response.json(false);
       stored = { version: body.p_version + 1, catalog: body.p_catalog };
@@ -54,15 +54,18 @@ test('runtime public reads and atomic publication use an isolated published cata
     },
     fetcher: mockFetch, shell: () => readFileSync('index.html', 'utf8'),
   });
-  const request = async (path, body, token) => {
+  const request = async (path, body, token, articleId = '') => {
     const res = { headers: {}, setHeader(name, value) { this.headers[name] = value; }, end(value) { this.body = value; } };
-    await handler({ method: body ? 'POST' : 'GET', url: '/api/editorial?path=' + encodeURIComponent(path),
+    await handler({ method: body ? 'POST' : 'GET', url: '/api/editorial?' + new URLSearchParams({ path, id: articleId }),
       headers: token ? { authorization: 'Bearer fixture-user' } : {}, body }, res);
     return res;
   };
 
   const article = { articleId: id, revision: 2 };
   assert.equal((await request(canonical)).statusCode, 404);
+  assert.equal((await request('status', null, false, id)).statusCode, 403);
+  const status = async () => JSON.parse((await request('status', null, true, id)).body);
+  assert.deepEqual(await status(), { published: false, identity: null });
   assert.doesNotMatch((await request('/articles')).body, /Panduan Latihan Fiktur/);
   assert.equal((await request('', article)).statusCode, 401);
   role = 'editor';
@@ -82,12 +85,18 @@ test('runtime public reads and atomic publication use an isolated published cata
   assert.deepEqual(JSON.parse((await request('', article, true)).body), { path: canonical });
   assert.equal((await request('', article, true)).statusCode, 200);
   assert.equal(writes, 1);
+  const beforeWithdrawal = await status();
+  assert.equal(beforeWithdrawal.published, true);
+  assert.equal(beforeWithdrawal.identity.keywordSlug, 'panduan-latihan-fiktur');
+  assert.ok(beforeWithdrawal.identity.datePublished);
   const html = await request(canonical);
   assert.equal(html.statusCode, 200);
   assert.equal(html.headers['Cache-Control'], 'no-store');
   assert.match(html.body, /<h1>Panduan Latihan Fiktur<\/h1>/);
   assert.match(html.body, /<h2>Persiapan<\/h2>/);
   assert.match(html.body, /"@type":"Article"/);
+  assert.match(html.body, /<title>Panduan Latihan Fiktur \| RED FITNESS<\/title>/);
+  assert.ok(html.body.includes(draft.document.description));
   assert.ok(html.body.includes('rel="canonical" href="https://www.redfitness.co.id' + canonical + '"'));
   assert.match((await request('/articles')).body, /Panduan Latihan Fiktur/);
   assert.match((await request('/authors/red-fitness')).body, /Panduan Latihan Fiktur/);
@@ -99,4 +108,33 @@ test('runtime public reads and atomic publication use an isolated published cata
   const publicData = JSON.parse((await request('catalog')).body);
   assert.ok(!('revisions' in publicData));
   assert.ok(!('history' in publicData));
+
+  const withdrawal = { operation: 'unpublish', articleId: id };
+  assert.equal((await request('', withdrawal, true)).statusCode, 403);
+  role = 'admin';
+  assert.equal((await request('', withdrawal, true)).statusCode, 200);
+  assert.equal((await request('', withdrawal, true)).statusCode, 200);
+  assert.equal(writes, 2);
+  assert.deepEqual(await status(), { published: false, identity: beforeWithdrawal.identity });
+  const retired = await request(canonical);
+  assert.equal(retired.statusCode, 404);
+  assert.doesNotMatch(retired.body, /Isi artikel fiktur/);
+  for (const path of ['/articles', '/authors/red-fitness', '/sitemap.xml', 'catalog']) {
+    assert.ok(!(await request(path)).body.includes('panduan-latihan-fiktur'), path);
+  }
+  draft.document.keywordSlug = 'wrong-canonical';
+  assert.equal((await request('', article, true)).statusCode, 422);
+  draft.document.keywordSlug = beforeWithdrawal.identity.keywordSlug;
+  assert.equal((await request('', article, true)).statusCode, 200);
+  assert.deepEqual(await status(), beforeWithdrawal);
+  assert.equal((await request(canonical)).statusCode, 200);
+  assert.equal(writes, 3);
+
+  // Removing a linked launch article still leaves the remaining articles renderable.
+  assert.equal((await request('', { operation: 'unpublish', articleId: 'a0001' }, true)).statusCode, 200);
+  const linkedArticle = await request(articlePath(baseline.articles[7]));
+  assert.equal(linkedArticle.statusCode, 200);
+  assert.ok(!linkedArticle.body.includes(`href="${articlePath(baseline.articles[0])}"`));
+  assert.equal(stored.catalog.articles.find(item => item.articleId === 'a0008').body, baseline.articles[7].body);
+
 });

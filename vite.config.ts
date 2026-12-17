@@ -72,13 +72,16 @@ export default defineConfig({
           this.emitFile({ type: 'asset', fileName: 'editorial-release.json',
             source: JSON.stringify({ id: publishedSnapshot?.id ?? 'repository-v3' }) });
 
-          for (const route of retired) {
-            this.emitFile({ type: 'asset', fileName: `${route.slice(1)}.html`,
-              source: '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Artikel tidak tersedia | RED FITNESS</title><main><h1>Artikel tidak tersedia</h1><a href="/articles">Lihat artikel</a></main></html>' });
-          }
-          for (const route of editorialPaths()) {
-            const source = await renderEditorialHtml(index.source, route);
-            this.emitFile({ type: 'asset', fileName: `${route.slice(1)}.html`, source });
+          // The hosted Function owns editorial URLs, including unavailable articles.
+          if (!process.env.VERCEL) {
+            for (const route of retired) {
+              this.emitFile({ type: 'asset', fileName: `${route.slice(1)}.html`,
+                source: '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Artikel tidak tersedia | RED FITNESS</title><main><h1>Artikel tidak tersedia</h1><a href="/articles">Lihat artikel</a></main></html>' });
+            }
+            for (const route of editorialPaths()) {
+              const source = await renderEditorialHtml(index.source, route);
+              this.emitFile({ type: 'asset', fileName: `${route.slice(1)}.html`, source });
+            }
           }
         },
       },
