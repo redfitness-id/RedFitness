@@ -32,14 +32,14 @@ const articleList = items => h('ul', null,
 /** @param {string | undefined} value @param {string} label */
 const date = (value, label) => value && h('p', null, label, ' ', h('time', { dateTime: value }, formatEditorialDate(value)));
 
-/** @param {NonNullable<ReturnType<typeof getPublicMetadata>>} metadata */
-async function editorialBody({ author, article, description }) {
+/** @param {NonNullable<ReturnType<typeof getPublicMetadata>>} metadata @param {{articles: typeof articles, authors: typeof authors}} catalog */
+async function editorialBody({ author, article, description }, catalog) {
   if (article) {
     const [{ default: ReactMarkdown }, { default: remarkGfm }] = await Promise.all([import('react-markdown'), import('remark-gfm')]);
     // The library's legacy propTypes allow null even though its declared input is a string.
     const Markdown = /** @type {import('react').ComponentType<{ children: string, remarkPlugins: unknown[] }>} */ (/** @type {unknown} */ (ReactMarkdown));
-    const links = articleLinks(article);
-    const reviewer = article.reviewedByAuthorId && authors[article.reviewedByAuthorId];
+    const links = articleLinks(article, catalog);
+    const reviewer = article.reviewedByAuthorId && catalog.authors[article.reviewedByAuthorId];
     return h('article', null,
       h('nav', { 'aria-label': 'Jejak navigasi', className: 'editorial-crumbs' },
         h('ol', null, articleBreadcrumbs(article).map(({ label, path }, index, crumbs) =>
@@ -56,7 +56,7 @@ async function editorialBody({ author, article, description }) {
       h('img', { src: article.image, alt: article.imageAlt ?? '', className: 'editorial-cover' }),
       article.imageCaption && h('p', null, article.imageCaption),
       h('p', { className: 'editorial-answer' }, article.directAnswer),
-      h(Markdown, { children: articleMarkdown(article), remarkPlugins: [remarkGfm] }),
+      h(Markdown, { children: articleMarkdown(article, catalog.articles), remarkPlugins: [remarkGfm] }),
       h('p', null, anchor(links.pillar.href, links.pillar.label)),
       links.related.length > 0 && h('section', null, h('h2', null, 'Artikel terkait'), articleList(links.related)));
   }
@@ -67,26 +67,26 @@ async function editorialBody({ author, article, description }) {
       h('p', null, author.role),
       h('p', null, author.biography),
       h('h2', null, `Artikel oleh ${author.name}`),
-      articleList(articlesByAuthor(author)));
+      articleList(articlesByAuthor(author, catalog.articles)));
   }
   return h('section', null,
     h('h1', null, 'Panduan Latihan'),
     h('p', null, 'Baca panduan RED FITNESS untuk memilih gym, memulai latihan, dan menyiapkan kunjungan pertama.'),
-    articles.map(item => h('article', { key: item.articleId },
+    catalog.articles.map(item => h('article', { key: item.articleId },
       h('p', null, rubrics[item.rubric]),
       h('h2', null, anchor(articlePath(item), item.title)),
       h('p', null, item.description))));
 }
 
-/** @param {string} shell @param {string} path */
-export async function renderEditorialHtml(shell, path) {
-  const metadata = getPublicMetadata(path);
+/** @param {string} shell @param {string} path @param {{articles: typeof articles, authors: typeof authors}} [catalog] */
+export async function renderEditorialHtml(shell, path, catalog = { articles, authors }) {
+  const metadata = getPublicMetadata(path, catalog);
   if (!metadata) throw new Error(`Missing editorial metadata: ${path}`);
   const root = '<div id="root"></div>';
   const titlePattern = /<title>[^<]*<\/title>\s*<meta[^>]+name="description"[^>]*>/;
   if (!shell.includes(root) || !titlePattern.test(shell)) throw new Error('Unexpected editorial HTML shell');
 
-  const schema = editorialSchema(metadata);
+  const schema = editorialSchema(metadata, catalog.authors);
   const schemas = metadata.article ? [schema, breadcrumbSchema(metadata.article)] : [schema];
   const head = renderToStaticMarkup(h('style', null, fallbackStyle))
     + renderToStaticMarkup(h('title', null, metadata.title))
@@ -97,7 +97,7 @@ export async function renderEditorialHtml(shell, path) {
       `<script type="application/ld+json" data-rh="true">${JSON.stringify(item).replace(/</g, '\\u003c')}</script>`).join('');
   const content = renderToStaticMarkup(h('div', { className: 'editorial-static' },
     metadata.author && h('nav', { 'aria-label': 'Panduan latihan' }, anchor('/articles', '← Semua artikel')),
-    h('main', null, await editorialBody(metadata))));
+    h('main', null, await editorialBody(metadata, catalog))));
 
   return shell.replace('<html lang="en">', '<html lang="id">')
     .replace(titlePattern, () => head)

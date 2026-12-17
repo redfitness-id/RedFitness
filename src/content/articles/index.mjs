@@ -393,27 +393,27 @@ export function articlePath({ articleId, rubricSlug, keywordSlug }) {
   return `/articles/${rubricSlug}/${articleId}/${keywordSlug}`;
 }
 
-/** @param {string} articleId */
-export function getArticle(articleId) {
-  return articles.find(article => article.articleId === articleId);
+/** @param {string} articleId @param {Article[]} [items] */
+export function getArticle(articleId, items = articles) {
+  return items.find(article => article.articleId === articleId);
 }
 
-/** @param {string} path */
-export function getArticleByPath(path) {
-  return articles.find(article => articlePath(article) === path);
+/** @param {string} path @param {Article[]} [items] */
+export function getArticleByPath(path, items = articles) {
+  return items.find(article => articlePath(article) === path);
 }
 
-/** @param {string} target */
-export function resolveArticleLink(target) {
+/** @param {string} target @param {Article[]} [items] */
+export function resolveArticleLink(target, items = articles) {
   const match = /^\/articles\/(a\d{4,})$/.exec(target);
   if (!match) return target;
-  const article = getArticle(match[1]);
+  const article = getArticle(match[1], items);
   if (!article) throw new Error(`Unknown article link: ${target}`);
   return articlePath(article);
 }
 
-/** @param {Article} article */
-export function articleMarkdown(article) {
+/** @param {Article} article @param {Article[]} [items] */
+export function articleMarkdown(article, items = articles) {
   return article.body.trim().replace(/(\]\()(\/articles\/a\d{4,})(\))/g,
-    (_match, opening, target, closing) => opening + resolveArticleLink(target) + closing);
+    (_match, opening, target, closing) => opening + resolveArticleLink(target, items) + closing);
 }

@@ -32,5 +32,5 @@ export const authors = publishedSnapshot?.authors ?? repositoryAuthors;
 /** @param {string} slug */
 export const authorPath = slug => `/authors/${slug}`;
 
-/** @param {string} slug */
-export const getAuthor = slug => Object.values(authors).find(author => author.slug === slug.toLowerCase());
+/** @param {string} slug @param {Record<string, Author>} [people] */
+export const getAuthor = (slug, people = authors) => Object.values(people).find(author => author.slug === slug.toLowerCase());

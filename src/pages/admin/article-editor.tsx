@@ -1,4 +1,4 @@
-import { directPublishing, useAdminAuth } from 'src/contexts/admin-auth-context';
+import { directPublishing, runtimePublishing, useAdminAuth } from 'src/contexts/admin-auth-context';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -66,7 +66,7 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
       try {
         const sourceId = id || copy;
         const [source, people, request] = await Promise.all([
-          sourceId ? getEditorialArticle(sourceId) : null, listEditorialAuthors(), id ? latestRequest(id) : null,
+          sourceId ? getEditorialArticle(sourceId) : null, listEditorialAuthors(), id && !runtimePublishing ? latestRequest(id) : null,
         ]);
         if (!current) return;
         const input = source?.document ?? emptyDraft;
@@ -89,7 +89,7 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
   }, [id, copy]);
 
   useEffect(() => {
-    if (!directPublishing || !id) return undefined;
+    if (!directPublishing || runtimePublishing || !id) return undefined;
     const refresh = window.setInterval(() => {
       void latestRequest(id).then(setRelease).catch(() => {});
     }, 5000);
@@ -169,6 +169,19 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
     if (!row) return;
     setConfirmation(null);
     void run(async () => {
+      if (runtimePublishing) {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) throw new Error('Sign in before publishing.');
+        const response = await fetch('/api/editorial', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+          body: JSON.stringify({ articleId: row.article_id, revision: row.revision }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message);
+        window.location.reload();
+        return;
+      }
       if (directPublishing) {
         const { error } = await supabase.functions.invoke('editorial-publish', { body: {
           action: 'start', articleId: row.article_id, operation, revision: row.revision, base: activeRelease,
@@ -270,12 +283,14 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
           {directPublishing && confirmed && release.id !== activeRelease && <Alert severity="success">
             Production verified. Reload to see the current release details.
           </Alert>}
-          <Typography variant="body2" color="text.secondary">{directPublishing ? 'Save for review. An authorized publisher can release the saved revision.' : 'Save a draft, submit it for review, then prepare a frozen request. An owner releases it through Git/Vercel.'}</Typography>
+          <Typography variant="body2" color="text.secondary">{directPublishing || runtimePublishing ? 'Save for review. An authorized publisher can release the saved revision.' : 'Save a draft, submit it for review, then prepare a frozen request. An owner releases it through Git/Vercel.'}</Typography>
           <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
             <Button disabled={busy} onClick={() => save('draft')} variant="outlined">Save draft</Button>
             <Button disabled={busy} onClick={() => save('review')} variant="contained">Save for review</Button>
             <Button disabled={busy} onClick={() => setPreview(true)}>Preview</Button>
-            {directPublishing ? <>
+            {runtimePublishing ? canPublish && <Button
+              disabled={busy || dirty || row?.status !== 'review' || ['a0009', 'a0010'].includes(id ?? '')}
+              onClick={() => setConfirmation('publish')}>{publishLabel}</Button> : directPublishing ? <>
               {canPublish && <Button disabled={busy || dirty || publishing || row?.status !== 'review' || queued}
                 onClick={() => setConfirmation('publish')}>{publishLabel}</Button>}
               {editorialRole === 'admin' && <Button disabled={busy || dirty || publishing || queued || !row || !isPublished}
@@ -389,15 +404,15 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
     </Box>
     {preview && <ArticlePreview draft={draft} author={authorName} onClose={() => setPreview(false)} />}
     <Dialog open={Boolean(confirmation)} onClose={() => setConfirmation(null)}>
-      <DialogTitle>{cancelling ? 'Cancel queued release?' : directPublishing ? (confirmation === 'unpublish' ? 'Unpublish article?' : `${publishLabel}?`) : `Prepare ${confirmation} request`}</DialogTitle>
-      <DialogContent>{cancelling ? 'Withdraw this queued request and free the publishing queue.' : directPublishing
+      <DialogTitle>{cancelling ? 'Cancel queued release?' : directPublishing || runtimePublishing ? (confirmation === 'unpublish' ? 'Unpublish article?' : `${publishLabel}?`) : `Prepare ${confirmation} request`}</DialogTitle>
+      <DialogContent>{cancelling ? 'Withdraw this queued request and free the publishing queue.' : directPublishing || runtimePublishing
         ? 'This releases the saved revision after validation. The public status changes once the release is verified.'
         : 'This freezes the saved revision for the owner. The live article changes after an approved Git/Vercel release.'}</DialogContent>
       <DialogActions><Button onClick={() => setConfirmation(null)}>Cancel</Button>
         <Button variant="contained" onClick={() => {
           if (cancelling) cancelQueued(confirmation.cancel);
           else if (confirmation === 'publish' || confirmation === 'unpublish') prepare(confirmation);
-        }}>{cancelling ? 'Confirm cancellation' : directPublishing ? 'Confirm release' : 'Prepare request'}</Button></DialogActions>
+        }}>{cancelling ? 'Confirm cancellation' : directPublishing || runtimePublishing ? 'Confirm release' : 'Prepare request'}</Button></DialogActions>
     </Dialog>
   </Stack>;
 }

@@ -47,7 +47,7 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname));
         assert.ok((await page.locator('main article').textContent()).includes(article.directAnswer), path);
         assert.ok(await page.locator('main article h2').count() >= 1, path);
         assert.ok(links.includes(article.pillarPage), path);
-        for (const link of [...article.internalLinkTargets.map(resolveArticleLink), ...related]) assert.ok(links.includes(link), link);
+        for (const link of [...article.internalLinkTargets.map(target => resolveArticleLink(target)), ...related]) assert.ok(links.includes(link), link);
         const author = authors[article.authorId];
         assert.ok((await page.locator('main article').textContent()).includes(author.biography));
         assert.ok(links.includes(authorPath(author.slug)), path);

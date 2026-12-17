@@ -66,7 +66,9 @@ export default defineConfig({
             throw new Error('Vercel article redirects must match the retired URL catalog and target canonical pages directly');
           }
           this.info(`Editorial link coverage: ${JSON.stringify(coverage)}`);
-          this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: buildSitemap() });
+          if (!process.env.VERCEL) {
+            this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: buildSitemap() });
+          }
           this.emitFile({ type: 'asset', fileName: 'editorial-release.json',
             source: JSON.stringify({ id: publishedSnapshot?.id ?? 'repository-v3' }) });
 
