@@ -1,7 +1,7 @@
 import publishedSnapshot from './src/content/articles/published-snapshot.mjs';
 import path from 'path';
 import { readFileSync } from 'node:fs';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { commercialPages, renderCommercialHtml } from './scripts/prerender-commercial.mjs';
 import { getSectionDefaults } from './src/content';
@@ -16,8 +16,9 @@ const redirectsBySource = new Map(redirects.map(({ source, destination }) => [so
 
 // ----------------------------------------------------------------------
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   define: {
+    __EDITORIAL_RUNTIME_CLIENT__: JSON.stringify(loadEnv(mode, process.cwd()).VITE_EDITORIAL_RUNTIME_PUBLISHING === 'true'),
     'import.meta.env.VITE_COPY_REVIEW': JSON.stringify(
       process.env.VITE_COPY_REVIEW === 'true' || process.env.VERCEL_ENV === 'preview' ? 'true' : 'false'
     ),
@@ -66,17 +67,22 @@ export default defineConfig({
             throw new Error('Vercel article redirects must match the retired URL catalog and target canonical pages directly');
           }
           this.info(`Editorial link coverage: ${JSON.stringify(coverage)}`);
-          this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: buildSitemap() });
+          if (!process.env.VERCEL) {
+            this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: buildSitemap() });
+          }
           this.emitFile({ type: 'asset', fileName: 'editorial-release.json',
             source: JSON.stringify({ id: publishedSnapshot?.id ?? 'repository-v3' }) });
 
-          for (const route of retired) {
-            this.emitFile({ type: 'asset', fileName: `${route.slice(1)}.html`,
-              source: '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Artikel tidak tersedia | RED FITNESS</title><main><h1>Artikel tidak tersedia</h1><a href="/articles">Lihat artikel</a></main></html>' });
-          }
-          for (const route of editorialPaths()) {
-            const source = await renderEditorialHtml(index.source, route);
-            this.emitFile({ type: 'asset', fileName: `${route.slice(1)}.html`, source });
+          // The hosted Function owns editorial URLs, including unavailable articles.
+          if (!process.env.VERCEL) {
+            for (const route of retired) {
+              this.emitFile({ type: 'asset', fileName: `${route.slice(1)}.html`,
+                source: '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Artikel tidak tersedia | RED FITNESS</title><main><h1>Artikel tidak tersedia</h1><a href="/articles">Lihat artikel</a></main></html>' });
+            }
+            for (const route of editorialPaths()) {
+              const source = await renderEditorialHtml(index.source, route);
+              this.emitFile({ type: 'asset', fileName: `${route.slice(1)}.html`, source });
+            }
           }
         },
       },
@@ -119,4 +125,4 @@ export default defineConfig({
   preview: {
     port: 8032,
   },
-});
+}));

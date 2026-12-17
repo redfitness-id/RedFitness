@@ -1,0 +1,141 @@
+import { readFile } from 'node:fs/promises';
+import { articlePath } from '../src/content/articles/index.mjs';
+import { buildSitemap, SITE_ORIGIN, getPublicMetadata } from '../src/seo/routes.mjs';
+import { renderEditorialHtml } from '../scripts/prerender-editorial.mjs';
+import { isEligibleArticleId, publicationCandidate, publicationStatus, publicCatalog, starterCatalog, withdrawalCandidate } from '../scripts/editorial-runtime.mjs';
+
+const noIndex = '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Artikel tidak tersedia | RED FITNESS</title><main><h1>Artikel tidak tersedia</h1><a href="/articles">Lihat artikel</a></main></html>';
+const send = (res, status, body, type = 'application/json; charset=utf-8') => {
+  res.statusCode = status;
+  res.setHeader('Content-Type', type);
+  res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
+};
+
+export function createEditorialHandler({
+  environment = process.env,
+  fetcher = fetch,
+  shell = () => readFile(new URL('../dist/app.html', import.meta.url), 'utf8'),
+} = {}) {
+  const enabled = environment.EDITORIAL_RUNTIME_ENABLED === 'true';
+  function db(path, token, body) {
+    const key = environment.EDITORIAL_RUNTIME_SERVICE_KEY;
+    const url = environment.VITE_SUPABASE_URL;
+    if (!key || !url) throw new Error('Editorial database is unavailable.');
+    return fetcher(url + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { apikey: key, authorization: token, 'content-type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(6000),
+    });
+  }
+
+  const privileged = () => 'Bearer ' + environment.EDITORIAL_RUNTIME_SERVICE_KEY;
+  const data = async (path, token, body) => {
+    const response = await db(path, token, body);
+    if (!response.ok) throw new Error('Editorial database request failed.');
+    return response.json();
+  };
+  async function catalogRow() {
+    if (!enabled) return { version: 0, catalog: starterCatalog };
+    const [row] = await data('/rest/v1/editorial_public_catalog?select=version,catalog&singleton=eq.true', privileged());
+    return row ?? { version: 0, catalog: starterCatalog };
+  }
+
+  async function editorialRole(token) {
+    if (!/^Bearer \S+$/.test(token)) return null;
+    const role = await db('/rest/v1/rpc/editorial_role', token, {});
+    return role.ok ? role.json() : null;
+  }
+
+  async function commit(res, { actor, articleId, revision, version, catalog, operation, path }) {
+    if (Buffer.byteLength(JSON.stringify(publicCatalog(catalog))) > 4_000_000) {
+      return send(res, 422, { message: 'The public article catalog exceeds the supported response size.' });
+    }
+    const saved = await db('/rest/v1/rpc/editorial_publish_catalog', privileged(), {
+      p_actor: actor.id, p_article: articleId, p_revision: revision, p_version: version, p_catalog: catalog, p_operation: operation,
+    });
+    if (!saved.ok) return send(res, saved.status >= 500 ? 503 : 409, { message: 'The change could not be completed. Reload and check the article status.' });
+    if (!await saved.json()) return send(res, 409, { message: 'Another publication changed the catalog. Reload before retrying.' });
+    return send(res, 200, { path });
+  }
+
+  async function publish(req, res) {
+    if (!enabled) return send(res, 503, { message: 'Database publishing is disabled.' });
+    const token = req.headers.authorization ?? '';
+    if (!/^Bearer \S+$/.test(token)) return send(res, 401, { message: 'Sign in before publishing.' });
+    const user = await db('/auth/v1/user', token);
+    if (!user.ok) return send(res, 401, { message: 'Sign in again before publishing.' });
+    const actor = await user.json();
+    const role = await editorialRole(token);
+    const input = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+    const { articleId, revision, operation = 'publish' } = input ?? {};
+    if (!['publish', 'unpublish'].includes(operation) || typeof articleId !== 'string' || !isEligibleArticleId(articleId)) {
+      return send(res, 400, { message: 'Select an eligible article.' });
+    }
+    if (!(role === 'admin' || (role === 'publisher' && operation === 'publish'))) {
+      return send(res, 403, { message: 'Publishing permission required.' });
+    }
+    if (operation === 'unpublish') {
+      const { version, catalog } = await catalogRow();
+      const next = withdrawalCandidate(catalog, articleId);
+      if (!next) return send(res, 200, {});
+      return commit(res, { actor, articleId, revision: null, version, catalog: next, operation });
+    }
+    if (!Number.isSafeInteger(revision) || revision < 1) {
+      return send(res, 400, { message: 'Select an eligible reviewed revision.' });
+    }
+    const [{ version, catalog }, drafts] = await Promise.all([
+      catalogRow(),
+      data('/rest/v1/editorial_articles?select=article_id,revision,status,document&article_id=eq.' + articleId, token),
+    ]);
+    const [draft] = drafts;
+    if (!draft || draft.revision !== revision || draft.status !== 'review') {
+      return send(res, 409, { message: 'Reload and review the latest revision before publishing.' });
+    }
+    const live = catalog.articles.find(item => item.articleId === articleId);
+    if (live && catalog.revisions[articleId] === revision) return send(res, 200, { path: articlePath(live) });
+    const ids = [draft.document.authorId, draft.document.reviewedByAuthorId].filter(Boolean);
+    if (!ids.every(id => typeof id === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))) {
+      return send(res, 400, { message: 'Select an existing author or reviewer.' });
+    }
+    const people = ids.length ? await data('/rest/v1/editorial_authors?select=author_id,document&author_id=in.(' + ids.join(',') + ')', token) : [];
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', dateStyle: 'short' }).format(new Date());
+    let candidate;
+    try { candidate = publicationCandidate(catalog, draft, people, today); }
+    catch { return send(res, 422, { message: 'Check the reviewed article, author and internal links before publishing.' }); }
+
+    return commit(res, { actor, articleId, revision, version, catalog: candidate.catalog, operation, path: candidate.canonicalPath });
+  }
+
+  return async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Editorial-Source', 'function');
+    try {
+      if (req.method === 'POST') return await publish(req, res);
+      if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { message: 'Method not allowed.' });
+      const params = new URL(req.url, SITE_ORIGIN).searchParams;
+      const paths = params.getAll('path');
+      if (paths.length !== 1) return send(res, 404, noIndex, 'text/html; charset=utf-8');
+      const path = paths[0];
+      if (path === 'status') {
+        if (!enabled) return send(res, 503, { message: 'Database publishing is disabled.' });
+        const role = await editorialRole(req.headers.authorization ?? '');
+        if (!['admin', 'publisher', 'editor'].includes(role)) return send(res, 403, { message: 'Editorial access required.' });
+        const id = params.get('id');
+        if (!/^a\d{4,15}$/.test(id ?? '')) return send(res, 400, { message: 'Invalid article ID.' });
+        return send(res, 200, publicationStatus((await catalogRow()).catalog, id));
+      }
+      const catalog = publicCatalog((await catalogRow()).catalog);
+      if (path === 'catalog') return send(res, 200, catalog);
+      if (path === '/sitemap.xml') return send(res, 200, buildSitemap(catalog), 'application/xml; charset=utf-8');
+      const meta = getPublicMetadata(path, catalog);
+      if (!meta || (!meta.article && !meta.author && meta.path !== '/articles')) return send(res, 404, noIndex, 'text/html; charset=utf-8');
+      const html = await renderEditorialHtml(await shell(), path, catalog);
+      return send(res, 200, html, 'text/html; charset=utf-8');
+    } catch {
+      return send(res, 503, { message: 'Editorial content is temporarily unavailable.' });
+    }
+  };
+}
+
+export default createEditorialHandler();

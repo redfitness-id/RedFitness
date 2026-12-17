@@ -13,6 +13,23 @@ export type Request = {
   expected_revision?: number;
   deployed_sha?: string | null;
 };
+export type RuntimePublication = {
+  published: boolean;
+  identity: Pick<Article, 'rubricSlug' | 'keywordSlug' | 'datePublished' | 'dateModified'> | null;
+};
+
+export async function getRuntimePublication(id: string): Promise<RuntimePublication> {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error('Sign in to check the public article status.');
+  const params = new URLSearchParams({ path: 'status', id });
+  const response = await fetch(`/api/editorial?${params}`, {
+    headers: { Authorization: `Bearer ${session.access_token}` },
+    cache: 'no-store',
+  });
+  if (!response.ok) throw new Error('Could not verify the public article status. Reload before editing.');
+  return response.json();
+}
+
 export const activeRelease = snapshot?.id ?? 'repository-v3';
 export const articleAdmin = '/rf-admin/articles';
 export const editArticle = (id: string) => `${articleAdmin}/${id}/edit`;

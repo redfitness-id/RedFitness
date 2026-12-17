@@ -44,15 +44,19 @@
   "rewrites": [
     {
       "source": "/articles",
-      "destination": "/articles.html"
+      "destination": "/api/editorial?path=/articles"
     },
     {
       "source": "/articles/:rubric/:id/:slug",
-      "destination": "/articles/:rubric/:id/:slug.html"
+      "destination": "/api/editorial?path=/articles/:rubric/:id/:slug"
     },
     {
       "source": "/authors/:slug",
-      "destination": "/authors/:slug.html"
+      "destination": "/api/editorial?path=/authors/:slug"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/editorial?path=/sitemap.xml"
     },
     {
       "source": "/membership",
@@ -90,5 +94,11 @@
       "source": "/(.*)",
       "destination": "/app.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/editorial.mjs": {
+      "includeFiles": "dist/app.html",
+      "maxDuration": 30
+    }
+  }
 }

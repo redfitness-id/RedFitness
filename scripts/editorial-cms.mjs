@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { articlePath, articles, getArticle } from '../src/content/articles/index.mjs';
 import { authors } from '../src/content/articles/authors.mjs';
@@ -23,7 +23,7 @@ function seed() {
   console.log(`select setval('public.editorial_article_number', greatest(9, (select coalesce(max(number), 8) + 1 from public.editorial_articles), (select last_value + case when is_called then 1 else 0 end from public.editorial_article_number)), false);\ncommit;`);
 }
 
-function cleanArticle(input) {
+export function cleanArticle(input) {
   const fields = ['articleId', 'rubricSlug', 'keywordSlug', 'rubric', 'title', 'primaryKeyword',
     'description', 'image', 'authorId', 'topicCluster', 'searchIntent', 'pillarPage', 'directAnswer', 'body'];
   const result = Object.fromEntries(fields.map(field => {
@@ -52,7 +52,7 @@ function cleanArticle(input) {
   return result;
 }
 
-function cleanAuthor(id, input) {
+export function cleanAuthor(id, input) {
   const result = { slug: id };
   for (const field of ['name', 'type', 'role', 'biography']) {
     if (typeof input[field] !== 'string' || !input[field].trim()) throw new Error(`Author ${id}: missing ${field}`);
@@ -118,7 +118,7 @@ function prepare(request, date) {
   console.log(`Prepared ${request.operation} for ${request.article_id} in ${request.id}. Validated ${coverage.linkCount} links. Review and build before release.`);
 }
 
-try {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) try {
   const [command, requestFile, date] = process.argv.slice(2);
   if (command === 'seed') seed();
   else if (command === 'prepare' && requestFile) prepare(JSON.parse(readFileSync(requestFile, 'utf8')), date);

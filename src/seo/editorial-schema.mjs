@@ -17,7 +17,7 @@ function authorIdentity(author) {
   const url = SITE_ORIGIN + authorPath(author.slug);
   return {
     '@type': author.type,
-    '@id': author === authors['red-fitness'] ? organization['@id'] : `${url}#author`,
+    '@id': author.slug === 'red-fitness' ? organization['@id'] : `${url}#author`,
     name: author.name,
     url,
     description: author.biography,
@@ -26,11 +26,11 @@ function authorIdentity(author) {
   };
 }
 
-/** @param {NonNullable<ReturnType<typeof getPublicMetadata>>} metadata */
-export function editorialSchema({ article, author, canonical, description, language }) {
+/** @param {NonNullable<ReturnType<typeof getPublicMetadata>>} metadata @param {typeof authors} [people] */
+export function editorialSchema({ article, author, canonical, description, language }, people = authors) {
   if (article) {
     const updated = editorialUpdate(article);
-    const identity = authorIdentity(authors[article.authorId]);
+    const identity = authorIdentity(people[article.authorId]);
     return {
       '@context': 'https://schema.org',
       '@type': 'Article',

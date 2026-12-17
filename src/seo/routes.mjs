@@ -63,12 +63,12 @@ const publicPages = new Map([
   }],
 ]);
 
-/** @param {string} pathname */
-export function getPublicMetadata(pathname) {
+/** @param {string} pathname @param {{articles: typeof articles, authors: typeof authors}} [catalog] */
+export function getPublicMetadata(pathname, catalog = { articles, authors }) {
   // Match React Router's case-insensitive paths and optional trailing slash.
   const path = pathname.replace(/\/+$/, '').toLowerCase() || '/';
-  const article = path.startsWith('/articles/') ? getArticleByPath(path) : undefined;
-  const author = path.startsWith('/authors/') ? getAuthor(path.slice('/authors/'.length)) : undefined;
+  const article = path.startsWith('/articles/') ? getArticleByPath(path, catalog.articles) : undefined;
+  const author = path.startsWith('/authors/') ? getAuthor(path.slice('/authors/'.length), catalog.authors) : undefined;
   const metadata = article ? { title: `${article.seoTitle || article.title} | RED FITNESS`, description: article.description }
     : author ? { title: `${author.name} | Profil Penulis Panduan Latihan`, description: author.biography }
       : publicPages.get(path);
@@ -77,19 +77,19 @@ export function getPublicMetadata(pathname) {
   return metadata ? { ...metadata, path, canonical: `${SITE_ORIGIN}${path}`, language, article, author } : undefined;
 }
 
-export function editorialPaths() {
-  return ['/articles', ...articles.map(articlePath),
-    ...Object.values(authors).map(author => authorPath(author.slug))];
+export function editorialPaths(catalog = { articles, authors }) {
+  return ['/articles', ...catalog.articles.map(articlePath),
+    ...Object.values(catalog.authors).map(author => authorPath(author.slug))];
 }
 
-export function publicPaths() {
-  return [...Array.from(publicPages.keys()).filter(path => path !== '/articles'), ...editorialPaths()];
+export function publicPaths(catalog = { articles, authors }) {
+  return [...Array.from(publicPages.keys()).filter(path => path !== '/articles'), ...editorialPaths(catalog)];
 }
 
-export function buildSitemap() {
-  const paths = publicPaths();
+export function buildSitemap(catalog = { articles, authors }) {
+  const paths = publicPaths(catalog);
   const urls = paths.map(path => {
-    const article = getArticleByPath(path);
+    const article = getArticleByPath(path, catalog.articles);
     const lastmod = article && editorialUpdate(article);
     return `  <url><loc>${SITE_ORIGIN}${path}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`;
   });

@@ -27,6 +27,7 @@ import type { User } from '@supabase/supabase-js';
 
 export type AdminRole = 'admin' | 'schedule_manager';
 export type EditorialRole = 'admin' | 'editor' | 'publisher';
+export const runtimePublishing = import.meta.env.VITE_EDITORIAL_RUNTIME_PUBLISHING === 'true';
 export const directPublishing = import.meta.env.VITE_EDITORIAL_DIRECT_PUBLISHING === 'true';
 
 interface AdminAuthState {
@@ -58,7 +59,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
 
   async function fetchEditorialRole(role: AdminRole | null): Promise<EditorialRole | null> {
     if (role === 'admin') return role;
-    if (!directPublishing) return null;
+    if (!directPublishing && !runtimePublishing) return null;
     const { data } = await supabase.rpc('editorial_role');
     return data === 'editor' || data === 'publisher' ? data : null;
   }
