@@ -1,7 +1,7 @@
 import publishedSnapshot from './src/content/articles/published-snapshot.mjs';
 import path from 'path';
 import { readFileSync } from 'node:fs';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { commercialPages, renderCommercialHtml } from './scripts/prerender-commercial.mjs';
 import { getSectionDefaults } from './src/content';
@@ -16,8 +16,9 @@ const redirectsBySource = new Map(redirects.map(({ source, destination }) => [so
 
 // ----------------------------------------------------------------------
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   define: {
+    __EDITORIAL_RUNTIME_CLIENT__: JSON.stringify(loadEnv(mode, process.cwd()).VITE_EDITORIAL_RUNTIME_PUBLISHING === 'true'),
     'import.meta.env.VITE_COPY_REVIEW': JSON.stringify(
       process.env.VITE_COPY_REVIEW === 'true' || process.env.VERCEL_ENV === 'preview' ? 'true' : 'false'
     ),
@@ -124,4 +125,4 @@ export default defineConfig({
   preview: {
     port: 8032,
   },
-});
+}));

@@ -384,7 +384,10 @@ Bawa satu contoh pekan kerja normal dan satu pekan sibuk ketika berbicara dengan
   },
 ];
 
-export const articles = publishedSnapshot?.articles ?? repositoryArticles;
+// Runtime clients receive the catalog from the server. Do not ship a bundled
+// copy of revisions that an administrator may later withdraw.
+export const articles = typeof __EDITORIAL_RUNTIME_CLIENT__ !== 'undefined' && __EDITORIAL_RUNTIME_CLIENT__
+  ? [] : publishedSnapshot?.articles ?? repositoryArticles;
 
 // Canonical URL segments are explicit and remain fixed when editorial titles,
 // targeting, or rubric assignments change. Update them only in an approved migration.
