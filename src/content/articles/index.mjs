@@ -35,6 +35,7 @@ export const rubricPath = rubric => `/articles?rubric=${rubricSlugs[rubric]}`;
  *   rubric: keyof typeof rubrics,
  *   title: string,
  *   seoTitle?: string,
+ *   metaDescription?: string,
  *   imageAlt?: string,
  *   imageCaption?: string,
  *   authorId: string,

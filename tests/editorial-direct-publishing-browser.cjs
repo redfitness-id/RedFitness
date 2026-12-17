@@ -27,6 +27,7 @@ const requestId = '12345678-1234-1234-1234-123456789abc';
       let attempts = 0;
       let requestedOperation;
       let published = false;
+      let created;
       await context.route('**/*', route => {
         const req = route.request();
         const url = new URL(req.url());
@@ -56,7 +57,20 @@ const requestId = '12345678-1234-1234-1234-123456789abc';
         if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
         if (url.pathname.endsWith('/admin_profiles')) return done(role === 'admin' ? { role } : null);
         if (url.pathname.endsWith('/editorial_role')) return done(role);
-        if (url.pathname.endsWith('/editorial_articles')) return done({ article_id: articleId, document, revision: 2, status: 'review' });
+        if (url.pathname.endsWith('/editorial_articles')) {
+          if (req.method() !== 'GET') {
+            const next = req.postDataJSON();
+            assert.equal(next.document.keywordSlug, 'panduan-latihan-baru');
+            assert.equal(next.document.primaryKeyword, 'Panduan Latihan Baru');
+            assert.deepEqual(next.document.secondaryKeywords, []);
+            assert.equal(next.document.topicCluster, 'gym-membership');
+            assert.equal(next.document.directAnswer, '');
+            assert.equal(next.document.image, '');
+            created = { ...next, article_id: articleId, revision: (created?.revision ?? 0) + 1 };
+            return done(created);
+          }
+          return done(created ?? { article_id: articleId, document, revision: 2, status: 'review' });
+        }
         if (url.pathname.endsWith('/editorial_authors')) return done([{ author_id: 'red-fitness', document: { name: 'RED FITNESS' } }]);
         if (url.pathname.endsWith('/editorial_release_requests')) return done(release);
         if (url.pathname.endsWith('/editorial-publish')) {
@@ -76,6 +90,36 @@ const requestId = '12345678-1234-1234-1234-123456789abc';
       });
       const page = await context.newPage();
       const edit = base + '/rf-admin/articles/' + articleId + '/edit';
+      if (runtime) {
+        await page.goto(base + '/rf-admin/articles/new');
+        await page.getByRole('heading', { name: 'New article' }).waitFor();
+        for (const hidden of ['Primary keyword', 'Secondary keywords', 'Topic cluster', 'Search intent']) {
+          assert.equal(await page.getByLabel(hidden).count(), 0);
+        }
+        const advanced = page.getByRole('button', { name: 'Advanced SEO' });
+        assert.equal(await advanced.count(), role === 'admin' ? 1 : 0);
+        if (role === 'admin') {
+          assert.equal(await advanced.getAttribute('aria-expanded'), 'false');
+          await advanced.click();
+          await page.getByLabel('Meta description override (optional)').fill('Deskripsi pencarian.');
+          await advanced.click();
+        }
+        await page.getByLabel('Article title').fill('Panduan Latihan Baru');
+        await page.getByLabel('Excerpt', { exact: true }).fill('Ringkasan untuk pengujian.');
+        await page.locator('[contenteditable=true]').fill('Isi artikel untuk pengujian.');
+        if (role === 'admin' && process.env.CMS_EDITOR_SCREENSHOT) {
+          await page.setViewportSize({ width: 1440, height: 1000 });
+          await page.screenshot({ path: process.env.CMS_EDITOR_SCREENSHOT, fullPage: true });
+        }
+        await page.getByRole('button', { name: 'Save draft' }).click();
+        await page.getByText('Draft saved.', { exact: true }).waitFor();
+        assert.equal(created.status, 'draft');
+        await page.getByRole('button', { name: 'Save for review' }).click();
+        await page.getByText('Saved for review.', { exact: true }).waitFor();
+        assert.equal(created.status, 'review');
+        assert.equal(created.document.metaDescription, role === 'admin' ? 'Deskripsi pencarian.' : undefined);
+        assert.equal(created.revision, 2);
+      }
       await page.goto(edit);
       await page.getByText('Edit ' + articleId, { exact: true }).waitFor();
       if (runtime) {

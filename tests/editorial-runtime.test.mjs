@@ -12,7 +12,8 @@ const draft = {
   document: {
     ...baseline.articles[2], title: 'Panduan Latihan Fiktur', keywordSlug: 'panduan-latihan-fiktur',
     description: 'Ringkasan fiktur yang hanya digunakan untuk pengujian.',
-    primaryKeyword: 'panduan latihan fiktur', reviewedByAuthorId: undefined,
+    primaryKeyword: '', secondaryKeywords: [], topicCluster: '', directAnswer: '', image: '',
+    metaDescription: 'Deskripsi pencarian khusus untuk pengujian.', reviewedByAuthorId: undefined,
     internalLinkTargets: [], relatedArticleIds: ['a0003'], body: '## Persiapan\n\nIsi artikel fiktur.',
   },
 };
@@ -97,6 +98,10 @@ test('runtime public reads and atomic publication use an isolated published cata
   assert.match(html.body, /"@type":"Article"/);
   assert.match(html.body, /<title>Panduan Latihan Fiktur \| RED FITNESS<\/title>/);
   assert.ok(html.body.includes(draft.document.description));
+  assert.ok(html.body.includes(`name="description" content="${draft.document.metaDescription}"`));
+  assert.doesNotMatch(html.body, /<img[^>]+class="editorial-cover"|<p class="editorial-answer">/);
+  assert.equal(stored.catalog.articles.at(-1).primaryKeyword, draft.document.title);
+  assert.equal(stored.catalog.articles.at(-1).topicCluster, draft.document.rubricSlug);
   assert.ok(html.body.includes('rel="canonical" href="https://www.redfitness.co.id' + canonical + '"'));
   assert.match((await request('/articles')).body, /Panduan Latihan Fiktur/);
   assert.match((await request('/authors/red-fitness')).body, /Panduan Latihan Fiktur/);

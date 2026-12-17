@@ -65,7 +65,7 @@ export default function ArticlesPage() {
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' }, gap: 3 }}>
           {visibleArticles.map(article => (
             <Box key={article.articleId} component="article" sx={{ bgcolor: '#111', border: '1px solid #292929', overflow: 'hidden' }}>
-              <Box component="img" loading="lazy" src={article.image} alt="" sx={{ width: 1, aspectRatio: '16 / 8', display: 'block', objectFit: 'cover' }} />
+              {article.image && <Box component="img" loading="lazy" src={article.image} alt="" sx={{ width: 1, aspectRatio: '16 / 8', display: 'block', objectFit: 'cover' }} />}
               <Box sx={{ p: 3 }}>
                 <Typography variant="overline" sx={{ color: '#ff777a' }}>{rubrics[article.rubric]}</Typography>
                 <Typography variant="h5" component="h2" sx={{ mt: 0.5, mb: 1 }}>

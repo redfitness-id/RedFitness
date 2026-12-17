@@ -34,3 +34,13 @@ export function editorialKeywordSlug(title, override = '') {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'artikel';
 }
+
+/** @param {Omit<import('./index.mjs').Article, 'articleId'>} draft */
+export function editorialMetadata(draft) {
+  return {
+    primaryKeyword: draft.primaryKeyword?.trim() || draft.title.trim(),
+    secondaryKeywords: draft.secondaryKeywords ?? [],
+    topicCluster: draft.topicCluster?.trim() || draft.rubricSlug,
+    searchIntent: draft.searchIntent || 'compare',
+  };
+}

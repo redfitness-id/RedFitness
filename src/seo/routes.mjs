@@ -69,7 +69,7 @@ export function getPublicMetadata(pathname, catalog = { articles, authors }) {
   const path = pathname.replace(/\/+$/, '').toLowerCase() || '/';
   const article = path.startsWith('/articles/') ? getArticleByPath(path, catalog.articles) : undefined;
   const author = path.startsWith('/authors/') ? getAuthor(path.slice('/authors/'.length), catalog.authors) : undefined;
-  const metadata = article ? { title: `${article.seoTitle || article.title} | RED FITNESS`, description: article.description }
+  const metadata = article ? { title: `${article.seoTitle || article.title} | RED FITNESS`, description: article.metaDescription || article.description }
     : author ? { title: `${author.name} | Profil Penulis Panduan Latihan`, description: author.biography }
       : publicPages.get(path);
   const language = article || author || path === '/articles' ? 'id' : publicPages.get(path)?.language ?? 'en';

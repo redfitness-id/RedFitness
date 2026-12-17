@@ -19,7 +19,8 @@ export default function RouteSeo() {
   }
 
   const { title, description, canonical, path, language, article } = metadata;
-  const socialImage = article ? new URL(article.image, SITE_ORIGIN).href : SOCIAL_IMAGE;
+  const hasCover = Boolean(article?.image);
+  const socialImage = article?.image ? new URL(article.image, SITE_ORIGIN).href : SOCIAL_IMAGE;
   const schema = editorialSchema(metadata) ?? (path === '/' ? { '@context': 'https://schema.org', ...organization } : undefined);
 
   return (
@@ -33,15 +34,15 @@ export default function RouteSeo() {
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical} />
       <meta property="og:image" content={socialImage} />
-      {!article && <meta property="og:image:type" content="image/png" />}
-      {!article && <meta property="og:image:width" content="512" />}
-      {!article && <meta property="og:image:height" content="512" />}
-      {!article && <meta property="og:image:alt" content="RED FITNESS logo" />}
-      <meta name="twitter:card" content={article ? 'summary_large_image' : 'summary'} />
+      {!hasCover && <meta property="og:image:type" content="image/png" />}
+      {!hasCover && <meta property="og:image:width" content="512" />}
+      {!hasCover && <meta property="og:image:height" content="512" />}
+      {!hasCover && <meta property="og:image:alt" content="RED FITNESS logo" />}
+      <meta name="twitter:card" content={hasCover ? 'summary_large_image' : 'summary'} />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={socialImage} />
-      {!article && <meta name="twitter:image:alt" content="RED FITNESS logo" />}
+      {!hasCover && <meta name="twitter:image:alt" content="RED FITNESS logo" />}
       {schema && <script type="application/ld+json">{JSON.stringify(schema)}</script>}
       {article && <script type="application/ld+json">{JSON.stringify(breadcrumbSchema(article))}</script>}
     </Helmet>

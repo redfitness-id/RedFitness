@@ -18,7 +18,7 @@ import {
 } from 'src/sections/admin-editorial/editorial-data';
 import { articlePath, articles, rubrics, rubricSlugs } from 'src/content/articles/index.mjs';
 import { pillars, relatedArticleIds } from 'src/content/articles/graph.mjs';
-import { editorialInternalLinks, editorialKeywordSlug, isEditorialImage } from 'src/content/articles/editorial-draft.mjs';
+import { editorialInternalLinks, editorialKeywordSlug, editorialMetadata, isEditorialImage } from 'src/content/articles/editorial-draft.mjs';
 import { SITE_ORIGIN } from 'src/seo/routes.mjs';
 import snapshot from 'src/content/articles/published-snapshot.mjs';
 
@@ -47,7 +47,6 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
   const [authorOptions, setAuthors] = useState<AuthorOption[]>([]);
   const [release, setRelease] = useState<Request | null>(null);
   const [publication, setPublication] = useState<RuntimePublication | null>(null);
-  const [secondary, setSecondary] = useState('');
   const [feedback, setFeedback] = useState('');
   const [message, setMessage] = useState<string>(location.state?.message ?? '');
   const [failure, setFailure] = useState('');
@@ -79,7 +78,6 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
         setRow(id ? source : null);
         setDraft(copy ? duplicate : input);
         setInitialBody(input.body);
-        setSecondary(input.secondaryKeywords.join(', '));
         setAuthors(people);
         setRelease(request);
         setPublication(publicStatus);
@@ -138,25 +136,23 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
   }
 
   const checks = [
-    ['Title and URL keyword', Boolean(draft.title.trim() && validKeywordSlug)],
-    ['Meta description', Boolean(draft.description.trim())],
-    ['Primary and secondary keywords', Boolean(draft.primaryKeyword.trim() && secondary.split(',').some(word => word.trim()))],
-    ['Topic cluster and search intent', Boolean(draft.topicCluster.trim())],
-    ['Body and direct answer', Boolean(draft.body.trim() && draft.directAnswer.trim())],
-    ['Author and cover', Boolean(authorName && isEditorialImage(draft.image))],
+    ['Title and URL', Boolean(draft.title.trim() && validKeywordSlug)],
+    ['Excerpt', Boolean(draft.description.trim())],
+    ['Article body', Boolean(draft.body.trim())],
+    ['Author', Boolean(authorName)],
   ] as const;
 
   function save(status: Row['status']) {
     void run(async () => {
-      const document = { ...draft, title: draft.title.trim(), keywordSlug,
+      const document = { ...draft, ...editorialMetadata(draft), title: draft.title.trim(), keywordSlug,
         rubricSlug: publishedIdentity?.rubricSlug ?? draft.rubricSlug,
-        seoTitle: draft.seoTitle?.trim(), editorialUpdatedAt: new Date().toISOString(),
-        secondaryKeywords: secondary.split(',').map(value => value.trim()).filter(Boolean),
+        seoTitle: draft.seoTitle?.trim(), metaDescription: draft.metaDescription?.trim(),
+        editorialUpdatedAt: new Date().toISOString(),
         internalLinkTargets: editorialInternalLinks(draft.body) };
       if (!document.title) throw new Error('Enter an article title.');
       if (!validKeywordSlug) throw new Error('Use only lowercase letters, numbers, and single hyphens in the URL keyword.');
       if (document.image && (!isEditorialImage(document.image) || coverError)) throw new Error('Use a valid public HTTPS cover or repository image.');
-      if (status === 'review' && checks.some(([, complete]) => !complete)) throw new Error('Complete the items in the SEO and editorial checklist before review.');
+      if (status === 'review' && checks.some(([, complete]) => !complete)) throw new Error('Complete the items in the editorial checklist before review.');
       const table = supabase.from('editorial_articles');
       const result = await (row
         ? table.update({ document, status }).eq('article_id', row.article_id).eq('revision', row.revision)
@@ -244,7 +240,7 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
     });
   }
 
-  const field = (key: 'title' | 'description' | 'primaryKeyword' | 'topicCluster' | 'directAnswer' | 'image' | 'seoTitle' | 'imageAlt' | 'imageCaption',
+  const field = (key: 'title' | 'description' | 'directAnswer' | 'image' | 'seoTitle' | 'metaDescription' | 'imageAlt' | 'imageCaption',
     label: string, options: { rows?: number; disabled?: boolean; max?: number } = {}) => (
     <TextField label={label} value={draft[key] ?? ''} onChange={event => {
       if (key === 'image') setCoverError(false);
@@ -268,7 +264,7 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
     <Box sx={{ display: 'grid', gap: 2.5, gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1fr) minmax(270px, 340px)' }, alignItems: 'start' }}>
       <Paper sx={{ p: { xs: 2, md: 3 }, minWidth: 0 }}><Stack spacing={2.5}>
         {field('title', 'Article title')}
-        {field('description', 'Excerpt / meta description', { rows: 2 })}
+        {field('description', 'Excerpt', { rows: 2 })}
         <Box>
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
             <Typography variant="subtitle2">Article body</Typography>
@@ -276,7 +272,7 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
           </Stack>
           <RichEditor initialMarkdown={initialBody} onChange={body => change('body', body)} />
         </Box>
-        {field('directAnswer', 'Direct answer', { rows: 3 })}
+        {field('directAnswer', 'Direct answer (optional)', { rows: 3 })}
       </Stack></Paper>
       <Stack spacing={1.5} sx={{ minWidth: 0 }}>
         <Section title="Publishing" expanded>
@@ -370,16 +366,11 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
           </TextField>
           <Button component={RouterLink} to="/rf-admin/authors">Manage authors</Button>
         </Section>
-        <Section title="SEO settings">
-          {field('seoTitle', 'SEO title (optional)', { max: 300 })}
-          <Typography variant="caption">Search title preview: {draft.seoTitle?.trim() || draft.title || 'Untitled'} | RED FITNESS</Typography>
-          <Typography variant="caption" sx={{ overflowWrap: 'anywhere' }}>{canonical || 'Canonical available after first save.'}</Typography>
-          {field('primaryKeyword', 'Primary keyword')}
-          <TextField label="Secondary keywords (comma-separated)" value={secondary} onChange={event => { setSecondary(event.target.value); setDirty(true); }} />
-          {field('topicCluster', 'Topic cluster')}
-          <TextField select label="Search intent" value={draft.searchIntent} onChange={event => change('searchIntent', event.target.value as Draft['searchIntent'])}>
-            {['compare', 'prepare', 'plan'].map(intent => <MenuItem key={intent} value={intent}>{intent}</MenuItem>)}
-          </TextField>
+        {editorialRole === 'admin' && <Section title="Advanced SEO">
+          {field('seoTitle', 'SEO title override (optional)', { max: 300 })}
+          {field('metaDescription', 'Meta description override (optional)', { rows: 2, max: 300 })}
+        </Section>}
+        <Section title="Review checklist">
           <Box component="ul" sx={{ pl: 2.5, my: 0 }}>
             {checks.map(([label, complete]) => <Typography key={label} component="li" variant="body2" color={complete ? 'success.main' : 'text.secondary'}>{complete ? 'Complete' : 'Needs attention'} · {label}</Typography>)}
           </Box>

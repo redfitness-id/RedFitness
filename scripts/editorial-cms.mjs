@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { articlePath, articles, getArticle } from '../src/content/articles/index.mjs';
 import { authors } from '../src/content/articles/authors.mjs';
 import { buildLinkCoverage } from '../src/content/articles/graph.mjs';
-import { isEditorialImage, editorialInternalLinks } from '../src/content/articles/editorial-draft.mjs';
+import { isEditorialImage, editorialInternalLinks, editorialMetadata } from '../src/content/articles/editorial-draft.mjs';
 import snapshot from '../src/content/articles/published-snapshot.mjs';
 import { publicPaths } from '../src/seo/routes.mjs';
 
@@ -24,21 +24,30 @@ function seed() {
 }
 
 export function cleanArticle(input) {
-  const fields = ['articleId', 'rubricSlug', 'keywordSlug', 'rubric', 'title', 'primaryKeyword',
-    'description', 'image', 'authorId', 'topicCluster', 'searchIntent', 'pillarPage', 'directAnswer', 'body'];
+  const fields = ['articleId', 'rubricSlug', 'keywordSlug', 'rubric', 'title',
+    'description', 'authorId', 'pillarPage', 'body'];
   const result = Object.fromEntries(fields.map(field => {
     if (typeof input[field] !== 'string' || !input[field].trim()) throw new Error(`Missing ${field}`);
     return [field, input[field]];
   }));
-  for (const field of ['seoTitle', 'imageAlt', 'imageCaption']) {
+  for (const field of ['image', 'directAnswer']) {
+    const value = input[field] ?? '';
+    if (typeof value !== 'string') throw new Error(`Invalid ${field}`);
+    result[field] = value.trim();
+  }
+  for (const field of ['primaryKeyword', 'topicCluster', 'searchIntent']) {
+    if (input[field] !== undefined && typeof input[field] !== 'string') throw new Error(`Invalid ${field}`);
+  }
+  Object.assign(result, editorialMetadata(input));
+  for (const field of ['seoTitle', 'metaDescription', 'imageAlt', 'imageCaption']) {
     if (input[field] === undefined || input[field] === '') continue;
     if (typeof input[field] !== 'string' || input[field].length > 300) throw new Error(`Invalid ${field}`);
     if (input[field].trim()) result[field] = input[field].trim();
   }
-  if (!isEditorialImage(result.image)) throw new Error('Use a public HTTPS cover URL or repository asset');
+  if (result.image && !isEditorialImage(result.image)) throw new Error('Use a public HTTPS cover URL or repository asset');
   if (!['compare', 'prepare', 'plan'].includes(result.searchIntent)) throw new Error('Invalid search intent');
   for (const field of ['secondaryKeywords', 'relatedArticleIds']) {
-    if (input[field] === undefined && field === 'relatedArticleIds') continue;
+    if (input[field] === undefined) continue;
     if (!Array.isArray(input[field]) || input[field].some(item => typeof item !== 'string' || !item.trim())) {
       throw new Error(`Invalid ${field}`);
     }
