@@ -33,7 +33,7 @@ const articleList = items => h('ul', null,
 const date = (value, label) => value && h('p', null, label, ' ', h('time', { dateTime: value }, formatEditorialDate(value)));
 
 /** @param {NonNullable<ReturnType<typeof getPublicMetadata>>} metadata @param {{articles: typeof articles, authors: typeof authors}} catalog */
-async function editorialBody({ author, article, description }, catalog) {
+async function editorialBody({ author, article }, catalog) {
   if (article) {
     const [{ default: ReactMarkdown }, { default: remarkGfm }] = await Promise.all([import('react-markdown'), import('remark-gfm')]);
     // The library's legacy propTypes allow null even though its declared input is a string.
@@ -48,14 +48,14 @@ async function editorialBody({ author, article, description }, catalog) {
             : anchor(path, label))))),
       h('p', null, rubrics[article.rubric]),
       h('h1', null, article.title),
-      h('p', null, description),
+      h('p', null, article.description),
       h('p', null, 'Oleh ', anchor(authorPath(links.author.slug), links.author.name), ' · ', links.author.role),
       h('p', null, links.author.biography),
       date(article.datePublished, 'Diterbitkan:'), date(editorialUpdate(article), 'Terakhir diperbarui:'),
       reviewer && h('p', null, 'Ditinjau oleh ', anchor(authorPath(reviewer.slug), reviewer.name)),
-      h('img', { src: article.image, alt: article.imageAlt ?? '', className: 'editorial-cover' }),
-      article.imageCaption && h('p', null, article.imageCaption),
-      h('p', { className: 'editorial-answer' }, article.directAnswer),
+      article.image && h('img', { src: article.image, alt: article.imageAlt ?? '', className: 'editorial-cover' }),
+      article.image && article.imageCaption && h('p', null, article.imageCaption),
+      article.directAnswer && h('p', { className: 'editorial-answer' }, article.directAnswer),
       h(Markdown, { children: articleMarkdown(article, catalog.articles), remarkPlugins: [remarkGfm] }),
       h('p', null, anchor(links.pillar.href, links.pillar.label)),
       links.related.length > 0 && h('section', null, h('h2', null, 'Artikel terkait'), articleList(links.related)));

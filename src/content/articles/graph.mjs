@@ -98,7 +98,7 @@ export function buildLinkCoverage(publicPaths, catalog = { articles, authors }, 
       || ![article.rubricSlug, article.keywordSlug].every(part => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(part))
       || !people[article.authorId] || !Object.hasOwn(rubrics, article.rubric)
       || !Object.hasOwn(pillars, article.pillarPage) || !article.topicCluster.trim()
-      || !article.primaryKeyword.trim() || !article.secondaryKeywords.length || !article.directAnswer.trim()) {
+      || !article.primaryKeyword.trim()) {
       throw new Error(`Invalid article metadata: ${from}`);
     }
     if (article.reviewedByAuthorId && (!people[article.reviewedByAuthorId] || article.reviewedByAuthorId === article.authorId)) {
