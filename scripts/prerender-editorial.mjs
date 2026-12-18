@@ -2,6 +2,7 @@
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { articlePath, articleMarkdown, articles, rubrics } from '../src/content/articles/index.mjs';
+import { articleCardImage, newestArticles } from '../src/content/articles/hub.mjs';
 import { authorPath, authors } from '../src/content/articles/authors.mjs';
 import { articleLinks, articlesByAuthor } from '../src/content/articles/graph.mjs';
 import { articleBreadcrumbs } from '../src/content/articles/breadcrumbs.mjs';
@@ -16,6 +17,12 @@ const fallbackStyle = `
   .editorial-static h1 { font-size:clamp(2rem,5vw,3.6rem); line-height:1.12; }
   .editorial-static a { color:#ff8486; } .editorial-static img { max-width:100%; height:auto; }
   .editorial-static .editorial-cover { width:100%; aspect-ratio:16/7; object-fit:cover; }
+  .editorial-static .editorial-card-cover { display:block; width:100%; aspect-ratio:2/1; object-fit:cover; }
+  .editorial-static .editorial-card { border:1px solid #292929; background:#111; }
+  .editorial-static .editorial-card-details { padding:1rem; }
+  .editorial-static .editorial-grid { display:grid; gap:1.5rem; }
+  @media (min-width:600px) { .editorial-static .editorial-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (min-width:1200px) { .editorial-static .editorial-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
   .editorial-static .editorial-crumbs { padding:0; border:0; }
   .editorial-static .editorial-crumbs ol { display:flex; flex-wrap:wrap; gap:.5rem; padding:0; list-style:none; }
   .editorial-static .editorial-crumbs li + li::before { content:'›'; margin-right:.5rem; }
@@ -72,10 +79,13 @@ async function editorialBody({ author, article }, catalog) {
   return h('section', null,
     h('h1', null, 'Panduan Latihan'),
     h('p', null, 'Baca panduan RED FITNESS untuk memilih gym, memulai latihan, dan menyiapkan kunjungan pertama.'),
-    catalog.articles.map(item => h('article', { key: item.articleId },
-      h('p', null, rubrics[item.rubric]),
-      h('h2', null, anchor(articlePath(item), item.title)),
-      h('p', null, item.description))));
+    h('div', { className: 'editorial-grid' }, newestArticles(catalog.articles).map(item =>
+      h('article', { key: item.articleId, className: 'editorial-card' },
+        h('img', { src: articleCardImage(item.image), alt: '', loading: 'lazy', className: 'editorial-card-cover' }),
+        h('div', { className: 'editorial-card-details' },
+          h('p', null, rubrics[item.rubric]),
+          h('h2', null, anchor(articlePath(item), item.title)),
+          h('p', null, item.description))))));
 }
 
 /** @param {string} shell @param {string} path @param {{articles: typeof articles, authors: typeof authors}} [catalog] */

@@ -10,6 +10,20 @@ import { authors } from './content/articles/authors.mjs';
 
 // ----------------------------------------------------------------------
 
+window.addEventListener('vite:preloadError', event => {
+  const { payload } = event as Event & { payload?: Error };
+  if (!/failed to fetch dynamically imported module|error loading dynamically imported module|importing a module script failed/i.test(payload?.message ?? '')) return;
+  // If storage is unavailable, a reload could repeat indefinitely.
+  try {
+    const key = 'rf-chunk-reload';
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+  } catch {
+    return;
+  }
+  window.location.reload();
+});
+
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 
 const router = createBrowserRouter([

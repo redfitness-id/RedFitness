@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createEditorialHandler } from '../api/editorial.mjs';
 import { articlePath } from '../src/content/articles/index.mjs';
+import { newestArticles } from '../src/content/articles/hub.mjs';
 import { starterCatalog } from '../scripts/editorial-runtime.mjs';
 
 const id = 'a0011';
@@ -19,6 +20,18 @@ const draft = {
 };
 const canonical = '/articles/personal-training/a0011/panduan-latihan-fiktur';
 const actor = '11111111-1111-4111-8111-111111111111';
+
+test('hub sorts by publication date, modification date, then article ID without mutating the catalog', () => {
+  const item = (articleId, datePublished, dateModified) => ({ articleId, datePublished, dateModified });
+  const articles = [
+    item('a0001', '2026-12-01', '2026-12-25'),
+    item('a0002', '2026-12-10'),
+    item('a0003', '2026-12-10', '2026-12-11'),
+    item('a0004', '2026-12-10', '2026-12-11'),
+  ];
+  assert.deepEqual(newestArticles(articles).map(article => article.articleId), ['a0004', 'a0003', 'a0002', 'a0001']);
+  assert.equal(articles[0].articleId, 'a0001');
+});
 
 test('runtime public reads and atomic publication use an isolated published catalog', async () => {
   let stored;
@@ -103,7 +116,10 @@ test('runtime public reads and atomic publication use an isolated published cata
   assert.equal(stored.catalog.articles.at(-1).primaryKeyword, draft.document.title);
   assert.equal(stored.catalog.articles.at(-1).topicCluster, draft.document.rubricSlug);
   assert.ok(html.body.includes('rel="canonical" href="https://www.redfitness.co.id' + canonical + '"'));
-  assert.match((await request('/articles')).body, /Panduan Latihan Fiktur/);
+  const hub = (await request('/articles')).body;
+  assert.match(hub, /Panduan Latihan Fiktur/);
+  assert.ok(hub.indexOf(canonical) < hub.indexOf(articlePath(baseline.articles[0])));
+  assert.match(hub, /<img src="\/assets\/background\/home\/9\.webp" alt="" loading="lazy" class="editorial-card-cover"/);
   assert.match((await request('/authors/red-fitness')).body, /Panduan Latihan Fiktur/);
   const sitemap = (await request('/sitemap.xml')).body;
   assert.ok(sitemap.includes(canonical));
