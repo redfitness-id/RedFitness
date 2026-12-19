@@ -6,6 +6,7 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname));
 
 (async () => {
   const { articles, articlePath, resolveArticleLink, rubricPath } = await import('../src/content/articles/index.mjs');
+  const { newestArticles } = await import('../src/content/articles/hub.mjs');
   const { articleRedirects } = await import('../src/content/articles/redirects.mjs');
   const { articleLinks, articlesByAuthor } = await import('../src/content/articles/graph.mjs');
   const { authorPath, authors } = await import('../src/content/articles/authors.mjs');
@@ -65,7 +66,7 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname));
         assert.equal(schema.author.url, new URL(authorPath(author.slug), metadata.canonical).href);
         assert.equal(schema.author['@type'], author.type);
       } else {
-        assert.deepEqual(links, (metadata.author ? articlesByAuthor(metadata.author) : articles).map(articlePath), path);
+        assert.deepEqual(links, (metadata.author ? articlesByAuthor(metadata.author) : newestArticles(articles)).map(articlePath), path);
         if (metadata.author) {
           const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
           assert.equal(schema['@type'], 'ProfilePage');

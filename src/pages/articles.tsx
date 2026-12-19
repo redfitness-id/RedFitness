@@ -8,13 +8,15 @@ import Typography from '@mui/material/Typography';
 
 import { articlePath, articles, rubrics, rubricSlugs } from 'src/content/articles/index.mjs';
 
+import { articleCardImage, newestArticles } from 'src/content/articles/hub.mjs';
+
 type Rubric = keyof typeof rubrics;
 const filterOptions = Object.entries(rubrics) as [Rubric, string][];
 
 export default function ArticlesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const rubric = filterOptions.find(([key]) => rubricSlugs[key] === searchParams.get('rubric'))?.[0] ?? '';
-  const visibleArticles = rubric ? articles.filter(article => article.rubric === rubric) : articles;
+  const visibleArticles = newestArticles(rubric ? articles.filter(article => article.rubric === rubric) : articles);
 
   return (
     <Box sx={{ bgcolor: '#080808', color: '#fff' }}>
@@ -65,7 +67,7 @@ export default function ArticlesPage() {
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' }, gap: 3 }}>
           {visibleArticles.map(article => (
             <Box key={article.articleId} component="article" sx={{ bgcolor: '#111', border: '1px solid #292929', overflow: 'hidden' }}>
-              {article.image && <Box component="img" loading="lazy" src={article.image} alt="" sx={{ width: 1, aspectRatio: '16 / 8', display: 'block', objectFit: 'cover' }} />}
+              <Box component="img" loading="lazy" src={articleCardImage(article.image)} alt="" sx={{ width: 1, aspectRatio: '16 / 8', display: 'block', objectFit: 'cover' }} />
               <Box sx={{ p: 3 }}>
                 <Typography variant="overline" sx={{ color: '#ff777a' }}>{rubrics[article.rubric]}</Typography>
                 <Typography variant="h5" component="h2" sx={{ mt: 0.5, mb: 1 }}>
