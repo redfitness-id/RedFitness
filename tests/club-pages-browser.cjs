@@ -62,7 +62,7 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
         const inquiry = page.getByRole('heading', { name: 'Hubungi Klub via WhatsApp' }).locator('..');
         const action = inquiry.getByRole('link', { name: 'Buka WhatsApp' });
         assert.equal(await action.getAttribute('href'), whatsappUrl(contact, service));
-        await inquiry.getByRole('combobox', { name: 'Pilih layanan' }).click();
+        await inquiry.locator('[aria-haspopup=listbox]').click();
         assert.deepEqual(await page.getByRole('option').allTextContents(), contact.services.map(service => services[service]));
         await page.getByRole('option', { name: 'Membership', exact: true }).click();
         assert.equal(await action.getAttribute('href'), whatsappUrl(contact, 'membership'));
