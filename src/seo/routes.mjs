@@ -1,4 +1,5 @@
 // @ts-check
+import { clubPages, clubPath, getClubPage } from '../content/club-pages.mjs';
 import { articlePath, articles, getArticleByPath } from '../content/articles/index.mjs';
 import { editorialUpdate } from '../content/articles/dates.mjs';
 import { authorPath, authors, getAuthor, RED_FITNESS_LOGO } from '../content/articles/authors.mjs';
@@ -69,12 +70,16 @@ export function getPublicMetadata(pathname, catalog = { articles, authors }) {
   const path = pathname.replace(/\/+$/, '').toLowerCase() || '/';
   const article = path.startsWith('/articles/') ? getArticleByPath(path, catalog.articles) : undefined;
   const author = path.startsWith('/authors/') ? getAuthor(path.slice('/authors/'.length), catalog.authors) : undefined;
-  const metadata = article ? { title: `${article.seoTitle || article.title} | RED FITNESS`, description: article.metaDescription || article.description }
+  const club = getClubPage(path);
+  const metadata = club ? {
+    title: `Gym ${club.name} | ${club.city}`,
+    description: `Alamat ${club.name} di ${club.city}. Lihat petunjuk arah dan tanyakan membership atau Personal Training langsung ke klub via WhatsApp.`,
+  } : article ? { title: `${article.seoTitle || article.title} | RED FITNESS`, description: article.metaDescription || article.description }
     : author ? { title: `${author.name} | Profil Penulis Panduan Latihan`, description: author.biography }
       : publicPages.get(path);
-  const language = article || author || path === '/articles' ? 'id' : publicPages.get(path)?.language ?? 'en';
+  const language = club || article || author || path === '/articles' ? 'id' : publicPages.get(path)?.language ?? 'en';
 
-  return metadata ? { ...metadata, path, canonical: `${SITE_ORIGIN}${path}`, language, article, author } : undefined;
+  return metadata ? { ...metadata, path, canonical: `${SITE_ORIGIN}${path}`, language, article, author, club } : undefined;
 }
 
 export function editorialPaths(catalog = { articles, authors }) {
@@ -83,7 +88,7 @@ export function editorialPaths(catalog = { articles, authors }) {
 }
 
 export function publicPaths(catalog = { articles, authors }) {
-  return [...Array.from(publicPages.keys()).filter(path => path !== '/articles'), ...editorialPaths(catalog)];
+  return [...Array.from(publicPages.keys()).filter(path => path !== '/articles'), ...clubPages.map(clubPath), ...editorialPaths(catalog)];
 }
 
 export function buildSitemap(catalog = { articles, authors }) {

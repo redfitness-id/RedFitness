@@ -146,7 +146,7 @@ export function createAnalytics(publish: (payload: AnalyticsEvent) => void, camp
       }
       const incoming = readCampaign(search);
       if (incoming.campaign_tagged === 'yes') remember(incoming);
-      const page = metadata.article ? 'article' : metadata.author ? 'author' : pages[metadata.path];
+      const page = metadata.article ? 'article' : metadata.author ? 'author' : metadata.club ? 'club' : pages[metadata.path];
       if (!page) return;
       current = {
         page_path: metadata.path, page_name: page, page_location: metadata.canonical,
@@ -176,7 +176,8 @@ export function createAnalytics(publish: (payload: AnalyticsEvent) => void, camp
     clubInquiryClick(destination: string, club: string, clubKey: string, service: string, serviceId: string) {
       // These labels come from the Marketing routing configuration, never from
       // user-entered fields. The destination is checked and never published.
-      if (!isWhatsAppUrl(destination) || current?.page_path !== '/clubs') return;
+      if (!isWhatsAppUrl(destination) || !current) return;
+      if (current.page_path !== '/clubs' && getPublicMetadata(current.page_path)?.club?.contactKey !== clubKey) return;
       emit('whatsapp_click', current, { club, club_key: clubKey, service, service_id: serviceId, cta_location: 'club_directory' });
     },
     formStart(formId: TrialForm) {

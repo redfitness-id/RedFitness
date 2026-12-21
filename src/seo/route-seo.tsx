@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 // eslint-disable-next-line import/extensions -- Explicit ESM path shared with Vite and Node.
 import { getPublicMetadata, SITE_NAME, SITE_ORIGIN, SOCIAL_IMAGE } from './routes.mjs';
 
+import { healthClubSchema } from './club-schema.mjs';
 import { breadcrumbSchema, editorialSchema, organization } from './editorial-schema.mjs';
 
 export default function RouteSeo() {
@@ -18,10 +19,11 @@ export default function RouteSeo() {
     );
   }
 
-  const { title, description, canonical, path, language, article } = metadata;
-  const hasCover = Boolean(article?.image);
-  const socialImage = article?.image ? new URL(article.image, SITE_ORIGIN).href : SOCIAL_IMAGE;
-  const schema = editorialSchema(metadata) ?? (path === '/' ? { '@context': 'https://schema.org', ...organization } : undefined);
+  const { title, description, canonical, path, language, article, club } = metadata;
+  const cover = club?.image_url || article?.image;
+  const hasCover = Boolean(cover);
+  const socialImage = cover ? new URL(cover, SITE_ORIGIN).href : SOCIAL_IMAGE;
+  const schema = (club ? healthClubSchema(club) : editorialSchema(metadata)) ?? (path === '/' ? { '@context': 'https://schema.org', ...organization } : undefined);
 
   return (
     <Helmet htmlAttributes={{ lang: language }}>

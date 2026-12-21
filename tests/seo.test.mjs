@@ -3,11 +3,14 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildSitemap, getPublicMetadata, SITE_ORIGIN } from '../src/seo/routes.mjs';
 import { authorPath, authors } from '../src/content/articles/authors.mjs';
+import { clubPages, clubPath, clubMapUrl } from '../src/content/club-pages.mjs';
+import { healthClubSchema } from '../src/seo/club-schema.mjs';
 import { articlePath, articles } from '../src/content/articles/index.mjs';
 
 const publicPaths = [
   '/', '/membership', '/personal-training', '/clubs', '/classes', '/timetable',
-  '/highligth', '/career', '/pilates-performer', '/red-seitai', '/articles',
+  '/highligth', '/career', '/pilates-performer', '/red-seitai',
+  ...clubPages.map(clubPath), '/articles',
   ...articles.map(articlePath),
   ...Object.values(authors).map(author => authorPath(author.slug)),
 ];
@@ -48,5 +51,24 @@ test('admin, legacy, errors, and unknown routes have no public metadata', () => 
   for (const path of ['/rf-admin', '/rf-admin/login', '/rf-admin/registrations',
     '/dashboard', '/join/payment', '/login', '/404', '/maintenance', '/clubs/unlisted', '/articles/unlisted', '/articles/pilates/unlisted', '/unknown']) {
     assert.equal(getPublicMetadata(path), undefined, path);
+  }
+});
+
+test('eight public club pages use unique addresses and valid HealthClub identities', () => {
+  assert.equal(clubPages.length, 8);
+  assert.equal(new Set(clubPages.map(club => club.id)).size, 8);
+  assert.equal(new Set(clubPages.map(club => club.address)).size, 8);
+  for (const club of clubPages) {
+    const schema = healthClubSchema(club);
+    assert.equal(getPublicMetadata(clubPath(club)).club, club);
+    assert.equal(schema['@type'], 'HealthClub');
+    assert.equal(schema.url, SITE_ORIGIN + clubPath(club));
+    assert.equal(schema.address['@type'], 'PostalAddress');
+    assert.equal(schema.address.streetAddress, club.address);
+    assert.match(schema.address.postalCode, /^\d{5}$/);
+    assert.equal(schema.hasMap, clubMapUrl(club));
+    assert.equal(new URL(schema.hasMap).searchParams.get('query'), club.name + ', ' + club.address);
+    assert.ok(new URL(schema.image).pathname.startsWith('/storage/v1/object/public/fitness-assets/clubs/'));
+    assert.equal('openingHours' in schema, false);
   }
 });

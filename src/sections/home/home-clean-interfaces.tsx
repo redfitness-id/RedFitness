@@ -20,6 +20,8 @@ import { supabase } from 'src/utils/supabase';
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
+import Link from '@mui/material/Link';
+import { clubPath, getClubPageById } from 'src/content/club-pages.mjs';
 import { analytics } from 'src/analytics/gtm';
 
 // ----------------------------------------------------------------------
@@ -61,6 +63,7 @@ export default function HomeClubNearby() {
   };
 
   const currentClub = clubs.length > 0 ? clubs[currentIndex] : null;
+  const detail = currentClub && getClubPageById(currentClub.id);
 
   const renderHeader = (
     <Stack spacing={2} sx={{ textAlign: 'center', mb: { xs: 5, md: 8 }, color: 'common.white' }}>
@@ -217,7 +220,7 @@ export default function HomeClubNearby() {
               variant="h5" component="h3"
               sx={{ mb: 0.75, fontWeight: 800, textTransform: 'uppercase', lineHeight: 1.2, fontFamily: "'Poppins', sans-serif" }}
             >
-              {currentClub.name}
+              {detail ? <Link component={RouterLink} href={clubPath(detail)} preserveCampaignSearch color="inherit">{currentClub.name}</Link> : currentClub.name}
             </Typography>
             <Typography variant="caption" sx={{ color: alpha('#fff', 0.5), mb: 2.5, display: 'block', lineHeight: 1.6 }}>
               {currentClub.address}

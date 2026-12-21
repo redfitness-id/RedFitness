@@ -4,6 +4,9 @@ import { homeIntro, trialCopy } from '../src/content/commercial-copy.mjs';
 import { getPublicMetadata, SITE_NAME, SOCIAL_IMAGE } from '../src/seo/routes.mjs';
 import { articlePath, getArticle } from '../src/content/articles/index.mjs';
 import { commercialGuides } from '../src/content/articles/graph.mjs';
+import { clubMapUrl, clubPages, clubPath } from '../src/content/club-pages.mjs';
+import { clubContacts, eligibleClubs, services, whatsappUrl } from '../src/sections/clubs/whatsapp-routing.ts';
+import { healthClubSchema } from '../src/seo/club-schema.mjs';
 import { organization } from '../src/seo/editorial-schema.mjs';
 
 const link = (href, text) => h('a', { href }, text);
@@ -16,6 +19,26 @@ const membership = () => link('/clubs?service=membership#club-inquiry', 'Tanya M
 const trainer = () => link('/clubs?service=personalTraining#club-inquiry', 'Tanya Personal Training');
 const pilates = () => link('/clubs?service=pilates#club-inquiry', 'Tanya Reformer Pilates');
 const timetable = () => link('/timetable', 'Lihat Jadwal Kelas');
+
+function locationLinks(service) {
+  const eligible = service && new Set(eligibleClubs(service).map(contact => contact.key));
+  return section('Lokasi klub RED FITNESS', null, h('ul', null, clubPages
+    .filter(club => !eligible || eligible.has(club.contactKey))
+    .map(club => h('li', { key: club.id }, link(clubPath(club) + (service ? `?service=${service}#club-inquiry` : ''), club.name)))));
+}
+
+function clubContent(club) {
+  const contact = clubContacts.find(item => item.key === club.contactKey);
+  const inquiry = (contact?.services ?? []).flatMap(service => {
+    const url = whatsappUrl(contact, service);
+    return url ? [h('li', { key: service }, link(url, `Tanya ${services[service]} via WhatsApp`))] : [];
+  });
+  return intro(club.name, club.city,
+    h('img', { src: club.image_url, alt: club.name, width: 640 }),
+    section('Alamat dan petunjuk arah', club.address, link(clubMapUrl(club), 'Buka Google Maps')),
+    section('Tanya layanan klub', null, h('ul', null, inquiry)),
+    link('/clubs', 'Lihat semua klub'));
+}
 
 export function commercialPages(get) {
   const member = get('membership', 'hero');
@@ -42,20 +65,20 @@ export function commercialPages(get) {
       section('Pilihan latihan di RED FITNESS', null,
         h('ul', null, ...[['/personal-training', 'Personal Training'], ['/classes', 'Kelas Grup'],
           ['/pilates-performer', 'Pilates Performer'], ['/red-seitai', 'RED Seitai']].map(([url, label]) => h('li', null, link(url, label))))),
-      section(trialCopy.title, trialCopy.intro))],
+      section(trialCopy.title, trialCopy.intro), locationLinks())],
     ['/membership', intro(join(member.title_line1, member.title_line2, member.title_line3), member.description,
       membership(),
       section(join(steps.steps_title, steps.steps_title_highlight), null,
         h('ol', null, ...[1, 2, 3].map(n => h('li', null, steps[`step${n}_desc`])))),
       section(join(access.title, access.title_highlight), access.description, timetable()),
       section(join(crossSell.goals_title, crossSell.goals_title_highlight), crossSell.goals_description,
-        link('/personal-training', crossSell.goals_button)))],
+        link('/personal-training', crossSell.goals_button)), locationLinks('membership'))],
     ['/personal-training', intro(join(pt.title, pt.title_highlight), pt.description, trainer(),
       section(join(assessment.process_title, assessment.process_title_highlight), assessment.process_description,
         h('ol', null, ...[1, 2, 3].map(n => h('li', null, assessment[`step${n}_desc`])))),
       section(join(faq.faq_title, faq.faq_title_highlight), null,
-        h('dl', null, ...[1, 2, 3].flatMap(n => [h('dt', null, faq[`faq${n}_q`]), h('dd', null, faq[`faq${n}_a`])]))))],
-    ['/clubs', intro(join(clubs.title, clubs.title_highlight), clubs.description, membership(), ' ', trainer())],
+        h('dl', null, ...[1, 2, 3].flatMap(n => [h('dt', null, faq[`faq${n}_q`]), h('dd', null, faq[`faq${n}_a`])]))), locationLinks('personalTraining'))],
+    ['/clubs', intro(join(clubs.title, clubs.title_highlight), clubs.description, membership(), ' ', trainer(), locationLinks())],
     ['/classes', intro(join(classes.title, classes.title_highlight), classes.description,
       section(join(signature.title, signature.title_highlight), signature.description),
       section(join(schedule.schedule_title, schedule.schedule_title_highlight), schedule.schedule_description, timetable()))],
@@ -63,12 +86,13 @@ export function commercialPages(get) {
       link('/classes', 'Kenali Kelas Grup'), ' ', link('/clubs', 'Lihat Lokasi Klub'))],
     ['/pilates-performer', intro(join(reformer.title, reformer.title_highlight), reformer.description,
       section(join(pilatesBenefits.title, pilatesBenefits.title_highlight), pilatesBenefits.description),
-      section(join(sessions.title, sessions.title_highlight), sessions.subtitle, pilates()))],
+      section(join(sessions.title, sessions.title_highlight), sessions.subtitle, pilates()), locationLinks('pilates'))],
     ['/red-seitai', intro(join(seitai.title, seitai.title_highlight), seitai.description,
       section(join(about.title, about.title_highlight), about.paragraph1),
       section(join(session.title, session.title_highlight), session.description,
         h('p', null, 'Informasi ketersediaan dan pemesanan RED Seitai belum tersedia di direktori klub.'),
         link('/clubs', 'Lihat Direktori Klub')))],
+    ...clubPages.map(club => [clubPath(club), clubContent(club)]),
   ]);
 }
 
@@ -79,20 +103,21 @@ export function renderCommercialHtml(shell, path, content) {
   if (!metadata || !shell.includes(root) || !headPattern.test(shell)) {
     throw new Error(`Cannot prerender commercial route ${path}`);
   }
-  const { title, description, canonical, language } = metadata;
+  const { title, description, canonical, language, club } = metadata;
+  const image = club?.image_url ?? SOCIAL_IMAGE;
   const named = (name, value) => h('meta', { name, content: value, 'data-rh': 'true' });
   const og = (property, value) => h('meta', { property: `og:${property}`, content: value, 'data-rh': 'true' });
   const head = renderToStaticMarkup(h('head', null, h('title', null, title),
     named('description', description), h('link', { rel: 'canonical', href: canonical, 'data-rh': 'true' }),
     og('type', 'website'), og('site_name', SITE_NAME), og('title', title), og('description', description),
-    og('url', canonical), og('image', SOCIAL_IMAGE), og('image:type', 'image/png'),
-    og('image:width', '512'), og('image:height', '512'), og('image:alt', 'RED FITNESS logo'),
-    named('twitter:card', 'summary'), named('twitter:title', title), named('twitter:description', description),
-    named('twitter:image', SOCIAL_IMAGE), named('twitter:image:alt', 'RED FITNESS logo')))
+    og('url', canonical), og('image', image),
+    !club && og('image:type', 'image/png'), !club && og('image:width', '512'), !club && og('image:height', '512'),
+    og('image:alt', club?.name ?? 'RED FITNESS logo'),
+    named('twitter:card', club ? 'summary_large_image' : 'summary'), named('twitter:title', title), named('twitter:description', description),
+    named('twitter:image', image), named('twitter:image:alt', club?.name ?? 'RED FITNESS logo')))
     .replace(/^<head>|<\/head>$/g, '');
-  const schema = path === '/' ? `<script type="application/ld+json" data-rh="true">${JSON.stringify({
-    '@context': 'https://schema.org', ...organization,
-  }).replace(/</g, '\\u003c')}</script>` : '';
+  const schemaData = club ? healthClubSchema(club) : path === '/' ? { '@context': 'https://schema.org', ...organization } : null;
+  const schema = schemaData ? `<script type="application/ld+json" data-rh="true">${JSON.stringify(schemaData).replace(/</g, '\\u003c')}</script>` : '';
   const guide = getArticle(commercialGuides[path]);
   const fallback = h('div', { className: 'commercial-static' }, content,
     guide && h('p', null, link(articlePath(guide), guide.title)));
@@ -101,6 +126,7 @@ export function renderCommercialHtml(shell, path, content) {
     .commercial-static{box-sizing:border-box;max-width:68rem;margin:auto;padding:clamp(3rem,8vw,7rem) 1.5rem 3rem;color:#fff;font:1rem/1.6 Poppins,system-ui,sans-serif}
     .commercial-static h1{max-width:18ch;margin:0 0 1rem;font-size:clamp(2.25rem,6vw,4.5rem);line-height:1.08}
     .commercial-static p{max-width:65ch}
+    .commercial-static img{display:block;max-width:100%;height:auto}
     .commercial-static section{margin-top:2rem}
     .commercial-static a{color:#ff9497;text-underline-offset:.2em}
   </style>`;

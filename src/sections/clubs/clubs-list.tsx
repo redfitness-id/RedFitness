@@ -18,6 +18,8 @@ import Image from 'src/components/image';
 import Iconify from 'src/components/iconify';
 import { MotionViewport, varFade } from 'src/components/animate';
 import { supabase } from 'src/utils/supabase';
+import { clubPath, getClubPageById } from 'src/content/club-pages.mjs';
+import { RouterLink } from 'src/routes/components';
 import InquiryInfoLink from 'src/routes/components/inquiry-info-link';
 import { eligibleClubs, services } from './whatsapp-routing';
 
@@ -75,7 +77,7 @@ export default function ClubsGrid() {
       const serviceLabels = inquiryServices
         .filter(({ clubs: contacts }) => contacts.has(contactName))
         .map(({ label }) => label);
-      return { club, serviceLabels };
+      return { club, serviceLabels, detail: getClubPageById(club.id) };
     });
 
   const directoryItems = clubs
@@ -176,7 +178,7 @@ export default function ClubsGrid() {
                 </Typography>
               </Grid>
             )}
-            {matchingClubs.map(({ club, serviceLabels }, index) => (
+            {matchingClubs.map(({ club, serviceLabels, detail }, index) => (
               <Grid key={club.id || index} xs={12} sm={6} md={3}>
                 <m.div 
                   initial={{ opacity: 0, y: 30 }}
@@ -228,7 +230,7 @@ export default function ClubsGrid() {
                             {club.city || 'LOCATION'}
                           </Typography>
                           <Typography variant="h5" component="h3" sx={{ fontWeight: 800, textTransform: 'uppercase', mb: 1, lineHeight: 1.1, fontFamily: "'Poppins', sans-serif" }}>
-                            {club.name}
+                            {detail ? <Link component={RouterLink} href={clubPath(detail)} preserveCampaignSearch color="inherit">{club.name}</Link> : club.name}
                           </Typography>
                           <Typography variant="caption" sx={{ color: alpha('#fff', 0.5), lineHeight: 1.5, mb: 3, display: 'block', fontFamily: 'monospace' }}>
                             {club.address}
