@@ -41,6 +41,10 @@ export type TrialForm = 'inline_free_trial' | 'sticky_free_trial';
 export type FormOutcome = 'success' | 'request_failed' | 'unexpected_response';
 type Consent = 'granted' | 'denied';
 export type AnalyticsEvent = { event: string } & Record<string, string>;
+type Campaign = ReturnType<typeof readCampaign>;
+type CampaignStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+const CAMPAIGN_STORAGE_KEY = 'redfitness:analytics-campaign';
+
 type Context = {
   page_path: string;
   page_name: string;
@@ -82,18 +86,41 @@ export function isWhatsAppUrl(value: string) {
   }
 }
 
-export function createAnalytics(publish: (payload: AnalyticsEvent) => void) {
+export function createAnalytics(publish: (payload: AnalyticsEvent) => void, campaignStorage?: () => CampaignStorage) {
   let consent: Consent = 'denied';
   let consentRevision = 0;
   let current: Context | undefined;
   let lastViewedPath: string | undefined;
   let campaign = readCampaign('');
 
+  function remember(next: Campaign) {
+    campaign = next;
+    try {
+      campaignStorage?.().setItem(CAMPAIGN_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Storage may be disabled. The current document still keeps attribution.
+    }
+  }
+
+  function restoreCampaign() {
+    try {
+      const saved = JSON.parse(campaignStorage?.().getItem(CAMPAIGN_STORAGE_KEY) ?? 'null');
+      if (saved?.campaign_tagged !== 'yes') return readCampaign('');
+      return {
+        campaign_tagged: 'yes',
+        campaign_source: sources.includes(saved.campaign_source) ? saved.campaign_source : '',
+        campaign_medium: mediums.includes(saved.campaign_medium) ? saved.campaign_medium : '',
+      };
+    } catch {
+      return readCampaign('');
+    }
+  }
+
   function emit(event: string, context: Context | undefined, fields: Record<string, string> = {}) {
     if (consent !== 'granted' || !context) return false;
     // A dropped analytics event must not interrupt navigation or a form.
     try {
-      publish({ event, ...context, cta_id: '', cta_location: '', club_id: '', club: '', service: '', form_id: '', error_code: '', ...fields });
+      publish({ event, ...context, cta_id: '', cta_location: '', club_id: '', club_key: '', club: '', service: '', form_id: '', error_code: '', ...fields });
       return true;
     } catch {
       return false;
@@ -110,17 +137,22 @@ export function createAnalytics(publish: (payload: AnalyticsEvent) => void) {
 
   return {
     setConsent(next: Consent) {
+      if (next === 'denied') {
+        try { campaignStorage?.().removeItem(CAMPAIGN_STORAGE_KEY); } catch { /* Storage can be unavailable. */ }
+      }
       if (next === consent) return;
       consent = next;
       consentRevision += 1;
       lastViewedPath = undefined;
       if (next === 'denied') {
         campaign = readCampaign('');
-        if (current) current = { ...current, ...campaign };
       } else if (current?.campaign_tagged === 'yes') {
         const { campaign_source, campaign_medium, campaign_tagged } = current;
-        campaign = { campaign_source, campaign_medium, campaign_tagged };
+        remember({ campaign_source, campaign_medium, campaign_tagged });
+      } else {
+        campaign = restoreCampaign();
       }
+      if (current) current = { ...current, ...campaign };
       view();
     },
     visit(pathname: string, search: string) {
@@ -131,7 +163,7 @@ export function createAnalytics(publish: (payload: AnalyticsEvent) => void) {
         return;
       }
       const incoming = readCampaign(search);
-      if (consent === 'granted' && incoming.campaign_tagged === 'yes') campaign = incoming;
+      if (consent === 'granted' && incoming.campaign_tagged === 'yes') remember(incoming);
       const page = pages[path];
       current = {
         page_path: path, page_name: page, page_location: ANALYTICS_ORIGIN + path,
@@ -158,11 +190,11 @@ export function createAnalytics(publish: (payload: AnalyticsEvent) => void) {
       if (!isWhatsAppUrl(destination)) return;
       emit('whatsapp_click', current, { club_id: getClubId(clubId), cta_location: 'home_whatsapp' });
     },
-    clubInquiryClick(destination: string, club: string, service: string) {
+    clubInquiryClick(destination: string, club: string, clubKey: string, service: string, serviceId: string) {
       // These labels come from the Marketing routing configuration, never from
       // user-entered fields. The destination is checked and never published.
       if (!isWhatsAppUrl(destination) || current?.page_path !== '/clubs') return;
-      emit('whatsapp_click', current, { club, service, cta_location: 'club_directory' });
+      emit('whatsapp_click', current, { club, club_key: clubKey, service, service_id: serviceId, cta_location: 'club_directory' });
     },
     formStart(formId: TrialForm) {
       return emit('form_start', current, { form_id: formId });

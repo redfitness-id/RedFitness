@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { eligibleClubs, normalizePhone, whatsappUrl } from '../src/sections/clubs/whatsapp-routing.ts';
 
-const fixture = { name: 'Fixture Club', phone: '0812 0000 0000', active: true, services: ['membership'] };
+const fixture = { key: 'fixture_club', name: 'Fixture Club', phone: '0812 0000 0000', active: true, services: ['membership'] };
 
 test('normalizes Indonesian mobile formats and rejects invalid values', () => {
   assert.equal(normalizePhone('0812 0000 0000'), '6281200000000');
@@ -43,6 +43,7 @@ test('maps all Marketing numbers and limits Pilates to the four eligible clubs',
   for (const [service, label] of [['membership', 'Membership'], ['personalTraining', 'Personal Training']]) {
     const clubs = eligibleClubs(service);
     assert.deepEqual(clubs.map(club => club.name), Object.keys(expected));
+    assert.equal(new Set(clubs.map(club => club.key)).size, clubs.length);
     for (const club of clubs) {
       const url = new URL(whatsappUrl(club, service));
       assert.equal(url.pathname, '/' + expected[club.name]);

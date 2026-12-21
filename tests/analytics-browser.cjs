@@ -127,7 +127,7 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
     await page.getByRole('button', { name: 'Kirim Pengajuan Free Trial', exact: true }).click();
     await waitForEvent('free_trial_submit_success');
     await page.getByText('AJUKAN FREE TRIAL', { exact: true }).click();
-    const sticky = page.getByText('CLOSE', { exact: true }).locator('..');
+    const sticky = page.getByRole('region', { name: 'Free Trial' });
     await sticky.getByLabel(/^Nama depan/).fill('Synthetic Sticky');
     await sticky.getByLabel(/^Email/).fill('sticky@example.invalid');
     await sticky.getByRole('button', { name: 'Kirim Pengajuan Free Trial', exact: true }).click();

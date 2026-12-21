@@ -1,16 +1,10 @@
 # MKT-01 measurement contract
 
-## Findings
+## Production verification
 
-| Status | Finding |
-|---|---|
-| Verified | The inspected repository entry HTML and active React code had no GA4, GTM, Meta Pixel, or consent integration. BrowserRouter handles links without full loads. Counting page loads alone misses client navigations. |
-| Verified | The four service pages and club directory have stable routes. The homepage has club-carousel controls and opens club contacts with `window.open` on wa.me. A click establishes outbound intent only. The base homepage membership CTA currently targets /dashboard. FIX-01 repairs its destination and filters campaign forwarding. MKT-01 measures only the activation. |
-| Verified | Both Free Trial components invoke `send-registration-email`. The checked-in function writes the registration, attempts both emails, then returns `{ success: true }`. Email failure may follow persistence. Lack of a confirmation does not establish that no row exists. PT and other service controls do not implement a confirmed submission path in this baseline. |
-| Verified | Marketing route content attaches to the SPA. SEO-01 controls head tags separately. INF-03 changes database policies and does not change the current response contract in source. Hosted behavior must be rechecked after any coordinated release. |
-| Assumed | The web stream will use the existing canonical origin and the company will supply its own approved consent interface. Actual platform setup and international privacy requirements are pending review. |
-| Blocked | No approved GTM identifier, GA4 measurement ID, owned property/container access, or live consent handoff was supplied. Vendor collection and production attribution cannot be validated. |
-| Proposed | Use the app route observer as the single page-view owner. Require explicit analytics consent before loading the container and keep advertising permissions denied in MKT-01. |
+- The canonical Production site loaded GTM `GTM-KZL3DGV9` with HTTP 200. Analytics consent defaulted to denied, Allow emitted the expected app events, and Decline set analytics consent back to denied. Advertising permissions stayed denied.
+- No GA4 collection request was observed during the granted Production browser session. Marketing must verify the published Google tag, GA4 stream, and app event triggers in Tag Assistant and DebugView before using the reports.
+- The directory routes Membership and Personal Training to all eight configured clubs and Pilates Performer to four. Marketing still needs to confirm the example-labeled Taman Palem contact and ownership of the configured destinations.
 
 ## Events
 
@@ -20,18 +14,18 @@
 | `service_view` | Eligible page view for membership, personal training, Pilates Performer or RED Seitai. | `service_id`. This is a separate event from page_view. |
 | `cta_click` | Activation of an approved mapping on the desktop/mobile service navigation or the existing homepage primary membership CTA. | `cta_id`, `cta_location`; `service_id` is CTA intent where applicable. |
 | `club_view` | Opening the public directory, or explicitly moving the homepage club carousel to another card. | `cta_location` is `club_directory` or `home_club_carousel`. Club UUID is present on a valid selected card. Directory has no specific club. |
-| `whatsapp_click` | Homepage club contact action with a valid HTTPS wa.me phone destination. | `club_id` where valid, `cta_location=home_whatsapp`. Does not measure whether a chat opens, sends, or qualifies. |
+| `whatsapp_click` | Homepage club contact or service-specific club directory action with a valid HTTPS wa.me destination. | Directory sends `club_key`, `service_id`, display labels, and `cta_location=club_directory`. The homepage sends the available club UUID and `cta_location=home_whatsapp` with no inferred service. Measures outbound intent only. |
 | `form_start` | First tracked edit per inline or sticky trial form cycle. | `form_id`. No field/value data. |
 | `form_submit_attempt` | Existing client validation passes and a trial function invocation is about to start. | `form_id` and optional validated `club_id`. |
-| `form_submit_success` | Existing function call resolves without a transport error and response contains boolean `success: true`. | Same context and form fields as the attempt. This tracks confirmed application response, with no GA4 key-event or generate_lead mapping in MKT-01. |
+| `free_trial_submit_success` | Existing function call resolves without a transport error and response contains boolean `success: true`. | Initiating page and campaign context. One event per acknowledged attempt. There is no `form_submit_success` alias or `generate_lead` mapping. |
 | `form_submit_error` | Invocation fails or lacks the explicit success acknowledgment. | Fixed `error_code` values `request_failed` and `unexpected_response`. The UI keeps the entered fields, shows an unconfirmed message, and disables repeat submission for that mounted form. An error does not establish whether a record exists. |
 
 ## Parameter dictionary
 
 - `page_path`, `page_name`, `page_location`: approved route, fixed route name and canonical origin plus that route. Never use full browser URL or a user-provided slug. `page_referrer` is deliberately empty.
-- `service_id`: fixed service identifier from the route or approved CTA. `club_id`: validated UUID of a club selected or supplied by existing public club data. No club names, customer identifiers, or free text are sent.
+- `service_id`: fixed service identifier from the route or approved CTA. `club_id`: validated UUID of a club selected or supplied by existing public club data. `club_key` is a fixed directory club code. The directory includes the configured club and service display labels. No customer identifiers or user-entered values are sent.
 - `cta_id`, `cta_location`, `form_id`, `error_code`: fixed code values only. Non-applicable keys are cleared to empty strings to prevent stale GTM data-layer values.
-- `campaign_tagged`: yes/no presence of supported campaign keys. `campaign_source` and `campaign_medium`: normalized values from the fixed allowlists in events.ts. Raw UTM content, click IDs, and referrers are excluded. The most recent eligible classification is carried in memory after consent and cleared on withdrawal. This is aggregate context, with no reliable campaign-level or paid-click matching.
+- `campaign_tagged`: yes/no presence of supported campaign keys. `campaign_source` and `campaign_medium`: normalized values from the fixed allowlists in events.ts. Raw UTM content, click IDs, and referrers are excluded. After consent, the most recent eligible classification persists through internal navigation and reloads in the same tab. The stored classification is cleared on withdrawal. This is aggregate context, with no reliable campaign-level or paid-click matching.
 - Form outcomes use the initiating route and consent window. Repeated completion calls and requests spanning withdrawal/regrant emit no duplicate or revived confirmation. Nothing is sent on denied consent. No names, emails, phone numbers, WhatsApp destination or message, error strings, or raw query strings enter the app event payload.
 
 ## Enablement and release gates
@@ -40,7 +34,7 @@
 2. Privacy and the product owner approve consent copy and behavior, retention, and the display and persistence mechanism. The app defaults to denied. Before app initialization, the CMP should subscribe to `redfitness:analytics-consent-ready` and replay its current persisted choice on that signal. A CMP that initializes later should publish its current choice immediately. In both cases dispatch a `redfitness:analytics-consent` CustomEvent on window with `detail: 'granted'` or `'denied'`, and publish subsequent changes. The app listens when its analytics module initializes, including before its route observer mounts. Standalone earlier events cannot be recovered without CMP replay. No preference UI or storage is added here.
 3. Use one Google tag under GTM and one custom-event trigger for each approved app event. Disable automatic initial pageviews (`send_page_view: false`), browser-history pageviews, and enhanced-measurement form and outbound events that duplicate app signals. Disable additional automatic collection pending privacy review. Require analytics consent for all analytics tags and keep ad consent denied. The app stops emitting events immediately on withdrawal, but an already-loaded GTM script stays loaded. Verify actual tag and network behavior under withdrawal in the approved vendor setup.
 4. Bind `page_location` and `page_referrer` to sanitized app values. Review the actual Google tag configuration and network payloads for automatic URL, query, referrer, title, advertising or enhanced-measurement collection. The app layer cannot constrain arbitrary container tags. Release blocks on any personal data or raw query leaking through tag configuration.
-5. Approve `VITE_GTM_ENABLED=true` and the actual `VITE_GTM_CONTAINER_ID` in the intended production build environment only. Missing settings, development, localhost and noncanonical preview origins remain inert even with consent. Run mock QA locally. Under separately approved controlled live verification, use Tag Assistant and GA4 DebugView to confirm denied/granted/revoked behavior, one page view per intended route or fresh consent session, no automatic duplicates, no completion for an attempt spanning withdrawal, and no PII. In the network panel confirm no analytics requests before grant and after withdrawal, no unapproved tags, and sanitized URL/referrer fields. In DebugView require one expected event for each scenario, with correct fixed parameters and no events for suppressed cases. Do not import events into Ads or declare a conversion without approval.
+5. Enable `VITE_GTM_ENABLED=true` only for the intended Production build. The app uses the fixed `GTM-KZL3DGV9` container. Missing settings, development, localhost and noncanonical preview origins remain inert even with consent. Run mock QA locally. Under separately approved controlled live verification, use Tag Assistant and GA4 DebugView to confirm denied/granted/revoked behavior, one page view per intended route or fresh consent session, no automatic duplicates, no completion for an attempt spanning withdrawal, and no PII. In the network panel confirm no analytics requests before grant and after withdrawal, no unapproved tags, and sanitized URL/referrer fields. In DebugView require one expected event for each scenario, with correct fixed parameters and no events for suppressed cases. Do not import events into Ads or declare a conversion without approval.
 6. Verify FIX-01 approved paths and URL forwarding in the selected release order. Retest trial outcomes if INF-03 or later form work changes the function/database interaction. For deactivation, pause analytics tags or roll back to the last safe GTM version through the release owner and build with the flag disabled. A new build does not unload a script in already-open tabs, so verify the vendor kill switch and withdrawal behavior.
 
 [Google SPA measurement](https://developers.google.com/analytics/devguides/collection/ga4/single-page-applications) · [Google consent implementation](https://developers.google.com/tag-platform/security/guides/consent)
@@ -49,7 +43,7 @@
 
 | Observed result | UI and analytics |
 |---|---|
-| No invocation error and boolean success true | Confirmation, form reset, and form_submit_success. |
+| No invocation error and boolean success true | Confirmation, form reset, and `free_trial_submit_success`. |
 | Missing or false acknowledgment without an invocation error | Unconfirmed alert, values preserved, submit locked for this mounted form, and form_submit_error with unexpected_response. |
 | Network exception or function invocation error, including possible persistence before email failure | Unconfirmed alert, values preserved, submit locked for this mounted form, and form_submit_error with request_failed. No assertion about persistence. |
 

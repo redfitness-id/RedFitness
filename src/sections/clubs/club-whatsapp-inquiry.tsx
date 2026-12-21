@@ -9,7 +9,7 @@ import Typography from '@mui/material/Typography';
 
 import { analytics } from 'src/analytics/gtm';
 
-import { eligibleClubs, Service, services, whatsappUrl } from './whatsapp-routing';
+import { eligibleClubs, inquiryServiceIds, Service, services, whatsappUrl } from './whatsapp-routing';
 
 const availableServices = (Object.keys(services) as Service[]).filter(service => eligibleClubs(service).length);
 
@@ -81,7 +81,7 @@ export default function ClubWhatsAppInquiry() {
             <Button
               variant="contained"
               href={url}
-              onClick={() => analytics.clubInquiryClick(url, club.name, services[service])}
+              onClick={() => analytics.clubInquiryClick(url, club.name, club.key, services[service], inquiryServiceIds[service])}
               target="_blank"
               rel="noopener noreferrer"
               sx={{
