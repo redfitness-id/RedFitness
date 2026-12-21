@@ -22,13 +22,11 @@ test('only an opted-in production build on the canonical host can load the fixed
   ]) assert.equal(approvedContainer(...args), undefined);
 });
 
-test('consent gates events and path changes deduplicate SPA page views', () => {
+test('automatic events deduplicate SPA page views', () => {
   const { analytics, events } = fixture();
   analytics.visit('/', '');
   analytics.heroMembershipClick();
-  assert.deepEqual(events, []);
-  analytics.setConsent('granted');
-  analytics.setConsent('granted');
+  assert.deepEqual(events.map(event => event.event), ['page_view', 'cta_click']);
   analytics.visit('/', '?utm_source=google');
   analytics.visit('/membership/', '');
   analytics.visit('/Membership', '');
@@ -41,11 +39,8 @@ test('consent gates events and path changes deduplicate SPA page views', () => {
   assert.deepEqual(events.filter((e) => e.event === 'service_view').map((e) => e.service_id),
     ['membership', 'personal_training', 'membership']);
   assert.equal(events.find((e) => e.event === 'club_view').cta_location, 'club_directory');
-  analytics.setConsent('denied');
   analytics.visit('/pilates-performer','');
-  assert.equal(events.some((e)=>e.service_id === 'pilates_performer'),false);
-  analytics.setConsent('granted');
-  assert.equal(events.at(-1).campaign_source, '');
+  assert.equal(events.at(-1).campaign_source, 'google');
   assert.equal(events.at(-1).service_id, 'pilates_performer');
 });
 
@@ -54,7 +49,6 @@ test('campaign signals are fixed classifications without raw campaign or click v
     {campaign_tagged:'yes',campaign_source:'google',campaign_medium:'cpc'});
   const { analytics, events } = fixture();
   analytics.visit('/', '?utm_source=fixture%40example.invalid&utm_medium=cpc&utm_campaign=private&gclid=raw-click&email=private');
-  analytics.setConsent('granted');
   analytics.visit('/red-seitai', '');
   const serialized = JSON.stringify(events);
   assert.doesNotMatch(serialized, /example\.invalid|raw-click|private|utm_|\?/);
@@ -67,7 +61,6 @@ test('campaign signals are fixed classifications without raw campaign or click v
 test('captures known CTA and club context and only validated wa.me destinations', () => {
   const { analytics, events } = fixture();
   analytics.visit('/', '');
-  analytics.setConsent('granted');
   analytics.navigationClick('/pilates-performer', 'mobile_nav');
   analytics.navigationClick('https://example.invalid/unsafe', 'mobile_nav');
   analytics.clubCardView(club);
@@ -84,12 +77,9 @@ test('captures known CTA and club context and only validated wa.me destinations'
   assert.doesNotMatch(JSON.stringify(events), /12345678\?text|wa\.me|example\.invalid/);
 });
 
-test('form completion is once per attempt, tied to its origin and consent window', () => {
+test('form completion is once per attempt, tied to its initiating route', () => {
   const { analytics, events } = fixture();
   analytics.visit('/', '');
-  const denied = analytics.beginFormSubmit('inline_free_trial', club);
-  analytics.setConsent('granted');
-  denied('success');
   analytics.formStart('inline_free_trial');
   const complete = analytics.beginFormSubmit('inline_free_trial', club);
   analytics.visit('/membership','');
@@ -102,10 +92,6 @@ test('form completion is once per attempt, tied to its origin and consent window
   assert.equal(events.at(-1).event,'form_submit_error');
   assert.equal(events.at(-1).error_code,'unexpected_response');
   assert.equal(events.at(-1).club_id,'');
-  const revoked = analytics.beginFormSubmit('sticky_free_trial', club);
-  analytics.setConsent('denied');
-  analytics.setConsent('granted');
-  revoked('success');
   assert.equal(events.filter((e)=>e.event === 'free_trial_submit_success').length, 1);
   assert.equal(events.some((e)=>e.event === 'generate_lead'),false);
 });
@@ -119,34 +105,31 @@ test('trial acknowledgment and errors classify the observable contract', async (
   assert.equal(classifyTrialOutcome({ success: true }, new Error('fixture persisted before mail error')), 'request_failed');
 });
 
-test('consent listener accepts only explicit choices and works before route initialization', async () => {
-  const { CONSENT_EVENT, listenForAnalyticsConsent } = await import('../src/analytics/consent.ts');
-  const { analytics, events } = fixture();
-  const target = new EventTarget();
-  const send = (detail) => target.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail }));
-  send('granted');
-  const stop = listenForAnalyticsConsent(target, analytics.setConsent);
-  send({ consent: 'granted' });
-  assert.deepEqual(events, []);
-  send('granted');
-  analytics.visit('/membership', '');
-  send('granted');
-  assert.equal(events.filter((e) => e.event === 'page_view').length, 1);
-  send('denied');
-  analytics.visit('/clubs', '');
-  assert.equal(events.filter((e) => e.event === 'page_view').length, 1);
-  send('granted');
-  assert.equal(events.filter((e) => e.event === 'page_view').length, 2);
-  stop();
+test('every public route is tracked, including a newly published catalog entry', async () => {
+  const { articles, articlePath } = await import('../src/content/articles/index.mjs');
+  const { publicPaths } = await import('../src/seo/routes.mjs');
+  const dynamic = { ...articles[0], articleId: 'a9999', keywordSlug: 'runtime-fixture' };
+  articles.push(dynamic);
+  try {
+    const { analytics, events } = fixture();
+    for (const path of publicPaths()) analytics.visit(path, '?email=private@example.invalid');
+    const pageViews = events.filter(event => event.event === 'page_view');
+    assert.deepEqual(pageViews.map(event => event.page_path), publicPaths());
+    assert.equal(pageViews.find(event => event.page_path === articlePath(dynamic)).page_name, 'article');
+    for (const path of ['/rf-admin/articles', '/404', '/articles/gym-membership/a9998/private-user']) {
+      analytics.visit(path, '');
+    }
+    assert.equal(events.filter(event => event.event === 'page_view').length, pageViews.length);
+    assert.doesNotMatch(JSON.stringify(events), /example\.invalid|private-user|\?/);
+  } finally {
+    articles.pop();
+  }
 });
 
 test('one club inquiry click emits the selected club and service without link contents', () => {
   const { analytics, events } = fixture();
   const destination = 'https://wa.me/6287700000000?text=private-message';
   analytics.visit('/clubs', '?email=person@example.invalid');
-  analytics.clubInquiryClick(destination, 'Citra 8 JKT', 'citra_8_jkt', 'Pilates Performer', 'pilates_performer');
-  assert.equal(events.length, 0);
-  analytics.setConsent('granted');
   analytics.clubInquiryClick(destination, 'Citra 8 JKT', 'citra_8_jkt', 'Pilates Performer', 'pilates_performer');
   const clicks = events.filter(item => item.event === 'whatsapp_click');
   assert.equal(clicks.length, 1);
@@ -155,27 +138,21 @@ test('one club inquiry click emits the selected club and service without link co
   assert.equal(clicks[0].service_id, 'pilates_performer');
   assert.deepEqual([name, service, path], ['Citra 8 JKT', 'Pilates Performer', '/clubs']);
   assert.doesNotMatch(JSON.stringify(clicks), /6287700000000|private-message|example\.invalid/);
-  analytics.setConsent('denied');
-  analytics.clubInquiryClick(destination, 'Citra 8 JKT', 'citra_8_jkt', 'Pilates Performer', 'pilates_performer');
-  assert.equal(events.filter(item => item.event === 'whatsapp_click').length, 1);
+
 });
 
-test('consented campaign classification survives a reload and is cleared on withdrawal', () => {
+test('campaign classification survives a reload and excludes raw input', () => {
   const values = new Map();
   const storage = () => ({
     getItem: key => values.get(key),
     setItem: (key, value) => values.set(key, value),
-    removeItem: key => values.delete(key),
   });
   const events = [];
   const client = () => createAnalytics(event => events.push(event), storage);
   const first = client();
   first.visit('/membership', '?utm_source=google&utm_medium=cpc&gclid=private-click');
-  assert.equal(values.size, 0);
-  first.setConsent('granted');
   assert.doesNotMatch([...values.values()][0], /private-click/);
   const reloaded = client();
-  reloaded.setConsent('granted');
   reloaded.visit('/clubs', '');
   for (const [label, id] of [['Membership', 'membership'], ['Personal Training', 'personal_training']]) {
     reloaded.clubInquiryClick('https://wa.me/6287700000000', 'Bogor', 'bogor', label, id);
@@ -184,10 +161,4 @@ test('consented campaign classification survives a reload and is cleared on with
       ['bogor', id, 'google', 'cpc'],
     );
   }
-  reloaded.setConsent('denied');
-  assert.equal(values.size, 0);
-  const afterWithdrawal = client();
-  afterWithdrawal.setConsent('granted');
-  afterWithdrawal.visit('/clubs', '');
-  assert.equal(events.at(-1).campaign_tagged, 'no');
 });

@@ -19,12 +19,6 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
     let simulatedPersistence = 0;
     await context.addInitScript(() => {
       window.open = () => null;
-      const grant = () => window.dispatchEvent(new CustomEvent('redfitness:analytics-consent', { detail: 'granted' }));
-      // Event before the app bundle has listeners. The CMP must replay on ready.
-      grant();
-      if (new URLSearchParams(location.search).has('replay')) {
-        window.addEventListener('redfitness:analytics-consent-ready', grant);
-      }
     });
     await context.route('**/*', (route) => {
       const request = route.request();
@@ -35,14 +29,8 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
             contentType: 'application/javascript',
             body: `
               import { createAnalytics } from '/src/analytics/events.ts';
-              import { listenForAnalyticsConsent, CONSENT_EVENT } from '/src/analytics/consent.ts';
               window.__qaAnalytics = [];
-              export const isAnalyticsEnabled = () => false;
               export const analytics = createAnalytics(event => window.__qaAnalytics.push(event));
-              listenForAnalyticsConsent(window, analytics.setConsent);
-              if (new URLSearchParams(location.search).has('before_observer')) {
-                window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: 'granted' }));
-              }
             `,
           });
         }
@@ -80,9 +68,6 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
       return route.abort();
     });
     const page = await context.newPage();
-    const setConsent = (value) => page.evaluate((detail) => {
-      window.dispatchEvent(new CustomEvent('redfitness:analytics-consent', { detail }));
-    }, value);
     const events = () => page.evaluate(() => window.__qaAnalytics);
     const waitForEvent = (name) => page.waitForFunction((event) => (
       window.__qaAnalytics.some((entry) => entry.event === event)
@@ -93,19 +78,16 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
     }, path);
     await page.goto(`${origin}/?utm_source=google&utm_medium=cpc&gclid=private-fixture&email=person%40example.invalid`);
     await page.getByRole('link', { name: 'Membership', exact: true }).first().waitFor();
-    if (mockTransport) assert.deepEqual(await events(), []);
-    await setConsent('granted');
     if (!mockTransport) {
       await page.getByRole('link', { name: 'Membership', exact: true }).first().click();
       await page.waitForURL(`${origin}/membership`);
       assert.deepEqual(external, []);
       assert.equal(await page.evaluate(() => typeof window.dataLayer), 'undefined');
-      console.log('PASS built app: consent on loopback creates no dataLayer and sends no analytics requests');
+      console.log('PASS built app: loopback creates no dataLayer and sends no analytics requests');
       return;
     }
 
     await waitForEvent('page_view');
-    await setConsent('granted');
     await page.getByRole('link', { name: 'Membership', exact: true }).first().click();
     await page.waitForURL(`${origin}/membership`);
     await waitForEvent('service_view');
@@ -146,21 +128,9 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
     assert.equal(result.find((e) => e.event === 'form_submit_error').error_code, 'unexpected_response');
     assert.equal(result[0].campaign_source, 'google');
     assert.doesNotMatch(JSON.stringify(result), /example\.invalid|private-fixture|Firstname|Synthetic Sticky|wa\.me|generate_lead/);
-    await setConsent('denied');
-    await setRoute('/personal-training');
-    await page.waitForURL(`${origin}/personal-training`);
-    assert.deepEqual(await events(), result);
-    // Replay an earlier CMP choice on observer readiness, and separately
-    // exercise a choice delivered after listener registration but before mount.
-    for (const query of ['replay', 'before_observer']) {
-      await page.goto(`${origin}/?${query}=1`);
-      await waitForEvent('page_view');
-      assert.deepEqual((await events()).map((e) => e.event), ['page_view']);
-    }
-
     for (const outcome of ['transport_failure', 'persisted_then_error']) {
       scenario = outcome;
-      await page.goto(`${origin}/?replay=1`);
+      await page.goto(`${origin}/`);
       await waitForEvent('page_view');
       const email = page.locator('main').getByLabel(/^Email/);
       await email.fill('fixture@example.invalid');
@@ -179,7 +149,7 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
 
     scenario = 'in_flight';
     const requestHeld = new Promise((resolve) => { notifyRequestHeld = resolve; });
-    await page.goto(`${origin}/?replay=1`);
+    await page.goto(`${origin}/`);
     await waitForEvent('page_view');
     await page.locator('main').getByLabel(/^Email/).fill('fixture@example.invalid');
     await page.getByLabel(/^Nama depan/).first().fill('Fixture');
@@ -187,14 +157,13 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
     await page.getByRole('button', { name: 'Kirim Pengajuan Free Trial', exact: true }).click();
     await waitForEvent('form_submit_attempt');
     await requestHeld;
-    await setConsent('denied');
-    await setConsent('granted');
-    assert.deepEqual((await events()).filter((e) => e.event === 'page_view').map((e) => e.page_path), ['/', '/']);
+    await setRoute('/membership');
+    await waitForEvent('service_view');
     await releaseResponse();
-    await page.getByRole('button', { name: 'Ajukan Lagi', exact: false }).first().waitFor();
-    assert.equal((await events()).some((e) => e.event === 'free_trial_submit_success' || e.event === 'form_submit_error'), false);
+    await waitForEvent('free_trial_submit_success');
+    assert.equal((await events()).find(e => e.event === 'free_trial_submit_success').page_path, '/');
     assert.deepEqual(external, []);
-    console.log('PASS mocked browser: trial success, missing acknowledgment, transport error, possible persistence before mail error, consent replay/withdrawal/regrant and in-flight suppression');
+    console.log('PASS mocked browser: trial success, missing acknowledgment, transport error, possible persistence before mail error, and initiating-route attribution for in-flight completion');
   } finally {
     await browser.close();
   }
