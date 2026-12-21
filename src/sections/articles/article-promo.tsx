@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
@@ -6,9 +7,12 @@ import Typography from '@mui/material/Typography';
 
 import { articlePath, getArticle } from 'src/content/articles/index.mjs';
 
+import { catalogReady, subscribeToCatalog } from 'src/content/articles/runtime-catalog';
+
 import { commercialGuides } from 'src/content/articles/graph.mjs';
 
 export default function ArticlePromo({ page }: { page: keyof typeof commercialGuides }) {
+  useSyncExternalStore(subscribeToCatalog, catalogReady);
   const id = commercialGuides[page];
   const article = getArticle(id);
   if (!article) return null;

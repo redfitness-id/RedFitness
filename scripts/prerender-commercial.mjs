@@ -96,7 +96,14 @@ export function renderCommercialHtml(shell, path, content) {
   const guide = getArticle(commercialGuides[path]);
   const fallback = h('div', { className: 'commercial-static' }, content,
     guide && h('p', null, link(articlePath(guide), guide.title)));
-  const fallbackStyle = '<style>.commercial-static{margin:2rem auto;max-width:48rem;padding:0 1.25rem;line-height:1.6}</style>';
+  const fallbackStyle = `<style>
+    html{background:#080808}
+    .commercial-static{box-sizing:border-box;max-width:68rem;margin:auto;padding:clamp(3rem,8vw,7rem) 1.5rem 3rem;color:#fff;font:1rem/1.6 Poppins,system-ui,sans-serif}
+    .commercial-static h1{max-width:18ch;margin:0 0 1rem;font-size:clamp(2.25rem,6vw,4.5rem);line-height:1.08}
+    .commercial-static p{max-width:65ch}
+    .commercial-static section{margin-top:2rem}
+    .commercial-static a{color:#ff9497;text-underline-offset:.2em}
+  </style>`;
   return shell.replace('<html lang="en">', `<html lang="${language}">`)
     .replace(headPattern, () => fallbackStyle + head + schema)
     .replace(root, () => `<div id="root">${renderToStaticMarkup(fallback)}</div>`)
