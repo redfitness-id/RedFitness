@@ -144,16 +144,50 @@ test('one club inquiry click emits the selected club and service without link co
   const { analytics, events } = fixture();
   const destination = 'https://wa.me/6287700000000?text=private-message';
   analytics.visit('/clubs', '?email=person@example.invalid');
-  analytics.clubInquiryClick(destination, 'Citra 8 JKT', 'Pilates Performer');
+  analytics.clubInquiryClick(destination, 'Citra 8 JKT', 'citra_8_jkt', 'Pilates Performer', 'pilates_performer');
   assert.equal(events.length, 0);
   analytics.setConsent('granted');
-  analytics.clubInquiryClick(destination, 'Citra 8 JKT', 'Pilates Performer');
+  analytics.clubInquiryClick(destination, 'Citra 8 JKT', 'citra_8_jkt', 'Pilates Performer', 'pilates_performer');
   const clicks = events.filter(item => item.event === 'whatsapp_click');
   assert.equal(clicks.length, 1);
   const { club: name, service, page_path: path } = clicks[0];
+  assert.equal(clicks[0].club_key, 'citra_8_jkt');
+  assert.equal(clicks[0].service_id, 'pilates_performer');
   assert.deepEqual([name, service, path], ['Citra 8 JKT', 'Pilates Performer', '/clubs']);
   assert.doesNotMatch(JSON.stringify(clicks), /6287700000000|private-message|example\.invalid/);
   analytics.setConsent('denied');
-  analytics.clubInquiryClick(destination, 'Citra 8 JKT', 'Pilates Performer');
+  analytics.clubInquiryClick(destination, 'Citra 8 JKT', 'citra_8_jkt', 'Pilates Performer', 'pilates_performer');
   assert.equal(events.filter(item => item.event === 'whatsapp_click').length, 1);
+});
+
+test('consented campaign classification survives a reload and is cleared on withdrawal', () => {
+  const values = new Map();
+  const storage = () => ({
+    getItem: key => values.get(key),
+    setItem: (key, value) => values.set(key, value),
+    removeItem: key => values.delete(key),
+  });
+  const events = [];
+  const client = () => createAnalytics(event => events.push(event), storage);
+  const first = client();
+  first.visit('/membership', '?utm_source=google&utm_medium=cpc&gclid=private-click');
+  assert.equal(values.size, 0);
+  first.setConsent('granted');
+  assert.doesNotMatch([...values.values()][0], /private-click/);
+  const reloaded = client();
+  reloaded.setConsent('granted');
+  reloaded.visit('/clubs', '');
+  for (const [label, id] of [['Membership', 'membership'], ['Personal Training', 'personal_training']]) {
+    reloaded.clubInquiryClick('https://wa.me/6287700000000', 'Bogor', 'bogor', label, id);
+    assert.deepEqual(
+      [events.at(-1).club_key, events.at(-1).service_id, events.at(-1).campaign_source, events.at(-1).campaign_medium],
+      ['bogor', id, 'google', 'cpc'],
+    );
+  }
+  reloaded.setConsent('denied');
+  assert.equal(values.size, 0);
+  const afterWithdrawal = client();
+  afterWithdrawal.setConsent('granted');
+  afterWithdrawal.visit('/clubs', '');
+  assert.equal(events.at(-1).campaign_tagged, 'no');
 });

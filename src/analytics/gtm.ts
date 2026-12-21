@@ -21,7 +21,7 @@ function consentCommand(action: 'default' | 'update', granted: boolean) {
 let layer: Layer | undefined;
 let consent: 'granted' | 'denied' = 'denied';
 
-export const analytics = createAnalytics((event) => layer?.push(event));
+export const analytics = createAnalytics((event) => layer?.push(event), () => window.sessionStorage);
 
 function configuredContainer() {
   return approvedContainer(
@@ -54,6 +54,7 @@ function installContainer() {
   layer = target.dataLayer;
   layer.push(consentCommand('default', false));
   if (readAnalyticsChoice() === 'granted') setAnalyticsConsent('granted');
+  else analytics.setConsent('denied');
 
   layer.push({ event: 'gtm.js', 'gtm.start': Date.now() });
   const script = document.createElement('script');
