@@ -18,6 +18,7 @@ const redirectsBySource = new Map(redirects.map(({ source, destination }) => [so
 
 export default defineConfig(({ mode }) => ({
   define: {
+    'import.meta.env.VITE_CONSENT_PREVIEW': JSON.stringify(process.env.VERCEL_ENV === 'preview' ? 'true' : 'false'),
     __EDITORIAL_RUNTIME_CLIENT__: JSON.stringify(loadEnv(mode, process.cwd()).VITE_EDITORIAL_RUNTIME_PUBLISHING === 'true'),
     'import.meta.env.VITE_COPY_REVIEW': JSON.stringify(
       process.env.VITE_COPY_REVIEW === 'true' || process.env.VERCEL_ENV === 'preview' ? 'true' : 'false'

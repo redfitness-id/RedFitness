@@ -1,3 +1,4 @@
+import AnalyticsChoice from 'src/analytics/analytics-choice';
 import { m } from 'framer-motion';
 // @mui
 import { alpha } from '@mui/material/styles';
@@ -151,12 +152,7 @@ export default function Footer() {
             © {new Date().getFullYear()} RED FITNESS.
           </Typography>
 
-          <Stack direction="row" spacing={1.5} alignItems="center">
-
-
-
-
-          </Stack>
+          <AnalyticsChoice />
 
           <Stack direction="row" spacing={0.5}>
             {['eva:facebook-fill', 'ant-design:instagram-filled', 'ant-design:youtube-filled'].map((icon) => (
