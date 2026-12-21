@@ -71,6 +71,10 @@
       "destination": "/clubs.html"
     },
     {
+      "source": "/clubs/:slug",
+      "destination": "/clubs/:slug.html"
+    },
+    {
       "source": "/classes",
       "destination": "/classes.html"
     },

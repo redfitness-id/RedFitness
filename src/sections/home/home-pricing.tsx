@@ -6,6 +6,7 @@ import { alpha, useTheme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Unstable_Grid2';
 import Stack from '@mui/material/Stack';
+import Link from '@mui/material/Link';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
@@ -17,6 +18,8 @@ import { MotionViewport, varFade } from 'src/components/animate';
 // utils
 import { supabase } from 'src/utils/supabase';
 
+import { clubPath, getClubPageById } from 'src/content/club-pages.mjs';
+import { RouterLink } from 'src/routes/components';
 import { analytics } from 'src/analytics/gtm';
 
 // ----------------------------------------------------------------------
@@ -107,7 +110,7 @@ export default function HomeAppAndSocial() {
       {/* Right — WA Cards */}
       <Grid xs={12} md={7}>
         <Stack spacing={2.5}>
-          {clubs.filter((club) => normalizePhone(club.whatsapp_number)).map((club) => (
+          {clubs.filter((club) => normalizePhone(club.whatsapp_number)).map(club => ({ club, detail: getClubPageById(club.id) })).map(({ club, detail }) => (
             <m.div key={club.id} variants={varFade({ distance: 30 }).inRight}>
               <Box
                 sx={{
@@ -144,7 +147,7 @@ export default function HomeAppAndSocial() {
                   </Box>
                   <Box>
                     <Typography variant="subtitle1" sx={{ color: 'common.white', fontWeight: 800, mb: 0.25, textTransform: 'uppercase', fontFamily: "'Poppins', sans-serif", fontSize: '0.95rem' }}>
-                      {club.name}
+                      {detail ? <Link component={RouterLink} href={clubPath(detail)} preserveCampaignSearch color="inherit">{club.name}</Link> : club.name}
                     </Typography>
                     <Typography variant="caption" sx={{ color: alpha('#fff', 0.45), lineHeight: 1.6, fontSize: '0.8rem' }}>
                       {club.city}
