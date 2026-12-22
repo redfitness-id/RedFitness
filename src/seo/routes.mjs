@@ -95,7 +95,7 @@ export function buildSitemap(catalog = { articles, authors }) {
   const paths = publicPaths(catalog);
   const urls = paths.map(path => {
     const article = getArticleByPath(path, catalog.articles);
-    const lastmod = article && editorialUpdate(article);
+    const lastmod = article && (editorialUpdate(article) ?? article.datePublished);
     return `  <url><loc>${SITE_ORIGIN}${path}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`;
   });
 

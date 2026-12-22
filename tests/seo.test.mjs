@@ -19,7 +19,7 @@ test('sitemap contains exactly the confirmed public canonical URLs once', () => 
   const sitemap = buildSitemap();
   assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">\n/);
   assert.match(sitemap, /<\/urlset>\n$/);
-  const urls = [...sitemap.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map((match) => match[1]);
+  const urls = [...sitemap.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g)].map((match) => match[1]);
   assert.deepEqual(urls, publicPaths.map((path) => SITE_ORIGIN + path));
   assert.equal(new Set(urls).size, publicPaths.length);
 });

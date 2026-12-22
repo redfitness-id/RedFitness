@@ -1,7 +1,9 @@
+import { waitUntil } from '@vercel/functions';
 import { readFile } from 'node:fs/promises';
 import { articlePath } from '../src/content/articles/index.mjs';
 import { buildSitemap, SITE_ORIGIN, getPublicMetadata } from '../src/seo/routes.mjs';
 import { renderEditorialHtml } from '../scripts/prerender-editorial.mjs';
+import { INDEXNOW_KEY_PATH, notifyIndexNow, productionIndexNowKey } from '../scripts/indexnow.mjs';
 import { isEligibleArticleId, publicationCandidate, publicationStatus, publicCatalog, starterCatalog, withdrawalCandidate } from '../scripts/editorial-runtime.mjs';
 
 const noIndex = '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Artikel tidak tersedia | RED FITNESS</title><main><h1>Artikel tidak tersedia</h1><a href="/articles">Lihat artikel</a></main></html>';
@@ -14,9 +16,11 @@ const send = (res, status, body, type = 'application/json; charset=utf-8') => {
 export function createEditorialHandler({
   environment = process.env,
   fetcher = fetch,
+  defer = waitUntil,
   shell = () => readFile(new URL('../dist/app.html', import.meta.url), 'utf8'),
 } = {}) {
   const enabled = environment.EDITORIAL_RUNTIME_ENABLED === 'true';
+  const indexNowKey = productionIndexNowKey(environment);
   const catalogEndpoint = '/rest/v1/editorial_public_catalog?singleton=eq.true';
   let cached;
   let loading;
@@ -90,7 +94,7 @@ export function createEditorialHandler({
     return role.ok ? role.json() : null;
   }
 
-  async function commit(res, { actor, articleId, revision, version, catalog, operation, path }) {
+  async function commit(res, { actor, articleId, revision, version, catalog, operation, path, notificationPath = path, action = operation }) {
     if (Buffer.byteLength(JSON.stringify(publicCatalog(catalog))) > 4_000_000) {
       return send(res, 422, { message: 'The public article catalog exceeds the supported response size.' });
     }
@@ -99,6 +103,7 @@ export function createEditorialHandler({
     });
     if (!saved.ok) return send(res, saved.status >= 500 ? 503 : 409, { message: 'The change could not be completed. Reload and check the article status.' });
     if (!await saved.json()) return send(res, 409, { message: 'Another publication changed the catalog. Reload before retrying.' });
+    notifyIndexNow({ key: indexNowKey, path: notificationPath, articleId, action, fetcher, defer });
     return send(res, 200, { path });
   }
 
@@ -122,7 +127,8 @@ export function createEditorialHandler({
       const { version, catalog } = await catalogRow();
       const next = withdrawalCandidate(catalog, articleId);
       if (!next) return send(res, 200, {});
-      return commit(res, { actor, articleId, revision: null, version, catalog: next, operation });
+      const notificationPath = articlePath({ ...next.history[articleId], articleId });
+      return commit(res, { actor, articleId, revision: null, version, catalog: next, operation, notificationPath });
     }
     if (!Number.isSafeInteger(revision) || revision < 1) {
       return send(res, 400, { message: 'Select an eligible reviewed revision.' });
@@ -147,7 +153,7 @@ export function createEditorialHandler({
     try { candidate = publicationCandidate(catalog, draft, people, today); }
     catch { return send(res, 422, { message: 'Check the reviewed article, author and internal links before publishing.' }); }
 
-    return commit(res, { actor, articleId, revision, version, catalog: candidate.catalog, operation, path: candidate.canonicalPath });
+    return commit(res, { actor, articleId, revision, version, catalog: candidate.catalog, operation, path: candidate.canonicalPath, action: live ? 'update' : 'publish' });
   }
 
   return async (req, res) => {
@@ -173,10 +179,16 @@ export function createEditorialHandler({
       return send(res, status, body, type);
     };
     try {
-      if (req.method === 'POST') return await publish(req, res);
-      if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { message: 'Method not allowed.' });
       const params = new URL(req.url, SITE_ORIGIN).searchParams;
       const paths = params.getAll('path');
+      if (paths.includes(INDEXNOW_KEY_PATH)) {
+        res.setHeader('X-Robots-Tag', 'noindex');
+        if (req.method !== 'GET' && req.method !== 'HEAD') return respond(405, { message: 'Method not allowed.' });
+        if (!indexNowKey || paths.length !== 1) return respond(404, 'Not found', 'text/plain; charset=utf-8');
+        return respond(200, indexNowKey, 'text/plain; charset=utf-8');
+      }
+      if (req.method === 'POST') return await publish(req, res);
+      if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { message: 'Method not allowed.' });
       if (paths.length !== 1) return respond(404, noIndex, 'text/html; charset=utf-8');
       const path = paths[0];
       if (path === 'status') {

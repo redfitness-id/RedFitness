@@ -59,6 +59,11 @@ export function commercialPages(get) {
   const about = get('red-seitai', 'about');
   const session = get('red-seitai', 'treatments');
 
+  const highlights = get('highlights', 'hero');
+  const highlightsList = get('highlights', 'list');
+  const career = get('career', 'hero');
+  const culture = get('career', 'culture');
+
   return new Map([
     ['/', intro(homeIntro.title, homeIntro.description,
       link('/membership', 'Lihat Membership'), ' ', link('/clubs', 'Cari Klub'),
@@ -92,6 +97,11 @@ export function commercialPages(get) {
       section(join(session.title, session.title_highlight), session.description,
         h('p', null, 'Informasi ketersediaan dan pemesanan RED Seitai belum tersedia di direktori klub.'),
         link('/clubs', 'Lihat Direktori Klub')))],
+    ['/highligth', intro(join(highlights.title, highlights.title_highlight), highlights.description,
+      section(join(highlightsList.title, highlightsList.title_highlight), null,
+        h('ul', null, ...[1, 2, 3].map(n => h('li', null, highlightsList[`item${n}_title`])))))],
+    ['/career', intro(career.title, career.description,
+      section(join(culture.success_title_l1, culture.success_title_l2), culture.success_description))],
     ...clubPages.map(club => [clubPath(club), clubContent(club)]),
   ]);
 }

@@ -108,7 +108,7 @@ test('verified date fixtures stay consistent across semantic HTML, schema and si
     assert.match(html, /Diterbitkan: <time dateTime="2026-01-03">3 Januari 2026<\/time>/i);
     assert.match(html, /"datePublished":"2026-01-03"/);
     assert.doesNotMatch(html, /dateModified|Terakhir diperbarui/);
-    assert.doesNotMatch(buildSitemap(), /<lastmod>/);
+    assert.ok(buildSitemap().includes(`<loc>${SITE_ORIGIN}${path}</loc><lastmod>2026-01-03</lastmod>`));
 
     article.dateModified = '2026-01-08';
     html = await renderEditorialHtml(shell, path);

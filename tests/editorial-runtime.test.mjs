@@ -34,13 +34,34 @@ test('hub sorts by publication date, modification date, then article ID without 
   assert.equal(articles[0].articleId, 'a0001');
 });
 
-test('runtime public reads and atomic publication use an isolated published catalog', async () => {
+test('runtime publication and IndexNow follow the committed catalog lifecycle', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-21T06:00:00Z') });
+  const key = 'a'.repeat(32);
+  const notifications = [];
+  const deferred = [];
+  let releaseFirstNotification;
+  const firstNotification = new Promise(resolve => { releaseFirstNotification = resolve; });
+  const reports = t.mock.method(console, 'info', () => {});
+  const warnings = t.mock.method(console, 'warn', () => {});
   let stored;
   let role = 'publisher';
   let conflicts = false;
   let writes = 0;
   const mockFetch = async (url, options) => {
     const endpoint = new URL(url);
+    if (endpoint.href === 'https://api.indexnow.org/indexnow') {
+      notifications.push(JSON.parse(options.body));
+      assert.equal(options.method, 'POST');
+      assert.equal(options.redirect, 'error');
+      assert.equal(options.headers.authorization, undefined);
+      if (notifications.length === 1) {
+        await firstNotification;
+        return new Response(null, { status: 202 });
+      }
+      if (notifications.length === 2) return new Response(null, { status: 429 });
+      if (notifications.length === 3) throw new Error('A failed request might contain ' + key);
+      return new Response(null, { status: 200 });
+    }
     const path = endpoint.pathname;
     if (path === '/auth/v1/user') return Response.json({ id: actor });
     if (path.endsWith('/editorial_role')) return Response.json(role);
@@ -66,9 +87,9 @@ test('runtime public reads and atomic publication use an isolated published cata
   const handler = createEditorialHandler({
     environment: {
       EDITORIAL_RUNTIME_ENABLED: 'true', EDITORIAL_RUNTIME_SERVICE_KEY: 'fixture-service-role',
-      VITE_SUPABASE_URL: 'https://fixture.invalid',
+      VITE_SUPABASE_URL: 'https://fixture.invalid', VERCEL_ENV: 'production', INDEXNOW_KEY: key,
     },
-    fetcher: mockFetch, shell: () => readFileSync('index.html', 'utf8'),
+    defer: task => deferred.push(task), fetcher: mockFetch, shell: () => readFileSync('index.html', 'utf8'),
   });
   const request = async (path, body, token, articleId = '') => {
     const res = { headers: {}, setHeader(name, value) { this.headers[name] = value; }, end(value) { this.body = value; } };
@@ -97,11 +118,21 @@ test('runtime public reads and atomic publication use an isolated published cata
   assert.equal((await request('', article, true)).statusCode, 409);
   assert.equal((await request(canonical)).statusCode, 404);
   conflicts = false;
+  assert.equal(deferred.length, 0);
 
   assert.deepEqual(JSON.parse((await request('', article, true)).body), { path: canonical });
   assert.equal((await request('', article, true)).statusCode, 200);
   assert.equal(writes, 1);
-  const beforeWithdrawal = await status();
+  // The HTTP response completed while the notification was still held.
+  assert.equal(deferred.length, 1);
+  releaseFirstNotification();
+  await Promise.all(deferred);
+  assert.deepEqual(notifications, [{
+    host: 'www.redfitness.co.id', key,
+    keyLocation: 'https://www.redfitness.co.id/indexnow-key.txt',
+    urlList: ['https://www.redfitness.co.id' + canonical],
+  }]);
+  let beforeWithdrawal = await status();
   assert.equal(beforeWithdrawal.published, true);
   assert.equal(beforeWithdrawal.identity.keywordSlug, 'panduan-latihan-fiktur');
   assert.ok(beforeWithdrawal.identity.datePublished);
@@ -124,7 +155,7 @@ test('runtime public reads and atomic publication use an isolated published cata
   assert.match(hub, /<img src="\/assets\/background\/home\/9\.webp" alt="" loading="lazy" class="editorial-card-cover"/);
   assert.match((await request('/authors/red-fitness')).body, /Panduan Latihan Fiktur/);
   const sitemap = (await request('/sitemap.xml')).body;
-  assert.ok(sitemap.includes(canonical));
+  assert.ok(sitemap.includes(canonical + '</loc><lastmod>2026-12-21</lastmod>'));
   assert.doesNotMatch(sitemap, /a0009|a0010/);
   assert.deepEqual(stored.catalog.articles.slice(0, 8), baseline.articles);
   for (const original of baseline.articles) assert.ok(sitemap.includes(articlePath(original)));
@@ -132,12 +163,32 @@ test('runtime public reads and atomic publication use an isolated published cata
   assert.ok(!('revisions' in publicData));
   assert.ok(!('history' in publicData));
 
+  t.mock.timers.setTime(new Date('2026-12-22T06:00:00Z').getTime());
+  draft.revision++;
+  article.revision = draft.revision;
+  draft.document.description = 'Ringkasan yang diperbarui untuk pengujian.';
+  assert.equal((await request('', article, true)).statusCode, 200);
+  assert.equal((await request('', article, true)).statusCode, 200);
+  await Promise.all(deferred);
+  assert.equal(writes, 2);
+  assert.equal(notifications.length, 2);
+  assert.deepEqual(notifications[1].urlList, notifications[0].urlList);
+  assert.equal((await status()).identity.datePublished, beforeWithdrawal.identity.datePublished);
+  beforeWithdrawal = await status();
+  assert.ok((await request('/sitemap.xml')).body.includes(canonical + '</loc><lastmod>2026-12-22</lastmod>'));
+
   const withdrawal = { operation: 'unpublish', articleId: id };
   assert.equal((await request('', withdrawal, true)).statusCode, 403);
   role = 'admin';
   assert.equal((await request('', withdrawal, true)).statusCode, 200);
   assert.equal((await request('', withdrawal, true)).statusCode, 200);
-  assert.equal(writes, 2);
+  assert.equal(writes, 3);
+  await Promise.all(deferred);
+  assert.equal(notifications.length, 3);
+  assert.deepEqual(notifications[2].urlList, notifications[0].urlList);
+  assert.deepEqual(warnings.mock.calls.map(call => JSON.parse(call.arguments[0]).outcome), ['rejected', 'request_failed']);
+  assert.doesNotMatch(JSON.stringify(warnings.mock.calls.map(call => call.arguments)), new RegExp(key));
+  assert.equal(JSON.parse(reports.mock.calls[0].arguments[0]).outcome, 'verification_pending');
   assert.deepEqual(await status(), { published: false, identity: beforeWithdrawal.identity });
   const retired = await request(canonical);
   assert.equal(retired.statusCode, 404);
@@ -151,7 +202,7 @@ test('runtime public reads and atomic publication use an isolated published cata
   assert.equal((await request('', article, true)).statusCode, 200);
   assert.deepEqual(await status(), beforeWithdrawal);
   assert.equal((await request(canonical)).statusCode, 200);
-  assert.equal(writes, 3);
+  assert.equal(writes, 4);
 
   // Removing a linked launch article still leaves the remaining articles renderable.
   assert.equal((await request('', { operation: 'unpublish', articleId: 'a0001' }, true)).statusCode, 200);
@@ -159,7 +210,30 @@ test('runtime public reads and atomic publication use an isolated published cata
   assert.equal(linkedArticle.statusCode, 200);
   assert.ok(!linkedArticle.body.includes(`href="${articlePath(baseline.articles[0])}"`));
   assert.equal(stored.catalog.articles.find(item => item.articleId === 'a0008').body, baseline.articles[7].body);
+  await Promise.all(deferred);
+  assert.equal(notifications.length, 5);
+});
 
+test('IndexNow verification is read-only, production-only and fail-closed for missing configuration', async () => {
+  const key = 'b'.repeat(32);
+  for (const [VERCEL_ENV, INDEXNOW_KEY, expected] of [
+    ['production', key, 200], ['preview', key, 404], ['production', undefined, 404], ['production', 'bad key', 404],
+  ]) {
+    const handler = createEditorialHandler({ environment: { VERCEL_ENV, INDEXNOW_KEY } });
+    for (const method of ['GET', 'HEAD', 'POST']) {
+      const response = { headers: {}, setHeader(name, value) { this.headers[name] = value; }, end(value) { this.body = value; } };
+      await handler({ method, url: '/api/editorial?path=/indexnow-key.txt', headers: {} }, response);
+      assert.equal(response.statusCode, method === 'POST' ? 405 : expected);
+      assert.equal(response.headers['X-Robots-Tag'], 'noindex');
+      assert.equal(response.headers['Cache-Control'], 'no-store');
+      if (method === 'HEAD') assert.equal(response.body, undefined);
+      else if (expected !== 200 || method === 'POST') assert.ok(!response.body.includes(key));
+      else {
+        assert.equal(response.headers['Content-Type'], 'text/plain; charset=utf-8');
+        assert.equal(response.body, key);
+      }
+    }
+  }
 });
 
 test('anonymous version checks keep two warm instances fresh across publication changes and recovery', async t => {
