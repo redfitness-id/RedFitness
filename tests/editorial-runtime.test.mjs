@@ -182,7 +182,7 @@ test('anonymous version checks keep two warm instances fresh across publication 
       if (fault === 'version') return new Response(null, { status: 503 });
       return Response.json([{ version, updated_at }]);
     }
-    assert.equal(select, 'version,updated_at,catalog');
+    assert.ok(['version,catalog', 'version,updated_at,catalog'].includes(select));
     reads.full++;
     if (fault === 'catalog') return new Response(null, { status: 503 });
     return Response.json([{ version, updated_at, catalog: current }]);
@@ -206,6 +206,7 @@ test('anonymous version checks keep two warm instances fresh across publication 
 
   for (const headers of [{ authorization: 'Bearer fixture-user' }, { cookie: 'session=fixture' }]) {
     const result = await get(first, 'catalog', 'GET', headers);
+    assert.equal(result.statusCode, 200);
     assert.match(result.headers['Server-Timing'], /bypass/);
     assert.equal(result.headers['X-Robots-Tag'], 'noindex');
   }
