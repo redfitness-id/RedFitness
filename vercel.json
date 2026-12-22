@@ -1,4 +1,24 @@
 {
+  "headers": [
+    {
+      "source": "/rf-admin/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/api/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
   "redirects": [
     {
       "source": "/articles/pertanyaan-sebelum-daftar-membership-gym",
@@ -51,8 +71,16 @@
       "destination": "/api/editorial?path=/articles/:rubric/:id/:slug"
     },
     {
+      "source": "/articles/:path*",
+      "destination": "/api/editorial?path=/articles/:path*"
+    },
+    {
       "source": "/authors/:slug",
       "destination": "/api/editorial?path=/authors/:slug"
+    },
+    {
+      "source": "/authors/:path*",
+      "destination": "/api/editorial?path=/authors/:path*"
     },
     {
       "source": "/sitemap.xml",
