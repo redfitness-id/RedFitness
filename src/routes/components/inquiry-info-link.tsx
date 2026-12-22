@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { Link, LinkProps, useLocation } from 'react-router-dom';
-import type { Service } from 'src/sections/clubs/whatsapp-routing';
+import { eligibleClubs, type Service } from 'src/sections/clubs/whatsapp-routing';
 import { getCampaignSearch } from '../campaign-search';
 
 interface InquiryInfoLinkProps extends Omit<LinkProps, 'to'> {
@@ -12,7 +12,11 @@ const InquiryInfoLink = forwardRef<HTMLAnchorElement, InquiryInfoLinkProps>(({ h
   const { search } = useLocation();
 
   const campaign = new URLSearchParams(getCampaignSearch(search));
-  if (service) campaign.set('service', service);
+  if (service) {
+    campaign.set('service', service);
+    const club = new URLSearchParams(search).get('club');
+    if (href === '/clubs' && club && eligibleClubs(service).some(contact => contact.key === club)) campaign.set('club', club);
+  }
 
   return (
     <Link

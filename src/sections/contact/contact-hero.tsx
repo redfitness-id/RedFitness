@@ -1,3 +1,4 @@
+import InquiryInfoLink from 'src/routes/components/inquiry-info-link';
 import { m } from 'framer-motion';
 // @mui
 import { alpha, useTheme } from '@mui/material/styles';
@@ -119,7 +120,9 @@ export default function PersonalTrainingHero() {
 
             <m.div variants={varFade().inRight}>
               <Button
-                href="#pt-inquiry-options"
+                component={InquiryInfoLink}
+                href="/clubs"
+                service="personalTraining"
                 variant="contained"
                 size="large"
                 endIcon={<Iconify icon="solar:arrow-right-up-bold" />}

@@ -28,7 +28,7 @@ export const membershipContent: PageContentSchema = {
         title_line2: "Membership",
         title_line3: "",
         description: "Pilih klub RED FITNESS untuk menanyakan biaya awal dan bulanan, akses cabang, serta kelas yang termasuk dalam membership.",
-        button: "Tanya Membership ke Klub",
+        button: "Pilih Klub untuk Membership",
       },
     },
 

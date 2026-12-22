@@ -45,6 +45,7 @@ export default function StickyFreeTrial() {
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '', phone: '', club_id: '' });
   const trialAnalytics = useTrialAnalytics('sticky_free_trial');
   const submissionLocked = useRef(false);
+  const emailInput = useRef<HTMLInputElement>(null);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -66,6 +67,11 @@ export default function StickyFreeTrial() {
     if (submissionLocked.current) return;
     if (!form.first_name.trim() || !form.email.trim()) {
       setError(trialCopy.required);
+      return;
+    }
+    if (emailInput.current?.validity.typeMismatch) {
+      setError('Masukkan alamat email yang valid.');
+      emailInput.current.focus();
       return;
     }
     if (import.meta.env.VITE_COPY_REVIEW === 'true') {
@@ -239,7 +245,7 @@ export default function StickyFreeTrial() {
               fullWidth
               size="small"
               required label="Email"
-              type="email"
+              type="email" inputRef={emailInput}
               value={form.email}
               onChange={handleChange('email')}
               sx={fieldSx(theme)}

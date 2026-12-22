@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom';
+import { Link as LocationLink, useLocation } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
@@ -8,10 +8,12 @@ import Typography from '@mui/material/Typography';
 
 import { clubMapUrl, getClubPage } from 'src/content/club-pages.mjs';
 import { RouterLink } from 'src/routes/components';
+import { getCampaignSearch } from 'src/routes/campaign-search';
+import { inquiryService } from 'src/sections/clubs/whatsapp-routing';
 import ClubWhatsAppInquiry from 'src/sections/clubs/club-whatsapp-inquiry';
 
 export default function ClubPage() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const club = getClubPage(pathname.replace(/\/+$/, '').toLowerCase());
   if (!club) {
     return (
@@ -22,10 +24,16 @@ export default function ClubPage() {
     );
   }
 
+  const serviceParam = new URLSearchParams(search).get('service');
+  const service = inquiryService(serviceParam ?? 'membership');
+  const directorySearch = new URLSearchParams(getCampaignSearch(search));
+  if (service) directorySearch.set('service', service);
+  directorySearch.set('club', club.contactKey);
+
   return (
     <Box sx={{ bgcolor: '#080808', color: '#fff', pb: 6 }}>
       <Container sx={{ py: { xs: 5, md: 9 } }}>
-        <Link component={RouterLink} href="/clubs" preserveCampaignSearch color="inherit">Lihat semua klub</Link>
+        <Link component={LocationLink} to={{ pathname: "/clubs", search: directorySearch.toString(), hash: "club-inquiry" }} color="inherit">Lihat semua klub</Link>
         <Box sx={{
           display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' },
           alignItems: 'center', gap: { xs: 3, md: 6 }, mt: 3,
@@ -35,6 +43,7 @@ export default function ClubPage() {
             <Typography component="h1" variant="h2" sx={{ fontWeight: 800 }}>{club.name}</Typography>
             <Typography component="h2" variant="h5">Alamat dan petunjuk arah</Typography>
             <Typography sx={{ color: '#ddd' }}>{club.address}</Typography>
+            <ClubWhatsAppInquiry key={club.id} clubKey={club.contactKey} />
             <Button variant="outlined" href={clubMapUrl(club)} target="_blank" rel="noopener noreferrer">
               Buka Google Maps
             </Button>
@@ -43,7 +52,6 @@ export default function ClubPage() {
             sx={{ width: 1, aspectRatio: '16 / 10', objectFit: 'cover', display: 'block' }} />
         </Box>
       </Container>
-      <ClubWhatsAppInquiry key={club.id} clubKey={club.contactKey} />
     </Box>
   );
 }

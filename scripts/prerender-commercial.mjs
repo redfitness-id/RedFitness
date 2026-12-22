@@ -15,8 +15,8 @@ const section = (title, description, ...children) => h('section', null, h('h2', 
 const intro = (title, description, ...children) => h('main', null, h('h1', null, title),
   description && h('p', null, description), ...children);
 const join = (...values) => values.filter(Boolean).join(' ');
-const membership = () => link('/clubs?service=membership#club-inquiry', 'Tanya Membership ke Klub');
-const trainer = () => link('/clubs?service=personalTraining#club-inquiry', 'Tanya Personal Training');
+const membership = (label = 'Tanya Membership ke Klub') => link('/clubs?service=membership#club-inquiry', label);
+const trainer = (label = 'Tanya Personal Training') => link('/clubs?service=personalTraining#club-inquiry', label);
 const pilates = () => link('/clubs?service=pilates#club-inquiry', 'Tanya Reformer Pilates');
 const timetable = () => link('/timetable', 'Lihat Jadwal Kelas');
 
@@ -67,13 +67,13 @@ export function commercialPages(get) {
           ['/pilates-performer', 'Pilates Performer'], ['/red-seitai', 'RED Seitai']].map(([url, label]) => h('li', null, link(url, label))))),
       section(trialCopy.title, trialCopy.intro), locationLinks())],
     ['/membership', intro(join(member.title_line1, member.title_line2, member.title_line3), member.description,
-      membership(),
+      membership(member.button),
       section(join(steps.steps_title, steps.steps_title_highlight), null,
         h('ol', null, ...[1, 2, 3].map(n => h('li', null, steps[`step${n}_desc`])))),
       section(join(access.title, access.title_highlight), access.description, timetable()),
       section(join(crossSell.goals_title, crossSell.goals_title_highlight), crossSell.goals_description,
         link('/personal-training', crossSell.goals_button)), locationLinks('membership'))],
-    ['/personal-training', intro(join(pt.title, pt.title_highlight), pt.description, trainer(),
+    ['/personal-training', intro(join(pt.title, pt.title_highlight), pt.description, trainer(pt.button),
       section(join(assessment.process_title, assessment.process_title_highlight), assessment.process_description,
         h('ol', null, ...[1, 2, 3].map(n => h('li', null, assessment[`step${n}_desc`])))),
       section(join(faq.faq_title, faq.faq_title_highlight), null,

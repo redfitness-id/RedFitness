@@ -53,10 +53,16 @@ const { chromium } = require('playwright');
       analytics_storage:'granted', ad_storage:'denied',
       ad_user_data:'denied', ad_personalization:'denied',
     }]);
-    await page.locator('main').getByLabel(/^Email/).fill('trial@example.invalid');
+    const trialEmail = page.locator('main').getByLabel(/^Email/);
+    await trialEmail.fill('invalid-email');
     await page.getByLabel(/^Nama depan/).first().fill('Synthetic Tester');
     await page.getByRole('checkbox', { name: /bersedia dihubungi/i }).check();
-    await page.getByRole('button',{name:'Kirim Pengajuan Free Trial',exact:true}).click();
+    const trialSubmit = page.getByRole('button',{name:'Kirim Pengajuan Free Trial',exact:true});
+    await trialSubmit.click();
+    await page.getByRole('alert').filter({ hasText: 'Masukkan alamat email yang valid.' }).waitFor();
+    assert.equal(attempts,0);
+    await trialEmail.fill('trial@example.invalid');
+    await trialSubmit.click();
     await page.waitForFunction(()=>window.dataLayer.some(e=>e.event==='free_trial_submit_success'));
     assert.equal(attempts,1);
     await page.locator('header').getByRole('link',{name:'Club Finder',exact:true}).click();
@@ -67,7 +73,7 @@ const { chromium } = require('playwright');
     await controls.nth(1).click();
     await page.getByRole('option',{name:'Citra 8 JKT',exact:true}).click();
     await page.evaluate(()=>document.addEventListener('click',e=>{if(e.target.closest('a[href^="https://wa.me/"]'))e.preventDefault();},true));
-    const whatsapp=page.getByRole('link',{name:'Buka WhatsApp'});
+    const whatsapp=page.getByRole('link',{name:'Tanya Pilates Performer via WhatsApp'});
     await whatsapp.click();
     const events=await items();
     assert.deepEqual(loaders,['GTM-KZL3DGV9']);
