@@ -78,7 +78,7 @@ const campaign = '?utm_source=fixture&gclid=fixture';
         await page.locator('footer').waitFor({ state:'attached' });
         await page.locator('main h1').first().waitFor({ state:'attached' });
         const h = await head();
-        assert.equal(h.lang, commercial.includes(path) ? 'id' : 'en', path);
+        assert.equal(h.lang, getPublicMetadata(path).language, path);
         assert.equal(h.canonical,canonical,path);
         assert.equal(h.ogUrl,canonical,path);
         assert.equal(h.ogTitle,h.title,path);
