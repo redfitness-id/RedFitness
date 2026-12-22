@@ -87,6 +87,16 @@ const { chromium } = require('playwright');
     assert.equal(events.filter(e=>e.event==='free_trial_submit_success').length,1);
     assert.equal(events.filter(e=>e.event==='generate_lead').length,0);
     assert.doesNotMatch(JSON.stringify(events),/example\.invalid|Synthetic Tester|6281717717706|wa\.me|private-click/);
+    await page.goto(origin + '/clubs/citra-8?service=personalTraining&utm_source=google&utm_medium=cpc');
+    await page.evaluate(()=>document.addEventListener('click',e=>{if(e.target.closest('a[href^="https://wa.me/"]'))e.preventDefault();},true));
+    await page.getByRole('link',{name:'Tanya Personal Training via WhatsApp'}).click();
+    const branchClicks = (await items()).filter(event => event.event === 'whatsapp_click');
+    assert.equal(branchClicks.length,1);
+    assert.deepEqual(
+      [branchClicks[0].page_path, branchClicks[0].club_key, branchClicks[0].service_id,
+        branchClicks[0].campaign_source, branchClicks[0].campaign_medium],
+      ['/clubs/citra-8','citra_8_jkt','personal_training','google','cpc'],
+    );
     await page.goto(origin + '/articles');
     await page.getByRole('link',{name:dynamic.title,exact:true}).click();
     await page.waitForURL(origin + articlePath(dynamic));
@@ -94,7 +104,7 @@ const { chromium } = require('playwright');
     assert.deepEqual((await items()).filter(e=>e.event==='page_view').map(e=>e.page_path),['/articles',articlePath(dynamic)]);
     await page.reload({waitUntil:'networkidle'});
     assert.deepEqual((await items()).filter(e=>e.event==='page_view').map(e=>e.page_path),[articlePath(dynamic)]);
-    assert.deepEqual(loaders, Array(3).fill('GTM-KZL3DGV9'));
-    console.log('PASS enabled build: automatic commercial and runtime article events, legacy key removal, no consent UI, one GTM load per document, one Free Trial success and one WhatsApp click');
+    assert.deepEqual(loaders, Array(4).fill('GTM-KZL3DGV9'));
+    console.log('PASS enabled build: automatic commercial and runtime article events, legacy key removal, no consent UI, one GTM load per document, one Free Trial success and one WhatsApp click per action');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

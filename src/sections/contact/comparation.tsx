@@ -1,3 +1,4 @@
+import InquiryInfoLink from 'src/routes/components/inquiry-info-link';
 import { m } from 'framer-motion';
 import { useRef } from 'react';
 // Swiper
@@ -68,7 +69,9 @@ export default function PersonalTrainingComparison() {
         <Box sx={{ textAlign: 'center', mt: 6, mb: 15 }}>
           <m.div variants={varFade().inUp}>
             <Button
-              href="#pt-inquiry-options"
+              component={InquiryInfoLink}
+              href="/clubs"
+              service="personalTraining"
                 variant="contained" 
                 size="large" 
                 endIcon={<Iconify icon="solar:arrow-right-up-bold" />}
