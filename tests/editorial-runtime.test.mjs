@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createEditorialHandler } from '../api/editorial.mjs';
 import { articlePath } from '../src/content/articles/index.mjs';
 import { newestArticles } from '../src/content/articles/hub.mjs';
@@ -39,12 +40,13 @@ test('runtime public reads and atomic publication use an isolated published cata
   let conflicts = false;
   let writes = 0;
   const mockFetch = async (url, options) => {
-    const path = new URL(url).pathname;
+    const endpoint = new URL(url);
+    const path = endpoint.pathname;
     if (path === '/auth/v1/user') return Response.json({ id: actor });
     if (path.endsWith('/editorial_role')) return Response.json(role);
     if (path.endsWith('/editorial_public_catalog')) {
       assert.equal(options.headers.authorization, 'Bearer fixture-service-role');
-      return Response.json(stored ? [stored] : []);
+      return Response.json(stored ? [endpoint.searchParams.get('select') === 'version,updated_at' ? { version: stored.version, updated_at: stored.updated_at } : stored] : []);
     }
     if (path.endsWith('/editorial_articles')) return Response.json([draft]);
     if (path.endsWith('/editorial_authors')) return Response.json([]);
@@ -55,7 +57,7 @@ test('runtime public reads and atomic publication use an isolated published cata
       assert.equal(body.p_revision, body.p_operation === 'unpublish' ? null : draft.revision);
       assert.equal(body.p_version, stored?.version ?? 0);
       if (conflicts) return Response.json(false);
-      stored = { version: body.p_version + 1, catalog: body.p_catalog };
+      stored = { version: body.p_version + 1, updated_at: new Date().toISOString(), catalog: body.p_catalog };
       writes += 1;
       return Response.json(true);
     }
@@ -158,4 +160,94 @@ test('runtime public reads and atomic publication use an isolated published cata
   assert.ok(!linkedArticle.body.includes(`href="${articlePath(baseline.articles[0])}"`));
   assert.equal(stored.catalog.articles.find(item => item.articleId === 'a0008').body, baseline.articles[7].body);
 
+});
+
+test('anonymous version checks keep two warm instances fresh across publication changes and recovery', async t => {
+  const path = articlePath(baseline.articles[0]);
+  const current = structuredClone(baseline);
+  let version = 1;
+  let updated_at = '2026-12-17T00:00:00Z';
+  let reads = { version: 0, full: 0 };
+  let fault;
+  const environment = {
+    EDITORIAL_RUNTIME_ENABLED: 'true', EDITORIAL_RUNTIME_SERVICE_KEY: 'fixture-service-role',
+    VITE_SUPABASE_URL: 'https://fixture.invalid',
+  };
+  const warn = t.mock.method(console, 'warn', () => {});
+  const fetcher = async (url, options) => {
+    const select = new URL(url).searchParams.get('select');
+    if (select === 'version,updated_at') {
+      reads.version++;
+      if (fault === 'timeout') await delay(5000, undefined, { signal: options.signal });
+      if (fault === 'version') return new Response(null, { status: 503 });
+      return Response.json([{ version, updated_at }]);
+    }
+    assert.ok(['version,catalog', 'version,updated_at,catalog'].includes(select));
+    reads.full++;
+    if (fault === 'catalog') return new Response(null, { status: 503 });
+    return Response.json([{ version, updated_at, catalog: current }]);
+  };
+  const worker = () => createEditorialHandler({ environment, fetcher, shell: () => readFileSync('index.html', 'utf8') });
+  const first = worker();
+  const second = worker();
+  async function get(handler, path, method = 'GET', headers = {}) {
+    const res = { headers: {}, setHeader(name, value) { this.headers[name] = value; }, end(body) { this.body = body; } };
+    await handler({ method, url: '/api/editorial?' + new URLSearchParams({ path }), headers }, res);
+    return res;
+  }
+  for (const handler of [first, second]) {
+    for (const path of ['/articles', '/sitemap.xml', '/authors/red-fitness', 'catalog']) {
+      const result = await get(handler, path);
+      assert.equal(result.statusCode, 200);
+      assert.equal(result.headers['Cache-Control'], 'no-store');
+    }
+  }
+  assert.deepEqual(reads, { version: 8, full: 2 });
+
+  for (const headers of [{ authorization: 'Bearer fixture-user' }, { cookie: 'session=fixture' }]) {
+    const result = await get(first, 'catalog', 'GET', headers);
+    assert.equal(result.statusCode, 200);
+    assert.match(result.headers['Server-Timing'], /bypass/);
+    assert.equal(result.headers['X-Robots-Tag'], 'noindex');
+  }
+  assert.deepEqual(reads, { version: 8, full: 4 });
+  const head = await get(first, path, 'HEAD');
+  assert.equal(head.statusCode, 200);
+  assert.equal(head.body, undefined);
+  assert.match(head.headers['Server-Timing'], /hit/);
+
+  const original = current.articles[0];
+  original.dateModified = '2026-12-18';
+  version++;
+  const sitemap = await get(first, '/sitemap.xml');
+  assert.ok(sitemap.body.includes(path + '</loc><lastmod>2026-12-18</lastmod>'));
+  assert.match(sitemap.headers['Server-Timing'], /miss/);
+  // A restored database can reuse a numeric version with a new commit time.
+  updated_at = '2026-12-18T00:00:00Z';
+  current.articles.shift();
+  current.history[original.articleId] = original;
+  for (const handler of [first, second]) {
+    const result = await get(handler, path);
+    assert.equal(result.statusCode, 404);
+    assert.match(result.body, /noindex/);
+    for (const route of ['/sitemap.xml', '/articles', '/authors/red-fitness', 'catalog']) {
+      assert.ok(!(await get(handler, route)).body.includes(original.keywordSlug));
+    }
+  }
+
+  for (const outage of ['version', 'catalog', 'timeout']) {
+    version++;
+    fault = outage;
+    const unavailable = await get(first, 'catalog');
+    assert.equal(unavailable.statusCode, 503);
+    assert.equal(unavailable.headers['Cache-Control'], 'no-store');
+    assert.doesNotMatch(unavailable.body, /articles|fixture-service-role/);
+    fault = undefined;
+    assert.equal((await get(first, 'catalog')).statusCode, 200);
+  }
+  assert.equal(warn.mock.callCount(), 3);
+  assert.ok(warn.mock.calls.every(call => JSON.parse(call.arguments[0]).status === 503));
+  const priorReads = { ...reads };
+  assert.equal((await get(first, '/articles/unlisted')).statusCode, 404);
+  assert.deepEqual(reads, priorReads);
 });

@@ -17,7 +17,10 @@ export function createEditorialHandler({
   shell = () => readFile(new URL('../dist/app.html', import.meta.url), 'utf8'),
 } = {}) {
   const enabled = environment.EDITORIAL_RUNTIME_ENABLED === 'true';
-  function db(path, token, body) {
+  const catalogEndpoint = '/rest/v1/editorial_public_catalog?singleton=eq.true';
+  let cached;
+  let loading;
+  function db(path, token, body, signal = AbortSignal.timeout(6000)) {
     const key = environment.EDITORIAL_RUNTIME_SERVICE_KEY;
     const url = environment.VITE_SUPABASE_URL;
     if (!key || !url) throw new Error('Editorial database is unavailable.');
@@ -25,20 +28,60 @@ export function createEditorialHandler({
       method: body ? 'POST' : 'GET',
       headers: { apikey: key, authorization: token, 'content-type': 'application/json' },
       body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(6000),
+      cache: 'no-store',
+      signal,
     });
   }
 
   const privileged = () => 'Bearer ' + environment.EDITORIAL_RUNTIME_SERVICE_KEY;
-  const data = async (path, token, body) => {
-    const response = await db(path, token, body);
+  const data = async (path, token, body, signal) => {
+    const response = await db(path, token, body, signal);
     if (!response.ok) throw new Error('Editorial database request failed.');
     return response.json();
   };
-  async function catalogRow() {
+  async function catalogRow(signal) {
     if (!enabled) return { version: 0, catalog: starterCatalog };
-    const [row] = await data('/rest/v1/editorial_public_catalog?select=version,catalog&singleton=eq.true', privileged());
+    const [row] = await data(catalogEndpoint + '&select=version,catalog', privileged(), undefined, signal);
     return row ?? { version: 0, catalog: starterCatalog };
+  }
+
+  function catalogKey(row) {
+    if (!row) return null;
+    if (!Number.isSafeInteger(row.version) || row.version < 1 || typeof row.updated_at !== 'string') {
+      throw new Error('Invalid published catalog version.');
+    }
+    // The commit timestamp also distinguishes a reused version after a restore.
+    return row.version + ':' + row.updated_at;
+  }
+
+  async function readPublicCatalog(useCache, signal) {
+    if (!enabled) return { catalog: publicCatalog(starterCatalog), cache: 'bypass' };
+    if (!useCache) return { catalog: publicCatalog((await catalogRow(signal)).catalog), cache: 'bypass' };
+
+    // Probe the committed version for each request, including a warm instance on
+    // another region. Do not share probes or fall back to a stale snapshot.
+    const [row] = await data(catalogEndpoint + '&select=version,updated_at', privileged(), undefined, signal);
+    if (!row && cached?.key != null) throw new Error('Published catalog missing.');
+    const key = catalogKey(row);
+    if (cached?.key === key) return { catalog: cached.catalog, cache: 'hit' };
+
+    if (!loading || loading.key !== key) {
+      const load = async () => {
+        if (key === null) return { key, catalog: publicCatalog(starterCatalog) };
+        const [latest] = await data(catalogEndpoint + '&select=version,updated_at,catalog', privileged(), undefined, signal);
+        if (!latest || latest.version < row.version) throw new Error('Published catalog version unavailable.');
+        return { key: catalogKey(latest), catalog: publicCatalog(latest.catalog) };
+      };
+      loading = { key, result: load() };
+    }
+    const request = loading;
+    try {
+      const snapshot = await request.result;
+      if (loading === request) cached = snapshot;
+      return { catalog: snapshot.catalog, cache: 'miss' };
+    } finally {
+      if (loading === request) loading = undefined;
+    }
   }
 
   async function editorialRole(token) {
@@ -110,30 +153,61 @@ export function createEditorialHandler({
   return async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Editorial-Source', 'function');
+    let publicRoute;
+    let cache = 'bypass';
+    const started = performance.now();
+    const respond = (status, body, type = 'application/json; charset=utf-8') => {
+      if (publicRoute) {
+        const duration = Math.round(performance.now() - started);
+        res.setHeader('Server-Timing', `editorial;dur=${duration};desc="${cache}"`);
+        if (status === 503) res.setHeader('Retry-After', '30');
+        if (status >= 500 || duration >= 1000) {
+          console.warn(JSON.stringify({ event: 'editorial_public_response', route: publicRoute, status, duration_ms: duration, cache }));
+        }
+      }
+      if (req.method === 'HEAD') {
+        res.statusCode = status;
+        res.setHeader('Content-Type', type);
+        return res.end();
+      }
+      return send(res, status, body, type);
+    };
     try {
       if (req.method === 'POST') return await publish(req, res);
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { message: 'Method not allowed.' });
       const params = new URL(req.url, SITE_ORIGIN).searchParams;
       const paths = params.getAll('path');
-      if (paths.length !== 1) return send(res, 404, noIndex, 'text/html; charset=utf-8');
+      if (paths.length !== 1) return respond(404, noIndex, 'text/html; charset=utf-8');
       const path = paths[0];
       if (path === 'status') {
-        if (!enabled) return send(res, 503, { message: 'Database publishing is disabled.' });
+        res.setHeader('X-Robots-Tag', 'noindex');
+        if (!enabled) return respond(503, { message: 'Database publishing is disabled.' });
         const role = await editorialRole(req.headers.authorization ?? '');
-        if (!['admin', 'publisher', 'editor'].includes(role)) return send(res, 403, { message: 'Editorial access required.' });
+        if (!['admin', 'publisher', 'editor'].includes(role)) return respond(403, { message: 'Editorial access required.' });
         const id = params.get('id');
-        if (!/^a\d{4,15}$/.test(id ?? '')) return send(res, 400, { message: 'Invalid article ID.' });
-        return send(res, 200, publicationStatus((await catalogRow()).catalog, id));
+        if (!/^a\d{4,15}$/.test(id ?? '')) return respond(400, { message: 'Invalid article ID.' });
+        return respond(200, publicationStatus((await catalogRow()).catalog, id));
       }
-      const catalog = publicCatalog((await catalogRow()).catalog);
-      if (path === 'catalog') return send(res, 200, catalog);
-      if (path === '/sitemap.xml') return send(res, 200, buildSitemap(catalog), 'application/xml; charset=utf-8');
+      if (path === 'catalog') {
+        res.setHeader('X-Robots-Tag', 'noindex');
+        publicRoute = 'catalog';
+      } else if (path === '/sitemap.xml') publicRoute = 'sitemap';
+      else if (/^\/articles(?:\/[a-z0-9-]+\/a\d{4,15}\/[a-z0-9-]+)?\/?$/i.test(path)) publicRoute = 'articles';
+      else if (/^\/authors\/[a-z0-9-]+\/?$/i.test(path)) publicRoute = 'authors';
+      else return respond(404, noIndex, 'text/html; charset=utf-8');
+
+      const anonymous = req.headers.authorization === undefined && req.headers.cookie === undefined;
+      const result = await readPublicCatalog(anonymous, AbortSignal.timeout(3000));
+      const { catalog } = result;
+      cache = result.cache;
+      if (path === 'catalog') return respond(200, catalog);
+      if (path === '/sitemap.xml') return respond(200, buildSitemap(catalog), 'application/xml; charset=utf-8');
       const meta = getPublicMetadata(path, catalog);
-      if (!meta || (!meta.article && !meta.author && meta.path !== '/articles')) return send(res, 404, noIndex, 'text/html; charset=utf-8');
-      const html = await renderEditorialHtml(await shell(), path, catalog);
-      return send(res, 200, html, 'text/html; charset=utf-8');
+      if (!meta || (!meta.article && !meta.author && meta.path !== '/articles')) return respond(404, noIndex, 'text/html; charset=utf-8');
+      const html = await renderEditorialHtml(await shell(), meta.path, catalog);
+      return respond(200, html, 'text/html; charset=utf-8');
     } catch {
-      return send(res, 503, { message: 'Editorial content is temporarily unavailable.' });
+      return respond(503, { message: 'Editorial content is temporarily unavailable.' });
     }
   };
 }
