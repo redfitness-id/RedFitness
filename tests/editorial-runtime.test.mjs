@@ -46,7 +46,7 @@ test('runtime public reads and atomic publication use an isolated published cata
     if (path.endsWith('/editorial_role')) return Response.json(role);
     if (path.endsWith('/editorial_public_catalog')) {
       assert.equal(options.headers.authorization, 'Bearer fixture-service-role');
-      return Response.json(stored ? [endpoint.searchParams.get('select') === 'version' ? { version: stored.version } : stored] : []);
+      return Response.json(stored ? [endpoint.searchParams.get('select') === 'version,updated_at' ? { version: stored.version, updated_at: stored.updated_at } : stored] : []);
     }
     if (path.endsWith('/editorial_articles')) return Response.json([draft]);
     if (path.endsWith('/editorial_authors')) return Response.json([]);
@@ -57,7 +57,7 @@ test('runtime public reads and atomic publication use an isolated published cata
       assert.equal(body.p_revision, body.p_operation === 'unpublish' ? null : draft.revision);
       assert.equal(body.p_version, stored?.version ?? 0);
       if (conflicts) return Response.json(false);
-      stored = { version: body.p_version + 1, catalog: body.p_catalog };
+      stored = { version: body.p_version + 1, updated_at: new Date().toISOString(), catalog: body.p_catalog };
       writes += 1;
       return Response.json(true);
     }
@@ -166,6 +166,7 @@ test('anonymous version checks keep two warm instances fresh across publication 
   const path = articlePath(baseline.articles[0]);
   const current = structuredClone(baseline);
   let version = 1;
+  let updated_at = '2026-12-17T00:00:00Z';
   let reads = { version: 0, full: 0 };
   let fault;
   const environment = {
@@ -175,16 +176,16 @@ test('anonymous version checks keep two warm instances fresh across publication 
   const warn = t.mock.method(console, 'warn', () => {});
   const fetcher = async (url, options) => {
     const select = new URL(url).searchParams.get('select');
-    if (select === 'version') {
+    if (select === 'version,updated_at') {
       reads.version++;
       if (fault === 'timeout') await delay(5000, undefined, { signal: options.signal });
       if (fault === 'version') return new Response(null, { status: 503 });
-      return Response.json([{ version }]);
+      return Response.json([{ version, updated_at }]);
     }
-    assert.equal(select, 'version,catalog');
+    assert.equal(select, 'version,updated_at,catalog');
     reads.full++;
     if (fault === 'catalog') return new Response(null, { status: 503 });
-    return Response.json([{ version, catalog: current }]);
+    return Response.json([{ version, updated_at, catalog: current }]);
   };
   const worker = () => createEditorialHandler({ environment, fetcher, shell: () => readFileSync('index.html', 'utf8') });
   const first = worker();
@@ -220,7 +221,8 @@ test('anonymous version checks keep two warm instances fresh across publication 
   const sitemap = await get(first, '/sitemap.xml');
   assert.ok(sitemap.body.includes(path + '</loc><lastmod>2026-12-18</lastmod>'));
   assert.match(sitemap.headers['Server-Timing'], /miss/);
-  version++;
+  // A restored database can reuse a numeric version with a new commit time.
+  updated_at = '2026-12-18T00:00:00Z';
   current.articles.shift();
   current.history[original.articleId] = original;
   for (const handler of [first, second]) {

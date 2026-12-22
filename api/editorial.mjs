@@ -45,31 +45,39 @@ export function createEditorialHandler({
     return row ?? { version: 0, catalog: starterCatalog };
   }
 
+  function catalogKey(row) {
+    if (!row) return null;
+    if (!Number.isSafeInteger(row.version) || row.version < 1 || typeof row.updated_at !== 'string') {
+      throw new Error('Invalid published catalog version.');
+    }
+    // The commit timestamp also distinguishes a reused version after a restore.
+    return row.version + ':' + row.updated_at;
+  }
+
   async function readPublicCatalog(useCache, signal) {
     if (!enabled) return { catalog: publicCatalog(starterCatalog), cache: 'bypass' };
     if (!useCache) return { catalog: publicCatalog((await catalogRow(signal)).catalog), cache: 'bypass' };
 
     // Probe the committed version for each request, including a warm instance on
     // another region. Do not share probes or fall back to a stale snapshot.
-    const [row] = await data(catalogEndpoint + '&select=version', privileged(), undefined, signal);
-    if (!row && cached?.version != null) throw new Error('Published catalog missing.');
-    if (row && (!Number.isSafeInteger(row.version) || row.version < 1)) throw new Error('Invalid published catalog version.');
-    const version = row?.version ?? null;
-    if (cached?.version === version) return { catalog: cached.catalog, cache: 'hit' };
+    const [row] = await data(catalogEndpoint + '&select=version,updated_at', privileged(), undefined, signal);
+    if (!row && cached?.key != null) throw new Error('Published catalog missing.');
+    const key = catalogKey(row);
+    if (cached?.key === key) return { catalog: cached.catalog, cache: 'hit' };
 
-    if (!loading || loading.version !== version) {
+    if (!loading || loading.key !== key) {
       const load = async () => {
-        if (version === null) return { version, catalog: publicCatalog(starterCatalog) };
-        const [latest] = await data(catalogEndpoint + '&select=version,catalog', privileged(), undefined, signal);
-        if (!latest || !Number.isSafeInteger(latest.version) || latest.version < version) throw new Error('Published catalog version unavailable.');
-        return { version: latest.version, catalog: publicCatalog(latest.catalog) };
+        if (key === null) return { key, catalog: publicCatalog(starterCatalog) };
+        const [latest] = await data(catalogEndpoint + '&select=version,updated_at,catalog', privileged(), undefined, signal);
+        if (!latest || latest.version < row.version) throw new Error('Published catalog version unavailable.');
+        return { key: catalogKey(latest), catalog: publicCatalog(latest.catalog) };
       };
-      loading = { version, result: load() };
+      loading = { key, result: load() };
     }
     const request = loading;
     try {
       const snapshot = await request.result;
-      if (!cached || cached.version === null || (snapshot.version !== null && snapshot.version >= cached.version)) cached = snapshot;
+      if (loading === request) cached = snapshot;
       return { catalog: snapshot.catalog, cache: 'miss' };
     } finally {
       if (loading === request) loading = undefined;
