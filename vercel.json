@@ -63,6 +63,10 @@
   ],
   "rewrites": [
     {
+      "source": "/indexnow-key.txt",
+      "destination": "/api/editorial?path=/indexnow-key.txt"
+    },
+    {
       "source": "/articles",
       "destination": "/api/editorial?path=/articles"
     },
@@ -117,6 +121,14 @@
     {
       "source": "/red-seitai",
       "destination": "/red-seitai.html"
+    },
+    {
+      "source": "/career",
+      "destination": "/career.html"
+    },
+    {
+      "source": "/highligth",
+      "destination": "/highligth.html"
     },
     {
       "source": "/",

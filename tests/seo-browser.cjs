@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const base = new URL(process.env.SEO_PREVIEW_URL || 'http://127.0.0.1:4198').origin;
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
 const withFix01 = process.env.SEO_WITH_FIX01 === '1';
-const commercial = ['/', '/membership', '/personal-training', '/clubs', '/classes', '/timetable', '/pilates-performer', '/red-seitai'];
+const commercial = ['/', '/membership', '/personal-training', '/clubs', '/classes', '/timetable', '/pilates-performer', '/red-seitai', '/highligth', '/career'];
 const campaign = '?utm_source=fixture&gclid=fixture';
 (async () => {
   const { getPublicMetadata } = await import('../src/seo/routes.mjs');
@@ -40,8 +40,7 @@ const campaign = '?utm_source=fixture&gclid=fixture';
 
   const browser = await chromium.launch({ executablePath: process.env.SEO_CHROMIUM_PATH });
   try {
-    const paths = ['/', '/membership', '/personal-training', '/clubs', '/classes', '/timetable',
-      '/highligth', '/career', '/pilates-performer', '/red-seitai'];
+    const paths = commercial;
     for (const width of [1440,390]) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, isMobile: width < 600, reducedMotion: 'reduce' });
       await context.route('**/*', route => {
@@ -79,7 +78,7 @@ const campaign = '?utm_source=fixture&gclid=fixture';
         await page.locator('footer').waitFor({ state:'attached' });
         await page.locator('main h1').first().waitFor({ state:'attached' });
         const h = await head();
-        assert.equal(h.lang, commercial.includes(path) ? 'id' : 'en', path);
+        assert.equal(h.lang, getPublicMetadata(path).language, path);
         assert.equal(h.canonical,canonical,path);
         assert.equal(h.ogUrl,canonical,path);
         assert.equal(h.ogTitle,h.title,path);
