@@ -19,9 +19,10 @@ import Iconify from 'src/components/iconify';
 import { MotionViewport, varFade } from 'src/components/animate';
 import { supabase } from 'src/utils/supabase';
 import { clubPath, getClubPageById } from 'src/content/club-pages.mjs';
-import { RouterLink } from 'src/routes/components';
+import { Link as DetailLink, useLocation } from 'react-router-dom';
+import { getCampaignSearch } from 'src/routes/campaign-search';
 import InquiryInfoLink from 'src/routes/components/inquiry-info-link';
-import { eligibleClubs, services } from './whatsapp-routing';
+import { eligibleClubs, inquiryService, services } from './whatsapp-routing';
 
 // ----------------------------------------------------------------------
 
@@ -47,6 +48,11 @@ const inquiryServices = (Object.keys(services) as (keyof typeof services)[]).map
 }));
 
 export default function ClubsGrid() {
+  const { search: locationSearch } = useLocation();
+  const routeService = inquiryService(new URLSearchParams(locationSearch).get('service'));
+  const detailSearch = new URLSearchParams(getCampaignSearch(locationSearch));
+  if (routeService) detailSearch.set('service', routeService);
+
   const [clubs, setClubs] = useState<DirectoryClub[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -230,7 +236,7 @@ export default function ClubsGrid() {
                             {club.city || 'LOCATION'}
                           </Typography>
                           <Typography variant="h5" component="h3" sx={{ fontWeight: 800, textTransform: 'uppercase', mb: 1, lineHeight: 1.1, fontFamily: "'Poppins', sans-serif" }}>
-                            {detail ? <Link component={RouterLink} href={clubPath(detail)} preserveCampaignSearch color="inherit">{club.name}</Link> : club.name}
+                            {detail ? <Link component={DetailLink} to={{ pathname: clubPath(detail), search: detailSearch.toString(), hash: routeService ? "club-inquiry" : "" }} color="inherit">{club.name}</Link> : club.name}
                           </Typography>
                           <Typography variant="caption" sx={{ color: alpha('#fff', 0.5), lineHeight: 1.5, mb: 3, display: 'block', fontFamily: 'monospace' }}>
                             {club.address}

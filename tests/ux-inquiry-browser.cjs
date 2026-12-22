@@ -74,7 +74,7 @@ const clubs = [
         await form.locator('[aria-haspopup=listbox]').nth(1).click();
         assert.equal(await page.getByRole('option').count(), expectedClubCount);
         await page.getByRole('option', { name: 'Citra 8 JKT' }).click();
-        const url = new URL(await form.getByRole('link', { name: 'Buka WhatsApp' }).getAttribute('href'));
+        const url = new URL(await form.getByRole('link', { name: 'Tanya ' + selected + ' via WhatsApp' }).getAttribute('href'));
         assert.equal(url.origin, 'https://wa.me');
         assert.equal(url.pathname, '/6281717717706');
         assert.ok(url.searchParams.get('text').includes(selected));
@@ -86,14 +86,13 @@ const clubs = [
       ]);
       await page.getByRole('heading', { name: /gym\s*membership/i }).waitFor();
       assert.equal(await page.locator('main').getByRole('button', { name: /try now|check out now/i }).count(), 0);
-      await inquiry('Tanya Membership ke Klub', 'membership', 'Membership', 8);
+      await inquiry('Pilih Klub untuk Membership', 'membership', 'Membership', 8);
       await open('/membership');
       await link('Kenali Personal Training').click();
       await page.waitForURL(origin + '/personal-training' + campaign);
       await open('/personal-training');
-      await visitSection('Tanya Personal Training', 'pt-inquiry-options');
       assert.equal(await page.locator('main input[type=email]').count(), 0);
-      await inquiry('Tanya Personal Training', 'personalTraining', 'Personal Training', 8);
+      await inquiry('Pilih Klub untuk Personal Training', 'personalTraining', 'Personal Training', 8);
 
       await open('/pilates-performer');
       await visitSection('Lihat Pilihan Sesi', 'pilates-programs');
@@ -147,8 +146,13 @@ const clubs = [
       await toggle.click();
       await panel.getByLabel(/^Nama depan/).fill('Fixture');
       const email = panel.getByLabel(/^Email/);
-      await email.fill('fixture@example.invalid');
       const register = panel.getByRole('button', { name: 'Kirim Pengajuan Free Trial', exact: true });
+      await email.fill('invalid-email');
+      await register.click();
+      await panel.getByRole('alert').filter({ hasText: 'Masukkan alamat email yang valid.' }).waitFor();
+      assert.equal(submissions, 0);
+      assert.equal(await email.evaluate(element => document.activeElement === element), true);
+      await email.fill('fixture@example.invalid');
       await register.click();
       if (width === 320) {
         await panel.getByRole('alert').filter({ hasText: 'Status pengajuan belum terkonfirmasi' }).waitFor();

@@ -20,7 +20,7 @@ export const contactContent: PageContentSchema = {
         title: "Personal Training",
         title_highlight: "RED FITNESS",
         description: "Bicarakan tujuan dan pengalaman latihanmu dengan personal trainer. Cari tahu apa yang perlu disiapkan untuk asesmen awal dan tanyakan pilihan sesi di klub pilihanmu.",
-        button: "Tanya Personal Training",
+        button: "Pilih Klub untuk Personal Training",
       },
     },
     {

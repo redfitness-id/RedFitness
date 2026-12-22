@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import MenuItem from '@mui/material/MenuItem';
@@ -17,19 +17,22 @@ export default function ClubWhatsAppInquiry({ clubKey }: { clubKey?: string }) {
   const fixedClub = clubContacts.find(contact => contact.key === clubKey && contact.active);
   const serviceOptions = fixedClub ? availableServices.filter(option => fixedClub.services.includes(option)) : availableServices;
   const { search, hash } = useLocation();
+  const navigate = useNavigate();
+  const query = new URLSearchParams(search);
   const inquiryRef = useRef<HTMLElement>(null);
-  const requestedService = new URLSearchParams(search).get('service');
-  const initialService = serviceOptions.find(option => option === requestedService) ?? '';
-  const [service, setService] = useState<Service | ''>(initialService);
-  const [clubName, setClubName] = useState('');
+  const requestedService = query.get('service');
+  const defaultService = fixedClub?.services.includes('membership') ? 'membership' : '';
+  const service = serviceOptions.find(option => option === (requestedService ?? defaultService)) ?? '';
+  const clubKeyFromUrl = query.get('club');
   const clubs = service ? eligibleClubs(service) : [];
-  const club = fixedClub ?? clubs.find(contact => contact.name === clubName);
+  const club = fixedClub ?? clubs.find(contact => contact.key === clubKeyFromUrl);
   const url = club && service ? whatsappUrl(club, service) : null;
 
-  useEffect(() => {
-    setService(initialService);
-    setClubName('');
-  }, [initialService]);
+  function changeSelection(key: 'service' | 'club', value: string) {
+    const next = new URLSearchParams(query);
+    next.set(key, value);
+    navigate({ search: next.toString(), hash }, { replace: true, preventScrollReset: true });
+  }
 
   useEffect(() => {
     if (hash !== '#club-inquiry') return undefined;
@@ -41,15 +44,17 @@ export default function ClubWhatsAppInquiry({ clubKey }: { clubKey?: string }) {
   if (!serviceOptions.length) return null;
 
   return (
-    <Container component="section" ref={inquiryRef} id="club-inquiry" maxWidth="md" sx={{ py: { xs: 4, md: 6 }, scrollMarginTop: 100 }}>
+    <Container component="section" ref={inquiryRef} id="club-inquiry" maxWidth="md" disableGutters={Boolean(fixedClub)} sx={{ py: fixedClub ? 0 : { xs: 4, md: 6 }, scrollMarginTop: 100 }}>
       <Stack spacing={2}>
-        <Typography variant="h4" component="h2">Hubungi Klub via WhatsApp</Typography>
-        {fixedClub && <Typography>{serviceOptions.map(option => services[option]).join(" · ")}</Typography>}
+        <Typography variant={fixedClub ? "h5" : "h4"} component="h2">Hubungi Klub via WhatsApp</Typography>
+        {fixedClub && requestedService && !service && (
+          <Typography variant="body2">Pilih layanan yang tersedia di klub ini.</Typography>
+        )}
         <Stack
           spacing={{ xs: 2, sm: 0 }}
           sx={{
             display: { sm: 'grid' },
-            gridTemplateColumns: { sm: fixedClub ? 'minmax(0, 1fr) 180px' : 'minmax(0, 1fr) minmax(0, 1fr) 180px' },
+            gridTemplateColumns: { sm: fixedClub ? 'minmax(0, 1fr)' : 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 250px)' },
             gap: { sm: 2 },
           }}
         >
@@ -60,8 +65,7 @@ export default function ClubWhatsAppInquiry({ clubKey }: { clubKey?: string }) {
             value={service}
             onChange={event => {
               const selected = serviceOptions.find(option => option === event.target.value);
-              setService(selected ?? '');
-              setClubName('');
+              if (selected) changeSelection('service', selected);
             }}
           >
             {serviceOptions.map(option => (
@@ -73,11 +77,11 @@ export default function ClubWhatsAppInquiry({ clubKey }: { clubKey?: string }) {
             fullWidth
             disabled={!service}
             label="Pilih klub"
-            value={clubName}
-            onChange={event => setClubName(event.target.value)}
+            value={club?.key ?? ''}
+            onChange={event => changeSelection('club', event.target.value)}
           >
             {clubs.map(contact => (
-              <MenuItem key={contact.name} value={contact.name}>{contact.name}</MenuItem>
+              <MenuItem key={contact.name} value={contact.key}>{contact.name}</MenuItem>
             ))}
           </TextField>}
           {url && club && service && (
@@ -88,7 +92,6 @@ export default function ClubWhatsAppInquiry({ clubKey }: { clubKey?: string }) {
               target="_blank"
               rel="noopener noreferrer"
               sx={{
-                whiteSpace: 'nowrap',
                 minHeight: { sm: 56 },
                 fontWeight: { sm: 700 },
                 '&.Mui-focusVisible': {
@@ -97,7 +100,7 @@ export default function ClubWhatsAppInquiry({ clubKey }: { clubKey?: string }) {
                 },
               }}
             >
-              Buka WhatsApp
+              Tanya {services[service]} via WhatsApp
             </Button>
           )}
         </Stack>

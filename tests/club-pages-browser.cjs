@@ -58,16 +58,34 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
       for (const club of clubPages) {
         const contact = clubContacts.find(item => item.key === club.contactKey);
         const service = contact.services.includes('pilates') ? 'pilates' : 'personalTraining';
-        await page.goto(base + clubPath(club) + '?service=' + service);
-        const inquiry = page.getByRole('heading', { name: 'Hubungi Klub via WhatsApp' }).locator('..');
-        const action = inquiry.getByRole('link', { name: 'Buka WhatsApp' });
+        await page.goto(base + clubPath(club) + '?utm_source=google&utm_medium=cpc');
+        const inquiry = page.locator('#club-inquiry');
+        assert.equal(await inquiry.getByRole('link', { name: 'Tanya Membership via WhatsApp' }).getAttribute('href'),
+          whatsappUrl(contact, 'membership'));
+        await page.goto(base + clubPath(club) + '?service=' + service + '&utm_source=google&utm_medium=cpc');
+        const action = inquiry.getByRole('link', { name: 'Tanya ' + services[service] + ' via WhatsApp' });
         assert.equal(await action.getAttribute('href'), whatsappUrl(contact, service));
         await inquiry.locator('[aria-haspopup=listbox]').click();
         assert.deepEqual(await page.getByRole('option').allTextContents(), contact.services.map(service => services[service]));
         await page.getByRole('option', { name: 'Membership', exact: true }).click();
-        assert.equal(await action.getAttribute('href'), whatsappUrl(contact, 'membership'));
+        assert.equal(await inquiry.getByRole('link', { name: 'Tanya Membership via WhatsApp' }).getAttribute('href'),
+          whatsappUrl(contact, 'membership'));
+        const directory = new URL(await page.getByRole('link', { name: 'Lihat semua klub', exact: true }).getAttribute('href'), base);
+        assert.deepEqual([...directory.searchParams],
+          [['utm_source', 'google'], ['utm_medium', 'cpc'], ['service', 'membership'], ['club', club.contactKey]]);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), club.slug);
       }
+      const branch = clubPages[0];
+      const branchContact = clubContacts.find(contact => contact.key === branch.contactKey);
+      await page.goto(base + clubPath(branch) + '?service=personalTraining&utm_source=google');
+      await page.getByRole('link', { name: 'Lihat semua klub', exact: true }).click();
+      const inquiry = page.locator('#club-inquiry');
+      assert.equal(await inquiry.getByRole('link', { name: 'Tanya Personal Training via WhatsApp' }).getAttribute('href'),
+        whatsappUrl(branchContact, 'personalTraining'));
+      await page.locator('#club-locations').getByRole('link', { name: branch.name, exact: true }).click();
+      assert.equal(await inquiry.getByRole('link', { name: 'Tanya Personal Training via WhatsApp' }).getAttribute('href'),
+        whatsappUrl(branchContact, 'personalTraining'));
+      assert.equal(new URL(page.url()).searchParams.get('utm_source'), 'google');
       await page.goto(base + '/clubs');
       await page.locator('#club-locations a[href^="/clubs/"]').last().waitFor();
       assert.equal(await page.locator('#club-locations a[href^="/clubs/"]').count(), 8);

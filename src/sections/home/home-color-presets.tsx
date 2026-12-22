@@ -57,6 +57,7 @@ export default function HomeFreeTrial() {
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '', phone: '', club_id: '', agreed: false });
   const trialAnalytics = useTrialAnalytics('inline_free_trial');
   const submissionLocked = useRef(false);
+  const emailInput = useRef<HTMLInputElement>(null);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -79,6 +80,11 @@ export default function HomeFreeTrial() {
     if (submissionLocked.current) return;
     if (!form.first_name.trim() || !form.email.trim()) {
       setError(trialCopy.required);
+      return;
+    }
+    if (emailInput.current?.validity.typeMismatch) {
+      setError('Masukkan alamat email yang valid.');
+      emailInput.current.focus();
       return;
     }
     if (import.meta.env.VITE_COPY_REVIEW === 'true') {
@@ -179,7 +185,7 @@ export default function HomeFreeTrial() {
               <TextField fullWidth label="Nama belakang" size="small" value={form.last_name} onChange={handleChange('last_name')} sx={inputSx} />
             </Stack>
 
-            <TextField fullWidth required label="Email" type="email" size="small" value={form.email} onChange={handleChange('email')} sx={inputSx} />
+            <TextField fullWidth required label="Email" type="email" inputRef={emailInput} size="small" value={form.email} onChange={handleChange('email')} sx={inputSx} />
             <TextField fullWidth label="Nomor telepon" size="small" value={form.phone} onChange={handleChange('phone')} sx={inputSx} />
 
             <TextField select fullWidth label="Klub pilihan" size="small" value={form.club_id} onChange={handleChange('club_id')} sx={inputSx}>
