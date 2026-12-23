@@ -53,7 +53,11 @@ export default function StickyFreeTrial() {
 
   useEffect(() => {
     supabase.from('clubs').select('id, name').order('id').then(({ data }) => {
-      if (data) setClubs(data as Club[]);
+      if (!Array.isArray(data)) return;
+      setClubs(data.filter((club): club is Club =>
+        typeof club?.id === 'string' && Boolean(club.id.trim()) &&
+        typeof club.name === 'string' && Boolean(club.name.trim())
+      ));
     });
   }, []);
 

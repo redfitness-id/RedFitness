@@ -55,6 +55,9 @@ export default function ArticlePage() {
           {article.title}
         </Typography>
         <Typography sx={{ mt: 2, mb: 1.5, color: '#dedede', fontSize: { xs: '1.05rem', md: '1.2rem' } }}>{article.description}</Typography>
+        {article.directAnswer && <Typography sx={{ mt: 2, mb: 2, p: 2.5, borderLeft: '3px solid #DF2026', bgcolor: '#171111', lineHeight: 1.7 }}>
+          {article.directAnswer}
+        </Typography>}
         <Box sx={{ color: '#cbcbcb', pb: 1 }}>
           <Typography variant="body2">
             Oleh <Link component={RouterLink} to={authorPath(author.slug)} color="inherit">{author.name}</Link>
@@ -67,9 +70,6 @@ export default function ArticlePage() {
         </Box>
         {article.image && <Box component="img" src={article.image} alt={article.imageAlt ?? ''} sx={{ display: 'block', width: 1, aspectRatio: '16 / 7', objectFit: 'cover', mt: 3 }} />}
         {article.image && article.imageCaption && <Typography variant="caption" component="p" sx={{ mt: 1, color: '#ccc' }}>{article.imageCaption}</Typography>}
-        {article.directAnswer && <Typography sx={{ mt: 3, p: 2.5, borderLeft: '3px solid #DF2026', bgcolor: '#171111', lineHeight: 1.7 }}>
-          {article.directAnswer}
-        </Typography>}
         <Box sx={{
           color: '#dedede', fontSize: { xs: '1rem', md: '1.0625rem' }, lineHeight: 1.8,
           '& h2': { color: '#fff', fontSize: { xs: '1.375rem', md: '1.625rem' }, lineHeight: 1.3, mt: 4, mb: 1 },

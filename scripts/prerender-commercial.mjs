@@ -6,8 +6,7 @@ import { articlePath, getArticle } from '../src/content/articles/index.mjs';
 import { commercialGuides } from '../src/content/articles/graph.mjs';
 import { clubMapUrl, clubPages, clubPath } from '../src/content/club-pages.mjs';
 import { clubContacts, eligibleClubs, services, whatsappUrl } from '../src/sections/clubs/whatsapp-routing.ts';
-import { healthClubSchema } from '../src/seo/club-schema.mjs';
-import { organization } from '../src/seo/editorial-schema.mjs';
+import { commercialSchema } from '../src/seo/commercial-schema.ts';
 
 const link = (href, text) => h('a', { href }, text);
 const section = (title, description, ...children) => h('section', null, h('h2', null, title),
@@ -25,6 +24,13 @@ function locationLinks(service) {
   return section('Lokasi klub RED FITNESS', null, h('ul', null, clubPages
     .filter(club => !eligible || eligible.has(club.contactKey))
     .map(club => h('li', { key: club.id }, link(clubPath(club) + (service ? `?service=${service}#club-inquiry` : ''), club.name)))));
+}
+
+function clubDirectory() {
+  return section('Alamat Klub', null, clubPages.map(club => h('article', { key: club.id },
+    h('h3', null, link(clubPath(club), club.name)),
+    h('p', null, club.address),
+    link(clubMapUrl(club), `Cari alamat ${club.name} di Google Maps`))));
 }
 
 function clubContent(club) {
@@ -70,7 +76,11 @@ export function commercialPages(get) {
       section('Pilihan latihan di RED FITNESS', null,
         h('ul', null, ...[['/personal-training', 'Personal Training'], ['/classes', 'Kelas Grup'],
           ['/pilates-performer', 'Pilates Performer'], ['/red-seitai', 'RED Seitai']].map(([url, label]) => h('li', null, link(url, label))))),
-      section(trialCopy.title, trialCopy.intro), locationLinks())],
+      section(trialCopy.title, trialCopy.intro), locationLinks(),
+      h('nav', { 'aria-label': 'Jelajahi RED FITNESS' }, h('ul', null,
+        h('li', null, link('/articles', 'Panduan Latihan')),
+        h('li', null, link('/highligth', 'Kegiatan')),
+        h('li', null, link('/career', 'Karier')))))],
     ['/membership', intro(join(member.title_line1, member.title_line2, member.title_line3), member.description,
       membership(member.button),
       section(join(steps.steps_title, steps.steps_title_highlight), null,
@@ -83,7 +93,7 @@ export function commercialPages(get) {
         h('ol', null, ...[1, 2, 3].map(n => h('li', null, assessment[`step${n}_desc`])))),
       section(join(faq.faq_title, faq.faq_title_highlight), null,
         h('dl', null, ...[1, 2, 3].flatMap(n => [h('dt', null, faq[`faq${n}_q`]), h('dd', null, faq[`faq${n}_a`])]))), locationLinks('personalTraining'))],
-    ['/clubs', intro(join(clubs.title, clubs.title_highlight), clubs.description, membership(), ' ', trainer(), locationLinks())],
+    ['/clubs', intro(join(clubs.title, clubs.title_highlight), clubs.description, membership(), ' ', trainer(), clubDirectory())],
     ['/classes', intro(join(classes.title, classes.title_highlight), classes.description,
       section(join(signature.title, signature.title_highlight), signature.description),
       section(join(schedule.schedule_title, schedule.schedule_title_highlight), schedule.schedule_description, timetable()))],
@@ -126,7 +136,7 @@ export function renderCommercialHtml(shell, path, content) {
     named('twitter:card', club ? 'summary_large_image' : 'summary'), named('twitter:title', title), named('twitter:description', description),
     named('twitter:image', image), named('twitter:image:alt', club?.name ?? 'RED FITNESS logo')))
     .replace(/^<head>|<\/head>$/g, '');
-  const schemaData = club ? healthClubSchema(club) : path === '/' ? { '@context': 'https://schema.org', ...organization } : null;
+  const schemaData = commercialSchema(metadata);
   const schema = schemaData ? `<script type="application/ld+json" data-rh="true">${JSON.stringify(schemaData).replace(/</g, '\\u003c')}</script>` : '';
   const guide = getArticle(commercialGuides[path]);
   const fallback = h('div', { className: 'commercial-static' }, content,

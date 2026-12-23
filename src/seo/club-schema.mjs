@@ -1,6 +1,10 @@
 // @ts-check
 import { clubMapUrl, clubPath } from '../content/club-pages.mjs';
-import { SITE_ORIGIN, SITE_NAME } from './routes.mjs';
+import { SITE_ORIGIN } from './routes.mjs';
+import { organization } from './editorial-schema.mjs';
+
+/** @param {typeof import('../content/club-pages.mjs').clubPages[number]} club */
+export const healthClubId = club => SITE_ORIGIN + clubPath(club) + '#club';
 
 /** @param {typeof import('../content/club-pages.mjs').clubPages[number]} club */
 export function healthClubSchema(club) {
@@ -8,7 +12,7 @@ export function healthClubSchema(club) {
   return {
     '@context': 'https://schema.org',
     '@type': 'HealthClub',
-    '@id': url + '#club',
+    '@id': healthClubId(club),
     name: club.name,
     url,
     image: club.image_url,
@@ -20,6 +24,6 @@ export function healthClubSchema(club) {
       addressCountry: 'ID',
     },
     hasMap: clubMapUrl(club),
-    parentOrganization: { '@type': 'Organization', name: SITE_NAME, url: SITE_ORIGIN },
+    parentOrganization: { '@type': 'Organization', '@id': organization['@id'], name: organization.name, url: organization.url },
   };
 }

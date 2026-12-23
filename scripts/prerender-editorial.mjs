@@ -56,13 +56,13 @@ async function editorialBody({ author, article }, catalog) {
       h('p', null, rubrics[article.rubric]),
       h('h1', null, article.title),
       h('p', null, article.description),
+      article.directAnswer && h('p', { className: 'editorial-answer' }, article.directAnswer),
       h('p', null, 'Oleh ', anchor(authorPath(links.author.slug), links.author.name), ' · ', links.author.role),
       h('p', null, links.author.biography),
       date(article.datePublished, 'Diterbitkan:'), date(editorialUpdate(article), 'Terakhir diperbarui:'),
       reviewer && h('p', null, 'Ditinjau oleh ', anchor(authorPath(reviewer.slug), reviewer.name)),
       article.image && h('img', { src: article.image, alt: article.imageAlt ?? '', className: 'editorial-cover' }),
       article.image && article.imageCaption && h('p', null, article.imageCaption),
-      article.directAnswer && h('p', { className: 'editorial-answer' }, article.directAnswer),
       h(Markdown, { children: articleMarkdown(article, catalog.articles), remarkPlugins: [remarkGfm] }),
       h('p', null, anchor(links.pillar.href, links.pillar.label)),
       links.related.length > 0 && h('section', null, h('h2', null, 'Artikel terkait'), articleList(links.related)));
@@ -96,7 +96,7 @@ export async function renderEditorialHtml(shell, path, catalog = { articles, aut
   const titlePattern = /<title>[^<]*<\/title>\s*<meta[^>]+name="description"[^>]*>/;
   if (!shell.includes(root) || !titlePattern.test(shell)) throw new Error('Unexpected editorial HTML shell');
 
-  const schema = editorialSchema(metadata, catalog.authors);
+  const schema = editorialSchema(metadata, catalog.authors, catalog.articles);
   const schemas = metadata.article ? [schema, breadcrumbSchema(metadata.article)] : [schema];
   const head = renderToStaticMarkup(h('style', null, fallbackStyle))
     + renderToStaticMarkup(h('title', null, metadata.title))

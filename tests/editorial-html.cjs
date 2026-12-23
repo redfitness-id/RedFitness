@@ -47,6 +47,7 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname));
         assert.equal(await page.locator('main h1').textContent(), article.title, path);
         assert.ok((await page.locator('main article').textContent()).includes(article.directAnswer), path);
         assert.ok(await page.locator('main article h2').count() >= 1, path);
+        assert.equal(await page.locator('h1 + p + .editorial-answer').textContent(), article.directAnswer, path);
         assert.ok(links.includes(article.pillarPage), path);
         for (const link of [...article.internalLinkTargets.map(target => resolveArticleLink(target)), ...related]) assert.ok(links.includes(link), link);
         const author = authors[article.authorId];
@@ -67,10 +68,14 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname));
         assert.equal(schema.author['@type'], author.type);
       } else {
         assert.deepEqual(links, (metadata.author ? articlesByAuthor(metadata.author) : newestArticles(articles)).map(articlePath), path);
+        const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
         if (metadata.author) {
-          const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
           assert.equal(schema['@type'], 'ProfilePage');
           assert.equal(schema.mainEntity.url, metadata.canonical);
+        } else {
+          assert.equal(schema['@type'], 'CollectionPage');
+          assert.deepEqual(schema.mainEntity.itemListElement.map(item => item.url),
+            links.map(link => new URL(link, metadata.canonical).href));
         }
       }
       console.log(`PASS initial HTML without JavaScript: ${path}`);

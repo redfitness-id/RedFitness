@@ -151,6 +151,10 @@ test('runtime publication and IndexNow follow the committed catalog lifecycle', 
   assert.ok(html.body.includes('rel="canonical" href="https://www.redfitness.co.id' + canonical + '"'));
   const hub = (await request('/articles')).body;
   assert.match(hub, /Panduan Latihan Fiktur/);
+  const hubSchema = JSON.parse(hub.match(/<script type="application\/ld\+json"[^>]*>([^<]+)<\/script>/)[1]);
+  assert.equal(hubSchema['@type'], 'CollectionPage');
+  assert.equal(hubSchema.mainEntity.itemListElement[0].url, 'https://www.redfitness.co.id' + canonical);
+  assert.equal(hubSchema.mainEntity.itemListElement.length, baseline.articles.length + 1);
   assert.ok(hub.indexOf(canonical) < hub.indexOf(articlePath(baseline.articles[0])));
   assert.match(hub, /<img src="\/assets\/background\/home\/9\.webp" alt="" loading="lazy" class="editorial-card-cover"/);
   assert.match((await request('/authors/red-fitness')).body, /Panduan Latihan Fiktur/);
