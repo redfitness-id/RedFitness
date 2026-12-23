@@ -93,12 +93,17 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
         await link.click();
         await page.waitForURL(base + destination + '?utm_source=fixture');
         await page.waitForFunction(() => document.documentElement.lang === 'id');
-        const serviceDestination = ['/membership', '/personal-training', '/pilates-performer'].includes(destination);
+        const expectedSchema = {
+          '/clubs': 'ItemList',
+          '/membership': 'Service',
+          '/personal-training': 'Service',
+          '/pilates-performer': 'Service',
+        }[destination];
         await page.waitForFunction(expected => {
           const types = Array.from(document.querySelectorAll('script[type="application/ld+json"]'),
             node => JSON.parse(node.textContent)['@type']);
-          return expected ? types.length === 1 && types[0] === 'Service' : types.length === 0;
-        }, serviceDestination);
+          return expected ? types.length === 1 && types[0] === expected : types.length === 0;
+        }, expectedSchema ?? null);
       }
       await open(articlePath(articles[0]));
       if (process.env.ARTICLES_QA_DIR) {
