@@ -14,7 +14,7 @@ Vercel Production was READY at `a57f2c99bf5125a1e3985b5f73a334d5c4fdfb5c`. Direc
 
 All five were in the XML sitemap. The prerendered homepage omitted direct links to the Article Hub, Career and Highlights, although the interactive footer included them. This change adds those three anchors to the homepage's initial HTML. Career and Highlights retain their existing URLs. The search status was supplied by the owner. Google’s selected canonical, reason for deferring crawling and indexing timeline require Search Console evidence.
 
-The live author profile had ProfilePage markup. Sample unknown and unpublished editorial URLs returned 404 with noindex. Admin login and the editorial API carried noindex, and the anonymous status API request was denied. Robots.txt allowed the public routes and declared the Production sitemap.
+The live author profile had ProfilePage markup. All eight legacy article redirects returned 308 to the expected canonical. Sample unknown and unpublished editorial URLs returned 404 with noindex. Admin login and the editorial API carried noindex, and the anonymous status API request was denied. Robots.txt allowed the public routes and declared the Production sitemap.
 
 ## Editorial findings and Marketing handoff
 
