@@ -26,6 +26,13 @@ function locationLinks(service) {
     .map(club => h('li', { key: club.id }, link(clubPath(club) + (service ? `?service=${service}#club-inquiry` : ''), club.name)))));
 }
 
+function clubDirectory() {
+  return section('Alamat Klub', null, clubPages.map(club => h('article', { key: club.id },
+    h('h3', null, link(clubPath(club), club.name)),
+    h('p', null, club.address),
+    link(clubMapUrl(club), `Cari alamat ${club.name} di Google Maps`))));
+}
+
 function clubContent(club) {
   const contact = clubContacts.find(item => item.key === club.contactKey);
   const inquiry = (contact?.services ?? []).flatMap(service => {
@@ -86,7 +93,7 @@ export function commercialPages(get) {
         h('ol', null, ...[1, 2, 3].map(n => h('li', null, assessment[`step${n}_desc`])))),
       section(join(faq.faq_title, faq.faq_title_highlight), null,
         h('dl', null, ...[1, 2, 3].flatMap(n => [h('dt', null, faq[`faq${n}_q`]), h('dd', null, faq[`faq${n}_a`])]))), locationLinks('personalTraining'))],
-    ['/clubs', intro(join(clubs.title, clubs.title_highlight), clubs.description, membership(), ' ', trainer(), locationLinks())],
+    ['/clubs', intro(join(clubs.title, clubs.title_highlight), clubs.description, membership(), ' ', trainer(), clubDirectory())],
     ['/classes', intro(join(classes.title, classes.title_highlight), classes.description,
       section(join(signature.title, signature.title_highlight), signature.description),
       section(join(schedule.schedule_title, schedule.schedule_title_highlight), schedule.schedule_description, timetable()))],

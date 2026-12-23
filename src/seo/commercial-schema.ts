@@ -14,6 +14,17 @@ const serviceRoutes = new Map<string, Service>([
 export function commercialSchema({ path, canonical, description, club }: NonNullable<ReturnType<typeof getPublicMetadata>>) {
   if (club) return healthClubSchema(club);
   if (path === '/') return { '@context': 'https://schema.org', ...organization };
+  if (path === '/clubs') return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    '@id': `${canonical}#club-locations`,
+    name: 'RED FITNESS Gym Locations',
+    itemListElement: clubPages.map((location, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: { '@id': healthClubId(location), url: SITE_ORIGIN + clubPath(location) },
+    })),
+  };
   const service = serviceRoutes.get(path);
   if (!service) return undefined;
 

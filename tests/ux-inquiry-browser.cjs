@@ -105,19 +105,21 @@ const clubs = [
       await link('Lihat Direktori Klub').click();
       await page.waitForURL(origin + '/clubs' + campaign);
       await page.getByText('Fixture Central', { exact: true }).waitFor();
-      await page.getByText('Layanan yang bisa ditanyakan: Membership · Personal Training · Pilates Performer').waitFor();
+      await page.locator('#club-locations').getByRole('heading', { name: 'Red Fitness Cileungsi' })
+        .locator('../..').getByText('Layanan yang bisa ditanyakan: Membership · Personal Training · Pilates Performer').waitFor();
       const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
       assert.equal(schema['@type'], 'ItemList');
-      assert.deepEqual(schema.itemListElement.at(-1).item, {
-        '@type': 'HealthClub', name: 'Red Fitness Citra 8', address: 'Fixture Address',
+      assert.equal(schema.itemListElement.length, 8);
+      assert.deepEqual(schema.itemListElement.find(({ item }) => item.url.endsWith('/citra-8')).item, {
+        '@id': 'https://www.redfitness.co.id/clubs/citra-8#club',
+        url: 'https://www.redfitness.co.id/clubs/citra-8',
       });
-      assert.equal(schema.itemListElement.some(({ item }) => item.name === 'Fixture Unlisted'), false);
       assert.equal(await page.locator('main').getByRole('button', { name: /virtual tour|claim free trial|get proposal/i }).count(), 0);
       const map = page.getByRole('link', { name: /alamat Fixture Central di Google Maps/ });
       const mapUrl = new URL(await map.getAttribute('href'));
       assert.equal(mapUrl.origin, 'https://www.google.com');
       assert.equal(mapUrl.pathname, '/maps/search/');
-      assert.deepEqual([...mapUrl.searchParams], [['api', '1'], ['query', '1 Test Road']]);
+      assert.deepEqual([...mapUrl.searchParams], [['api', '1'], ['query', 'Fixture Central, 1 Test Road']]);
       assert.equal(await map.getAttribute('rel'), 'noopener noreferrer');
       assert.equal(await page.getByRole('link', { name: /alamat Fixture Unlisted di Google Maps/ }).count(), 0);
       const search = page.getByRole('searchbox', { name: 'Cari lokasi klub' });

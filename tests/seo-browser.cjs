@@ -8,7 +8,7 @@ const commercial = ['/', '/membership', '/personal-training', '/clubs', '/classe
 const campaign = '?utm_source=fixture&gclid=fixture';
 (async () => {
   const { getPublicMetadata } = await import('../src/seo/routes.mjs');
-  const serviceSchemas = new Map();
+  const prerenderedSchemas = new Map();
   for (const path of commercial) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200, path);
@@ -28,11 +28,17 @@ const campaign = '?utm_source=fixture&gclid=fixture';
     if (service) {
       const schema = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>([^<]+)<\/script>/)[1]);
       assert.equal(schema['@type'], 'Service');
-      serviceSchemas.set(path, schema);
+      prerenderedSchemas.set(path, schema);
       assert.equal(schema.provider['@id'], `${new URL(getPublicMetadata('/').canonical).href}#organization`);
       assert.deepEqual(schema.availableChannel.map(channel => new URL(channel.serviceUrl).pathname),
         [...html.matchAll(new RegExp(`href="(/clubs/[^"?]+)\\?service=${service}#club-inquiry"`, 'g'))].map(match => match[1]));
       if (service === 'pilates') assert.equal(schema.availableChannel.length, 4);
+    }
+    if (path === '/clubs') {
+      const schema = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>([^<]+)<\/script>/)[1]);
+      assert.equal(schema['@type'], 'ItemList');
+      assert.equal(schema.itemListElement.length, 8);
+      prerenderedSchemas.set(path, schema);
     }
     if (path === '/') {
       for (const link of ['/articles', '/highligth', '/career']) assert.ok(html.includes(`href="${link}"`), link);
@@ -105,7 +111,7 @@ const campaign = '?utm_source=fixture&gclid=fixture';
         assert.equal(h.viewport.includes('maximum-scale'),false,path);
         assert.equal(await page.locator('main h1').count(),1,path);
         if (path === '/') assert.equal(JSON.parse(h.schema)['@type'],'Organization');
-        else if (serviceSchemas.has(path)) assert.deepEqual(JSON.parse(h.schema), serviceSchemas.get(path), path);
+        else if (prerenderedSchemas.has(path)) assert.deepEqual(JSON.parse(h.schema), prerenderedSchemas.get(path), path);
         else assert.equal(h.schema,undefined,path);
       }
       await open('/clubs/?utm_source=fixture&gclid=fixture#visit');

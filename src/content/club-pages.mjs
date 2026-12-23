@@ -84,6 +84,6 @@ export const getClubPage = path => clubPages.find(club => clubPath(club) === pat
 /** @param {string} id */
 export const getClubPageById = id => clubPages.find(club => club.id === id);
 
-/** @param {(typeof clubPages)[number]} club */
+/** @param {{ name: string, address: string }} club */
 export const clubMapUrl = club => 'https://www.google.com/maps/search/?' + new URLSearchParams({ api: '1', query: club.name + ', ' + club.address });
 
