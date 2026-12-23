@@ -159,6 +159,8 @@ test('runtime publication and IndexNow follow the committed catalog lifecycle', 
   assert.match(hub, /<img src="\/assets\/background\/home\/9\.webp" alt="" loading="lazy" class="editorial-card-cover"/);
   assert.match((await request('/authors/red-fitness')).body, /Panduan Latihan Fiktur/);
   const sitemap = (await request('/sitemap.xml')).body;
+  assert.ok(sitemap.includes('<loc>https://www.redfitness.co.id/highlight</loc>'));
+  assert.doesNotMatch(sitemap, /\/highligth<\/loc>/);
   assert.ok(sitemap.includes(canonical + '</loc><lastmod>2026-12-21</lastmod>'));
   assert.doesNotMatch(sitemap, /a0009|a0010/);
   assert.deepEqual(stored.catalog.articles.slice(0, 8), baseline.articles);

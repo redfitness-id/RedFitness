@@ -9,7 +9,7 @@ import { articlePath, articles } from '../src/content/articles/index.mjs';
 
 const publicPaths = [
   '/', '/membership', '/personal-training', '/clubs', '/classes', '/timetable',
-  '/highligth', '/career', '/pilates-performer', '/red-seitai',
+  '/highlight', '/career', '/pilates-performer', '/red-seitai',
   ...clubPages.map(clubPath), '/articles',
   ...articles.map(articlePath),
   ...Object.values(authors).map(author => authorPath(author.slug)),
@@ -22,6 +22,16 @@ test('sitemap contains exactly the confirmed public canonical URLs once', () => 
   const urls = [...sitemap.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g)].map((match) => match[1]);
   assert.deepEqual(urls, publicPaths.map((path) => SITE_ORIGIN + path));
   assert.equal(new Set(urls).size, publicPaths.length);
+});
+
+test('Vercel redirects the legacy Highlights path before serving the canonical HTML', () => {
+  const { redirects, rewrites } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  assert.deepEqual(redirects.filter(rule => rule.source === '/highligth'), [
+    { source: '/highligth', destination: '/highlight', permanent: true },
+  ]);
+  assert.deepEqual(rewrites.filter(rule => rule.source === '/highlight' || rule.source === '/highligth'), [
+    { source: '/highlight', destination: '/highlight.html' },
+  ]);
 });
 
 test('robots declares the sitemap and permits discovery of noindex pages', () => {
@@ -49,7 +59,7 @@ test('public routes have distinct titles, descriptions, and clean canonicals', (
 
 test('admin, legacy, errors, and unknown routes have no public metadata', () => {
   for (const path of ['/rf-admin', '/rf-admin/login', '/rf-admin/registrations',
-    '/dashboard', '/join/payment', '/login', '/404', '/maintenance', '/clubs/unlisted', '/articles/unlisted', '/articles/pilates/unlisted', '/unknown']) {
+    '/dashboard', '/join/payment', '/login', '/highligth', '/404', '/maintenance', '/clubs/unlisted', '/articles/unlisted', '/articles/pilates/unlisted', '/unknown']) {
     assert.equal(getPublicMetadata(path), undefined, path);
   }
 });

@@ -11,7 +11,10 @@ import { articlePath, getArticle } from './src/content/articles/index.mjs';
 import { articleRedirects } from './src/content/articles/redirects.mjs';
 import { renderEditorialHtml } from './scripts/prerender-editorial.mjs';
 
-const redirects = articleRedirects();
+const redirects = [
+  { source: '/highligth', destination: '/highlight', permanent: true },
+  ...articleRedirects(),
+];
 const redirectsBySource = new Map(redirects.map(({ source, destination }) => [source, destination]));
 
 // ----------------------------------------------------------------------
@@ -64,7 +67,7 @@ export default defineConfig(({ mode }) => ({
             .filter(([id]) => !getArticle(id)).map(([articleId, history]) => articlePath({ ...history, articleId }));
           if (JSON.stringify(redirects) !== JSON.stringify(vercel.redirects)
             || redirects.some(({ source, destination }) => paths.includes(source) || (!paths.includes(destination) && !retired.includes(destination)))) {
-            throw new Error('Vercel article redirects must match the retired URL catalog and target canonical pages directly');
+            throw new Error('Vercel redirects must match the configured legacy routes and target canonical pages directly');
           }
           this.info(`Editorial link coverage: ${JSON.stringify(coverage)}`);
           if (!process.env.VERCEL) {

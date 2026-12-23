@@ -45,7 +45,7 @@ const NAV_LINKS = [
     headline: 'RED FITNESS',
     children: [
       { name: 'Tentang Membership', href: paths.about },
-      { name: 'Kegiatan', href: paths.highligth },
+      { name: 'Kegiatan', href: paths.highlight },
     ],
   },
   {

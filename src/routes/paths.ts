@@ -26,7 +26,7 @@ export const paths = {
   contact: '/personal-training',
   classes: '/classes',
   career: '/career',
-  highligth: '/highligth',
+  highlight: '/highlight',
   timetable: '/timetable',
   clubs: '/clubs',
   articles: '/articles',

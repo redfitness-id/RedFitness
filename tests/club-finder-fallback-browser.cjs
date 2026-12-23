@@ -34,7 +34,7 @@ async function main() {
       const staticPage = await staticContext.newPage();
       let clubsH1;
       let staticItemList;
-      for (const path of ['/articles', '/career', '/clubs', '/highligth', '/pilates-performer']) {
+      for (const path of ['/articles', '/career', '/clubs', '/highlight', '/pilates-performer']) {
         const response = await staticPage.goto(base + path);
         const main = staticPage.locator('main');
         assert.equal(response.status(), 200, path);

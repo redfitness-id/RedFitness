@@ -18,7 +18,7 @@ export const navConfig = [
   { title: 'Kelas Grup', path: paths.classes },
   { title: 'Pilates Performer', path: paths.pilatesPerformer },
   { title: 'RED Seitai', path: paths.redSeitai },
-  { title: 'Kegiatan', path: paths.highligth },
+  { title: 'Kegiatan', path: paths.highlight },
   { title: 'Artikel', path: paths.articles },
   // { title: 'Careers', path: paths.career },
   // { title: 'Payment', path: paths.payment },

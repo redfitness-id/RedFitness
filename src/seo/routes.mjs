@@ -40,7 +40,7 @@ const publicPages = new Map([
     description: 'Cek jadwal kelas gym RED FITNESS berdasarkan klub dan hari. Lihat jam kelas grup yang terjadwal sebelum merencanakan kunjungan.',
     language: 'id',
   }],
-  ['/highligth', {
+  ['/highlight', {
     title: 'Highlights | RED FITNESS Indonesia',
     description: 'Explore highlights and featured activities from RED FITNESS Indonesia.',
   }],

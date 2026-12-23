@@ -21,6 +21,11 @@
   ],
   "redirects": [
     {
+      "source": "/highligth",
+      "destination": "/highlight",
+      "permanent": true
+    },
+    {
       "source": "/articles/pertanyaan-sebelum-daftar-membership-gym",
       "destination": "/articles/gym-membership/a0001/pertanyaan-sebelum-daftar-membership-gym",
       "permanent": true
@@ -127,8 +132,8 @@
       "destination": "/career.html"
     },
     {
-      "source": "/highligth",
-      "destination": "/highligth.html"
+      "source": "/highlight",
+      "destination": "/highlight.html"
     },
     {
       "source": "/",
