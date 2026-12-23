@@ -13,7 +13,7 @@ const pages: Record<string, string> = {
   '/clubs': 'clubs',
   '/classes': 'classes',
   '/timetable': 'timetable',
-  '/highligth': 'highlights',
+  '/highlight': 'highlights',
   '/career': 'career',
   '/articles': 'articles',
 };
@@ -31,7 +31,7 @@ const navigationTargets: Record<string, string> = {
   '/pilates-performer': 'pilates_performer',
   '/red-seitai': 'red_seitai',
   '/classes': 'classes',
-  '/highligth': 'highlights',
+  '/highlight': 'highlights',
 };
 
 const sources = ['google', 'facebook', 'instagram', 'meta', 'tiktok', 'bing', 'whatsapp', 'google_business_profile'];

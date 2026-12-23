@@ -18,7 +18,7 @@ const schedules = [{
   const { getPublicMetadata } = await import('../src/seo/routes.mjs');
   const { homeIntro } = await import('../src/content/commercial-copy.mjs');
   const routes = ['/', '/membership', '/personal-training', '/clubs', '/classes', '/timetable',
-    '/pilates-performer', '/red-seitai', '/highligth', '/career', '/articles'];
+    '/pilates-performer', '/red-seitai', '/highlight', '/career', '/articles'];
   for (const path of routes.slice(0, 8)) {
     const response = await fetch(origin + path);
     assert.equal(response.status, 200);
@@ -71,7 +71,7 @@ const schedules = [{
           assert.equal(await page.getByRole('button', { name: 'Selasa' }).getAttribute('aria-pressed'), 'true');
           await page.getByText('Belum ada kelas pada rentang waktu ini.', { exact: true }).first().waitFor();
         }
-        if (['/classes', '/timetable', '/highligth'].includes(path)) {
+        if (['/classes', '/timetable', '/highlight'].includes(path)) {
           assert.equal(await page.locator('main').getByText(/corporate deal|check out now|claim free trial/i).count(), 0);
         }
         if (process.env.COPY_SCREENSHOTS) {

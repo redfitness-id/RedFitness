@@ -76,7 +76,7 @@ test('article bylines and profile schema share the verified Organization identit
 test('permanent redirects and analytics IDs use the article catalog independently of editorial titles and rubrics', () => {
   const redirects = articleRedirects();
   const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
-  assert.deepEqual(vercel.redirects, redirects);
+  assert.deepEqual(vercel.redirects.filter(rule => rule.source.startsWith('/articles/')), redirects);
   assert.equal(new Set(redirects.map(redirect => redirect.source)).size, redirects.length);
   for (const { source, destination, permanent } of redirects) {
     assert.equal(permanent, true);

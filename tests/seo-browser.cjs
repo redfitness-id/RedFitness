@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const base = new URL(process.env.SEO_PREVIEW_URL || 'http://127.0.0.1:4198').origin;
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
 const withFix01 = process.env.SEO_WITH_FIX01 === '1';
-const commercial = ['/', '/membership', '/personal-training', '/clubs', '/classes', '/timetable', '/pilates-performer', '/red-seitai', '/highligth', '/career'];
+const commercial = ['/', '/membership', '/personal-training', '/clubs', '/classes', '/timetable', '/pilates-performer', '/red-seitai', '/highlight', '/career'];
 const campaign = '?utm_source=fixture&gclid=fixture';
 (async () => {
   const { getPublicMetadata } = await import('../src/seo/routes.mjs');
@@ -41,9 +41,22 @@ const campaign = '?utm_source=fixture&gclid=fixture';
       prerenderedSchemas.set(path, schema);
     }
     if (path === '/') {
-      for (const link of ['/articles', '/highligth', '/career']) assert.ok(html.includes(`href="${link}"`), link);
+      for (const link of ['/articles', '/highlight', '/career']) assert.ok(html.includes(`href="${link}"`), link);
     }
   }
+  const highlightsQuery = '?utm_source=google&utm_medium=cpc&utm_campaign=community%20event&gclid=fixture&tag=a&tag=b';
+  const legacyHighlights = await fetch(base + '/highligth' + highlightsQuery, { redirect: 'manual' });
+  assert.equal(legacyHighlights.status, 308);
+  assert.equal(legacyHighlights.headers.get('location'), '/highlight' + highlightsQuery);
+  assert.doesNotMatch(await legacyHighlights.text(), /rel="canonical"/);
+  const highlightsResponse = await fetch(base + '/highligth' + highlightsQuery);
+  assert.equal(highlightsResponse.status, 200);
+  const highlightsHtml = await highlightsResponse.text();
+  assert.match(highlightsHtml, /<main><h1>Our Highlights\.<\/h1>/);
+  assert.match(highlightsHtml, /<h2>Check Out Our Highlights\.<\/h2>/);
+  assert.match(highlightsHtml, /<ul><li>[^<]+<\/li><li>[^<]+<\/li><li>[^<]+<\/li><\/ul>/);
+  assert.match(highlightsHtml, /rel="canonical" href="https:\/\/www\.redfitness\.co\.id\/highlight"/);
+  assert.doesNotMatch(highlightsHtml, /noindex|href="\/highligth"/);
   for (const path of ['/rf-admin/login', '/random-seo01-unlisted']) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200, path);
@@ -52,7 +65,10 @@ const campaign = '?utm_source=fixture&gclid=fixture';
   const sitemap = await fetch(`${base}/sitemap.xml`);
   assert.equal(sitemap.status, 200);
   assert.match(sitemap.headers.get('content-type'), /xml/);
-  assert.match(await sitemap.text(), /<urlset /);
+  const sitemapXml = await sitemap.text();
+  assert.match(sitemapXml, /<urlset /);
+  assert.equal(sitemapXml.split('<loc>https://www.redfitness.co.id/highlight</loc>').length - 1, 1);
+  assert.doesNotMatch(sitemapXml, /\/highligth<\/loc>/);
   const robots = await fetch(`${base}/robots.txt`);
   assert.equal(robots.status, 200);
   assert.match(robots.headers.get('content-type'), /text\/plain/);
@@ -114,6 +130,27 @@ const campaign = '?utm_source=fixture&gclid=fixture';
         else if (prerenderedSchemas.has(path)) assert.deepEqual(JSON.parse(h.schema), prerenderedSchemas.get(path), path);
         else assert.equal(h.schema,undefined,path);
       }
+      await open('/');
+      const footerHighlights = page.locator('footer').getByRole('link', { name: 'Kegiatan', exact: true });
+      await footerHighlights.waitFor();
+      assert.equal(await footerHighlights.getAttribute('href'), '/highlight');
+      const highlightsLink = width === 1440
+        ? page.locator('header nav').getByRole('link', { name: 'Kegiatan', exact: true })
+        : footerHighlights;
+      assert.equal(await highlightsLink.getAttribute('href'), '/highlight');
+      await highlightsLink.click();
+      await page.waitForURL(base + '/highlight');
+      const highlightsHeading = page.getByRole('heading', { level: 1, name: 'Our Highlights.', exact: true });
+      await highlightsHeading.waitFor();
+      await page.evaluate(legacy => {
+        window.history.pushState(null, '', legacy);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      }, '/highligth' + highlightsQuery + '#activities');
+      await page.waitForURL(base + '/highlight' + highlightsQuery + '#activities');
+      await highlightsHeading.waitFor();
+      assert.equal((await head()).canonical, 'https://www.redfitness.co.id/highlight');
+      assert.equal(await page.locator('a[href^="/highligth"]').count(), 0);
+
       await open('/clubs/?utm_source=fixture&gclid=fixture#visit');
       await page.locator('link[rel=canonical]').waitFor({ state:'attached' });
       assert.equal((await head()).canonical,'https://www.redfitness.co.id/clubs');

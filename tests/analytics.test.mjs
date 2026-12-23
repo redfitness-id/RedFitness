@@ -44,6 +44,21 @@ test('automatic events deduplicate SPA page views', () => {
   assert.equal(events.at(-1).service_id, 'pilates_performer');
 });
 
+test('Highlights keeps its navigation and page event identifiers at the canonical URL', () => {
+  const { analytics, events } = fixture();
+  analytics.visit('/', '');
+  analytics.navigationClick('/highlight', 'desktop_nav');
+  analytics.visit('/highligth', '');
+  analytics.visit('/highlight', '?utm_source=google&utm_medium=cpc&gclid=fixture');
+  assert.deepEqual(events.map(event => event.event), ['page_view', 'cta_click', 'page_view']);
+  assert.equal(events[1].cta_id, 'nav_highlights');
+  assert.deepEqual(
+    [events[2].page_path, events[2].page_name, events[2].page_location,
+      events[2].campaign_source, events[2].campaign_medium],
+    ['/highlight', 'highlights', ANALYTICS_ORIGIN + '/highlight', 'google', 'cpc'],
+  );
+});
+
 test('campaign signals are fixed classifications without raw campaign or click values', () => {
   assert.deepEqual(readCampaign('?utm_source=Google&utm_medium=CPC&gclid=raw-click'),
     {campaign_tagged:'yes',campaign_source:'google',campaign_medium:'cpc'});

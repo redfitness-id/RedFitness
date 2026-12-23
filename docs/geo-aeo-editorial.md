@@ -27,7 +27,7 @@ The live author profile had ProfilePage markup. All eight legacy article redirec
 ## Search Console follow-up
 
 1. Open the verified property in URL Inspection. Inspect each of the five exact canonical URLs. Record last crawl, Google-selected canonical and crawl/indexing status from the indexed report.
-2. Use **Test live URL** and inspect returned HTML, rendered screenshot and resources. Confirm the expected content and canonical. For `/highligth`, use the current sitemap spelling.
+2. Use **Test live URL** and inspect returned HTML, rendered screenshot and resources. Confirm the expected content and canonical. Inspect Highlights at `/highlight` once the redirect from `/highligth` is live.
 3. Confirm the correct sitemap is listed under discovery. After deploying a material improvement, request indexing once for the changed canonical URL where appropriate.
 4. Compare the Page Indexing report and Search Performance over time. Investigate crawl or canonical discrepancies using URL Inspection before changing URLs or markup. Use Bing Webmaster Tools for Bing-specific diagnostics.
 

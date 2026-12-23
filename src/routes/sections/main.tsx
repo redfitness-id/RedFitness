@@ -28,7 +28,7 @@ const AuthorPage = lazy(() => import('src/pages/author'));
 const ArticlePage = lazy(() => import('src/pages/article'));
 const ClubsPage = lazy(() => import('src/pages/clubs'));
 const ClubPage = lazy(() => import('src/pages/club'));
-const HighligthPage = lazy(() => import('src/pages/hightligth'));
+const HighlightsPage = lazy(() => import('src/pages/highlight'));
 const ComingSoonPage = lazy(() => import('src/pages/coming-soon'));
 const MaintenancePage = lazy(() => import('src/pages/maintenance'));
 const PilatesPerformerPage = lazy(() => import('src/pages/pilates-performer'));
@@ -55,6 +55,11 @@ function LegacyPublicRedirect({ pathname }: { pathname: string }) {
   return <Navigate to={{ pathname, search: getCampaignSearch(search) }} replace />;
 }
 
+function LegacyHighlightsRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: paths.highlight, search, hash }} replace />;
+}
+
 export const mainRoutes = [
   {
     element: (
@@ -68,7 +73,7 @@ export const mainRoutes = [
       { path: 'membership', element: <AboutPage /> },
       { path: 'classes', element: <ClasessPage /> },
       { path: 'personal-training', element: <ContactPage /> },
-      { path: 'highligth', element: <HighligthPage /> },
+      { path: paths.highlight, element: <HighlightsPage /> },
       { path: 'career', element: <CareerPage /> },
       { path: 'timetable', element: <TimetablePage /> },
       { path: 'articles', element: <ArticlesPage /> },
@@ -84,6 +89,7 @@ export const mainRoutes = [
     path,
     element: <LegacyPublicRedirect pathname={paths.about} />,
   })),
+  { path: '/highligth', element: <LegacyHighlightsRedirect /> },
   { path: paths.login, element: <LegacyPublicRedirect pathname="/" /> },
   {
     element: (
