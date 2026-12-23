@@ -26,12 +26,12 @@ ga4_event,export_id,"Reference to one export-log row defining property, dates, a
 ga4_event,channel_group,"Session default channel group, same filter as landing report"
 ga4_event,landing_path,Session landing path when available
 ga4_event,event_path,App page_path on the event when available
-ga4_event,event_name,whatsapp_click or free_trial_submit_success
+ga4_event,event_name,whatsapp_click or generate_lead; for acknowledged trial reporting use generate_lead with the approved trial form_id
 ga4_event,event_count,Number of matching events; not distinct people or qualified leads
 ga4_event,club_key,Verified club code or unknown; may be mapped from verified club UUID
 ga4_event,service_id,"membership, personal_training, pilates_performer, or unknown"
-ga4_event,cta_location,Existing GA4 event field when available
-ga4_event,form_id,"inline_free_trial or sticky_free_trial, where applicable"
+ga4_event,cta_location,Canonical CTA event location when available
+ga4_event,form_id,"inline_free_trial or sticky_free_trial on mapped trial events, where available"
 sales_qualified,export_id,"Reference to one export-log row defining property, dates, and export coverage"
 sales_qualified,qualified_count,Deduplicated records qualified in the period under Sales rubric
 sales_qualified,qualification_version,Agreed qualification rubric version

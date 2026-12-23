@@ -4,10 +4,13 @@ const { chromium } = require('playwright');
   const fixture = new URL(process.env.MKT_TEST_URL || 'http://127.0.0.1:4293');
   assert.ok(['127.0.0.1', 'localhost'].includes(fixture.hostname));
   const { articles, articlePath } = await import('../src/content/articles/index.mjs');
+  const { clubPages } = await import('../src/content/club-pages.mjs');
+  const bogor = clubPages.find(club => club.slug === 'bogor');
   const { authors } = await import('../src/content/articles/authors.mjs');
   const dynamic = { ...articles[0], articleId: 'a9999', keywordSlug: 'runtime-fixture', title: 'Runtime fixture' };
   const catalog = { articles: [...articles, dynamic], authors };
   const browser = await chromium.launch({ executablePath: process.env.MKT_CHROMIUM_PATH });
+  let closing = false;
   try {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: Number(process.env.MKT_VIEWPORT_WIDTH || 1440), height: 900 } });
     const origin = 'https://www.redfitness.co.id';
@@ -23,8 +26,14 @@ const { chromium } = require('playwright');
       const u = new URL(route.request().url());
       if (u.origin === origin && route.request().method() === 'GET') {
         if (u.pathname === '/api/editorial' && u.searchParams.get('path') === 'catalog') return route.fulfill({json:catalog});
-        const response = await route.fetch({url:fixture.origin + u.pathname + u.search, maxRedirects: 0});
-        return route.fulfill({response});
+        try {
+          const response = await route.fetch({url:fixture.origin + u.pathname + u.search, maxRedirects: 0});
+          return await route.fulfill({response});
+        } catch (error) {
+          // Requests still in flight when the fixture closes are cancelled by Chromium.
+          if (!closing) throw error;
+        }
+        return;
       }
       if (u.origin === 'https://www.googletagmanager.com' && u.pathname === '/gtm.js') {
         loaders.push(u.searchParams.get('id'));
@@ -35,8 +44,10 @@ const { chromium } = require('playwright');
         if (route.request().method() === 'OPTIONS') return route.fulfill({headers,status:204});
         if (u.pathname === '/functions/v1/send-registration-email') {
           attempts++;
+          assert.equal(route.request().postDataJSON().club_id, bogor.id);
           return route.fulfill({headers,json:{success:true}});
         }
+        if (u.pathname.endsWith('/clubs')) return route.fulfill({ headers, json: [bogor] });
         return route.fulfill({headers,json:route.request().headers().accept?.includes('vnd.pgrst.object')?null:[]});
       }
       return route.abort();
@@ -62,6 +73,8 @@ const { chromium } = require('playwright');
     await page.getByRole('alert').filter({ hasText: 'Masukkan alamat email yang valid.' }).waitFor();
     assert.equal(attempts,0);
     await trialEmail.fill('trial@example.invalid');
+    await page.locator('main').locator('[aria-haspopup=listbox]').click();
+    await page.getByRole('option', { name: bogor.name, exact: true }).click();
     await trialSubmit.click();
     await page.waitForFunction(()=>window.dataLayer.some(e=>e.event==='free_trial_submit_success'));
     assert.equal(attempts,1);
@@ -84,7 +97,14 @@ const { chromium } = require('playwright');
     assert.deepEqual([club,service,page_path],['Citra 8 JKT','Pilates Performer','/clubs']);
     const {club_key,service_id,campaign_source,campaign_medium}=clicks[0];
     assert.deepEqual([club_key,service_id,campaign_source,campaign_medium],['citra_8_jkt','pilates_performer','google','cpc']);
-    assert.equal(events.filter(e=>e.event==='free_trial_submit_success').length,1);
+    const trialSuccess = events.filter(e => e.event === 'free_trial_submit_success');
+    assert.equal(trialSuccess.length, 1);
+    assert.deepEqual(
+      [trialSuccess[0].form_id, trialSuccess[0].cta_location, trialSuccess[0].club_key,
+        trialSuccess[0].service_id, trialSuccess[0].page_path, trialSuccess[0].campaign_source],
+      ['inline_free_trial', 'inline_free_trial', 'bogor', '', '/', 'google'],
+    );
+    assert.equal(clicks[0].cta_location, 'club_directory');
     assert.equal(events.filter(e=>e.event==='generate_lead').length,0);
     assert.doesNotMatch(JSON.stringify(events),/example\.invalid|Synthetic Tester|6281717717706|wa\.me|private-click/);
     await page.goto(origin + '/clubs/citra-8?service=personalTraining&utm_source=google&utm_medium=cpc');
@@ -94,9 +114,28 @@ const { chromium } = require('playwright');
     assert.equal(branchClicks.length,1);
     assert.deepEqual(
       [branchClicks[0].page_path, branchClicks[0].club_key, branchClicks[0].service_id,
-        branchClicks[0].campaign_source, branchClicks[0].campaign_medium],
-      ['/clubs/citra-8','citra_8_jkt','personal_training','google','cpc'],
+        branchClicks[0].cta_location, branchClicks[0].campaign_source, branchClicks[0].campaign_medium],
+      ['/clubs/citra-8','citra_8_jkt','personal_training','club_detail','google','cpc'],
     );
+    await page.getByRole('button', { name: 'AJUKAN FREE TRIAL', exact: true }).click();
+    const panel = page.getByRole('region', { name: 'Free Trial' });
+    await panel.getByLabel(/^Nama depan/).fill('Synthetic Sticky');
+    await panel.getByLabel(/^Email/).fill('sticky@example.invalid');
+    await panel.getByLabel(/^Nomor telepon/).fill('081234567890');
+    await panel.locator('[aria-haspopup=listbox]').click();
+    await page.getByRole('option', { name: bogor.name, exact: true }).click();
+    await panel.getByRole('button', { name: 'Kirim Pengajuan Free Trial', exact: true }).click();
+    await page.waitForFunction(() => window.dataLayer.some(e => e.event === 'free_trial_submit_success'));
+    const stickySuccess = (await items()).filter(e => e.event === 'free_trial_submit_success');
+    assert.equal(attempts, 2);
+    assert.equal(stickySuccess.length, 1);
+    assert.deepEqual(
+      [stickySuccess[0].form_id, stickySuccess[0].cta_location, stickySuccess[0].club_key,
+        stickySuccess[0].service_id, stickySuccess[0].page_path, stickySuccess[0].campaign_source],
+      ['sticky_free_trial', 'sticky_free_trial', 'bogor', '', '/clubs/citra-8', 'google'],
+    );
+    assert.doesNotMatch(JSON.stringify(stickySuccess), /Synthetic Sticky|example\.invalid|081234567890/);
+    assert.equal((await items()).some(e => e.event === 'generate_lead'), false);
     await page.goto(origin + '/articles');
     await page.getByRole('link',{name:dynamic.title,exact:true}).click();
     await page.waitForURL(origin + articlePath(dynamic));
@@ -107,6 +146,9 @@ const { chromium } = require('playwright');
       articlePath(dynamic));
     assert.deepEqual((await items()).filter(e=>e.event==='page_view').map(e=>e.page_path),[articlePath(dynamic)]);
     assert.deepEqual(loaders, Array(4).fill('GTM-KZL3DGV9'));
-    console.log('PASS enabled build: automatic commercial and runtime article events, legacy key removal, no consent UI, one GTM load per document, one Free Trial success and one WhatsApp click per action');
-  } finally { await browser.close(); }
+    console.log('PASS enabled build: automatic commercial and runtime article events, legacy key removal, no consent UI, one GTM load per document, inline and sticky Free Trial attribution and one WhatsApp click per action');
+  } finally {
+    closing = true;
+    await browser.close();
+  }
 })().catch(e=>{console.error(e);process.exitCode=1;});

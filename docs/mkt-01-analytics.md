@@ -1,58 +1,77 @@
-# MKT-01 measurement contract
+# RED FITNESS analytics event contract and GTM handoff
 
-## Production verification
+## Production baseline
 
-The last Production browser check loaded GTM `GTM-KZL3DGV9` and saw app events in the data layer, with no GA4 collection request. The published container response did not contain the literal destination `G-9F3YF39QDN` or the trial success trigger name. Verify the current workspace and published version during the handoff below. A passing app test establishes data-layer delivery only.
+The supplied Production check observed GTM `GTM-KZL3DGV9`, GA4 measurement ID `G-9F3YF39QDN`, and HTTP 204 responses to `page_view` requests. Published tags map `whatsapp_click` to `whatsapp_click` and `free_trial_submit_success` to `generate_lead`. The examined WhatsApp tag forwards `club`, `service`, and `page_path`, with canonical attribution parameters omitted. Trial success omitted `form_id`. HTTP 204 establishes receipt by the endpoint. Verify report availability and field values separately in the account.
 
-## Events
+## App events and field ownership
 
-| Event | Trigger | Specific fields |
-|---|---|---|
-| `page_view` | Initial public route, or transition to a different eligible normalized pathname. Query, fragment and trailing-slash changes alone do not count. A return to a route counts as a new view. The public Article Hub, published canonical articles and public author pages are included. Admin pages, unknown paths and unpublished articles emit nothing. | Page fields and optional service context. |
-| `service_view` | Eligible page view for membership, personal training, Pilates Performer or RED Seitai. | `service_id`. This is a separate event from page_view. |
-| `cta_click` | Activation of an approved mapping on the desktop/mobile service navigation or the existing homepage primary membership CTA. | `cta_id`, `cta_location`; `service_id` is CTA intent where applicable. |
-| `club_view` | Opening the public directory, or explicitly moving the homepage club carousel to another card. | `cta_location` is `club_directory` or `home_club_carousel`. Club UUID is present on a valid selected card. Directory has no specific club. |
-| `whatsapp_click` | Homepage club contact or service-specific club directory action with a valid HTTPS wa.me destination. | Directory sends `club_key`, `service_id`, display labels, and `cta_location=club_directory`. The homepage sends the available club UUID and `cta_location=home_whatsapp` with no inferred service. Measures outbound intent only. |
-| `form_start` | First tracked edit per inline or sticky trial form cycle. | `form_id`. No field/value data. |
-| `form_submit_attempt` | Existing client validation passes and a trial function invocation is about to start. | `form_id` and optional validated `club_id`. |
-| `free_trial_submit_success` | Existing function call resolves without a transport error and response contains boolean `success: true`. | Initiating page and campaign context. One event per acknowledged attempt. There is no `form_submit_success` alias or `generate_lead` mapping. |
-| `form_submit_error` | Invocation fails or lacks the explicit success acknowledgment. | Fixed `error_code` values `request_failed` and `unexpected_response`. The UI keeps the entered fields, shows an unconfirmed message, and disables repeat submission for that mounted form. An error does not establish whether a record exists. |
+Every event carries the canonical event page and fixed campaign classification. Empty strings clear optional fields between events. GTM should treat empty values as unavailable. The landing page is a GA4 session dimension. `page_path` is the page where the action occurred, with trial outcomes tied to the page at submission start.
 
-## Parameter dictionary
+| App event | Trigger | Applicable attribution |
+| --- | --- | --- |
+| `page_view` | Initial entry to a recognized public path, or a change to a different eligible normalized path. Query and hash changes alone do not emit a new view. | `service_id` on a service page, `club_key` on a branch page. |
+| `service_view` | Eligible page view on Membership, PT, Pilates Performer or RED Seitai. | `service_id` is the page's service. |
+| `cta_click` | Approved desktop/mobile navigation destination or the homepage membership CTA. | `cta_id`, `cta_location`, `service_id` for a known service destination, and initiating branch context when applicable. |
+| `club_view` | Open the directory or move the homepage carousel to another club. | `cta_location` is `club_directory` or `home_club_carousel`. The carousel carries a verified `club_key` when the card ID matches the public directory. The directory view has no selected branch. |
+| `whatsapp_click` | Activate a valid homepage WhatsApp URL or an eligible service-specific inquiry on the directory or a branch page. | `cta_location` is `home_whatsapp`, `club_directory` or `club_detail`. The homepage can carry a verified `club_key` and leaves service empty. Service inquiry carries `club_key`, `service_id`, and existing business labels `club` and `service`. An outbound click measures inquiry intent. |
+| `form_start` | First tracked edit in an inline or sticky trial form cycle. | `form_id` and `cta_location` are `inline_free_trial` or `sticky_free_trial`. The service comes from the current page, when applicable. The branch is determined at submission. |
+| `form_submit_attempt` | Client validation passes and the trial function is called. | Form ID, CTA location, recognized selected `club_key`, initiating page service and campaign. |
+| `free_trial_submit_success` | The invocation has no error and returns boolean `success: true`. | Same attribution captured at the attempt, even if the visitor navigates before completion. One app success per acknowledged attempt. |
+| `form_submit_error` | The invocation fails or returns without the required acknowledgment. | Same attempt attribution and `error_code` of `request_failed` or `unexpected_response`. |
 
-- `page_path`, `page_name`, `page_location`: approved route, fixed route name and canonical origin plus that route. Article and author paths are accepted only if they resolve against the published catalog. Never use the raw browser URL, raw referrer or an unrecognized path. `page_referrer` is deliberately empty.
-- `service_id`: fixed service identifier from the route or approved CTA. `club_id`: validated UUID of a club selected or supplied by existing public club data. `club_key` is a fixed directory club code. The directory includes the configured club and service display labels. No customer identifiers or user-entered values are sent.
-- `cta_id`, `cta_location`, `form_id`, `error_code`: fixed code values only. Non-applicable keys are cleared to empty strings to prevent stale GTM data-layer values.
-- `campaign_tagged`: yes/no presence of supported campaign keys. `campaign_source` and `campaign_medium`: normalized values from the fixed allowlists in events.ts. Raw UTM content, click IDs, and referrers are excluded. The most recent eligible classification persists through internal navigation and reloads in the same tab. This is aggregate context, with no reliable campaign-level or paid-click matching.
-- Form outcomes use the initiating route. Repeated completion calls emit no duplicate confirmation. No names, emails, phone numbers, WhatsApp destination or message, error strings, or raw query strings enter the app event payload.
+- `page_location` uses the canonical origin and path. `page_path` and `page_name` describe recognized public routes only. `page_referrer` is deliberately empty in the app contract.
+- `club_key` comes from a verified public branch record or the eligible inquiry reference data. An unset or unmapped trial selection leaves it empty, including on a branch page. `club_id` remains available in the app data layer as a validated club UUID for existing consumers. This GA4 mapping uses the branch key.
+- The service on a trial event describes the initiating service page. A generic trial on the homepage or a branch page has no inferred service selection. The WhatsApp inquiry uses the actual selected service.
+- `campaign_tagged` records whether a supported campaign key was present. `campaign_source` and `campaign_medium` allow only known classifications. The most recent eligible classification survives same-tab navigation and reloads. Use GA4 session acquisition dimensions for organic reporting.
 
-## GTM handoff for Marketing
+## GTM workspace instructions
 
-Apply and validate these settings in the existing `GTM-KZL3DGV9` workspace before releasing the app and container together.
+Make these changes in the existing container in a reviewed workspace. Retain its approved consent setup and existing Google tag destination. Use Preview and the live-property checks below before publishing.
 
-1. Point the single **Google tag** to `G-9F3YF39QDN`. Set `send_page_view` to `false`. Initialize it only for the public analytics flow, for example as the setup tag on the app `page_view` event tag with the Google tag set to fire once per page.
-2. For the Google tag and approved **Google Analytics: GA4 Event** tags, open **Advanced Settings → Consent Settings → Additional Consent Checks**. Replace a requirement for `analytics_storage` with **No additional consent required** when it is the only additional check. Preserve built-in checks. Remove trigger conditions or exceptions that wait on the old consent choice, and retire any GA4-only initializer that overrides `analytics_storage` to denied. The app queues `analytics_storage: granted` and keeps `ad_storage`, `ad_user_data` and `ad_personalization` denied. Leave advertising tags and consent rules alone.
-3. Trigger GA4 events only on the matching app Custom Events in the table, once per event. Keep the existing names, including `free_trial_submit_success`. In the GA4 web stream, disable Enhanced Measurement for this flow so automatic page views, history changes, form events and outbound link collection do not duplicate or bypass these tags. Remove any separate GTM All Pages or History Change page-view tags.
-4. Use Data Layer Variables for `page_location` and `page_referrer` on the Google tag and GA4 event tags. Use only approved data-layer fields from the table. Remove built-in Page URL, Referrer, Click URL, form field and raw campaign mappings. Keep advertising features, Google signals and ads personalization off for this measurement setup.
-5. In Tag Assistant and GA4 DebugView, check a first visit, one SPA transition, a published article, a club WhatsApp action and an approved Free Trial test. Require one `page_view` per document/path transition, one matching action event and delivery to `G-9F3YF39QDN`. Inspect the actual collection payload to verify canonical paths without query strings, no PII or WhatsApp content, and denied advertising storage. Keep Preview and other hosts inert. Publish only the verified GA4 changes.
+1. In **Variables → User-Defined Variables**, create or reuse a **Data Layer Variable**, **Data Layer Version 2**, for each name below. Set the **Data Layer Variable Name** exactly as shown. Use the suggested variable naming convention `DLV - <key>`. Leave default values unset.
+2. Edit the single **Google tag** for `G-9F3YF39QDN`. Set configuration parameter `send_page_view` to `false`. Use the existing single initialization path in the public flow. Use `{{DLV - page_location}}` and `{{DLV - page_referrer}}` for page URL fields where the tag is configured to read them. Preserve the approved consent and advertising storage settings.
+3. In **Triggers**, use a **Custom Event** with the exact app event name in the first column below and regex matching off. Create missing triggers only if the corresponding event tag will be enabled. In **Tags**, update the existing GA4 Event tag for each event. Use the Google tag above or Measurement ID `G-9F3YF39QDN`, the exact GA4 Event Name below, and one matching custom-event trigger. Use the tag firing option **Once per event**. Reuse one Google tag and one GA event tag for each enabled trigger.
+4. In **Event Parameters**, use the key as the parameter name and its matching DLV as the value. The common set for the table is `page_path`, `page_name`, `page_location`, `page_referrer`, `campaign_tagged`, `campaign_source`, and `campaign_medium`. Add the listed event-specific fields. Example mapping for WhatsApp would set parameter name `club_key` to `{{DLV - club_key}}`.
+5. Preserve the existing legacy WhatsApp parameters `club` and `service`. These are configured business labels. Forward the canonical identifiers as the reporting dimensions. Review any legacy shared Event Settings Variable so it cannot reintroduce raw URLs, form input, contact data or unapproved params.
 
-## Trial outcome limits
+| Custom Event trigger and app event | GA4 Event Name | Additional Event Parameters beyond common |
+| --- | --- | --- |
+| `page_view` | `page_view` | `club_key`, `service_id` |
+| `service_view` | `service_view` | `service_id` |
+| `cta_click` | `cta_click` | `club_key`, `service_id`, `cta_location`, `cta_id` |
+| `club_view` | `club_view` | `club_key`, `cta_location` |
+| `whatsapp_click` | `whatsapp_click` | `club_key`, `service_id`, `cta_location`, legacy `club` and `service` |
+| `form_start` | `form_start` | `form_id`, `service_id`, `cta_location` |
+| `form_submit_attempt` | `form_submit_attempt` | `form_id`, `club_key`, `service_id`, `cta_location` |
+| `free_trial_submit_success` | `generate_lead` | `form_id`, `club_key`, `service_id`, `cta_location` |
+| `form_submit_error` | `form_submit_error` | `form_id`, `club_key`, `service_id`, `cta_location`, `error_code` |
 
-| Observed result | UI and analytics |
-|---|---|
-| No invocation error and boolean success true | Confirmation, form reset, and `free_trial_submit_success`. |
-| Missing or false acknowledgment without an invocation error | Unconfirmed alert, values preserved, submit locked for this mounted form, and form_submit_error with unexpected_response. |
-| Network exception or function invocation error, including possible persistence before email failure | Unconfirmed alert, values preserved, submit locked for this mounted form, and form_submit_error with request_failed. No assertion about persistence. |
+**Duplicate prevention.** Keep one GTM tag mapping `free_trial_submit_success` to GA4 `generate_lead`. Review GA4 **Admin → Data display → Events** for created or modified events that would produce a second `generate_lead` from the same submission. Use the explicit acknowledgment trigger only for this trial mapping. Exclude form attempts, generic form submissions, WhatsApp actions, and third-party click triggers. In the existing Web data stream, review Enhanced Measurement **Page views → Page changes based on browser history events**, **Form interactions**, and **Outbound clicks** for duplicates or unapproved parallel collection. Disable redundant collection for this app flow with the account owner. Audit any All Pages or History Change GA4 page-view tags as well. The Google tag's automatic page view remains disabled so the app's `page_view` is the single source.
 
-The lock prevents repeat submission in that form instance. Browser reloads, other form instances and devices are outside its scope. Durable duplicate protection and a persisted-lead acknowledgment belong to a later backend workstream.
+**Data minimization.** Avoid built-in Page URL, Referrer, Click URL, raw UTM or click ID variables, user-provided data variables, form values, customer names, phone numbers, email addresses, WhatsApp URLs or message text, and exception strings. No registration payload belongs in a GTM data-layer event or GA4 tag. Use the canonical app URL and normalized allowlist fields above. Review the actual network payload because account-side tag settings can add fields independently of app code. Keep other hosts inert.
 
-## Later attribution design
+## GA4 custom definitions
 
-- **Engagement now** uses fixed aggregate campaign classifications. Current events cannot resolve campaign names, paid-click attribution or lead quality.
-- **Campaign and paid attribution later** needs an approved first-party campaign taxonomy, retention and access rules, and a clean boundary for mapping incoming campaign data to approved campaign keys. Review paid-click handling and vendor terms before designing any import. This PR forwards no raw UTM or click ID values.
-- **Persisted leads later** require a server acknowledgment that is independent of email, a stable opaque reference, and deduplication. Browser success and WhatsApp opens remain separate from durable leads.
-- **Qualified leads and sales later** require an approved club or CRM disposition workflow and restricted joining to first-party lead references. Review attribution and privacy before sending any eligible outcome to an ad platform.
+In property **Admin → Data display → Custom definitions → Create custom dimension**, set **Scope** to **Event**, pick the display name below and enter the exact case-sensitive **Event parameter**. Reuse an equivalent existing event-scoped definition. Use GA4's built-in Landing page (sessions) and Page path (derived from `page_location`) dimensions for page reports. Register the explicit app `page_path` only if the team needs it as a separate event-level dimension and the property allows it.
 
-## Local QA
+| Dimension name | Event parameter | Use |
+| --- | --- | --- |
+| RED FITNESS branch | `club_key` | Branch-resolved page and action reporting |
+| RED FITNESS service | `service_id` | Page service or selected CTA service according to event type |
+| RED FITNESS CTA location | `cta_location` | Navigation, carousel, directory, branch detail, or form placement |
+| RED FITNESS trial form | `form_id` | Inline versus sticky trial |
+| RED FITNESS app page path (optional) | `page_path` | Explicit canonical event-page parameter |
+| RED FITNESS CTA ID (optional) | `cta_id` | Fixed CTA identifier |
+| RED FITNESS form error (optional) | `error_code` | Fixed acknowledgment or transport category |
 
-Run `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/analytics.test.mjs` on Node 24. Build or serve with `VITE_SUPABASE_URL=https://fixture.invalid` and a dummy publishable key. Browser harness requires Playwright in the QA environment. Use `MKT_MOCK_TRANSPORT=1` against Vite dev to record events in memory, and leave it unset against production-build preview to verify the real loader remains off on loopback. Set `MKT_TEST_URL` and optionally `MKT_CHROMIUM_PATH`. The harness intercepts synthetic Supabase requests and blocks external destinations.
+Definitions apply to future collection and can take time to appear in reports. Validate with DebugView first and record the activation date in the reporting export log. Where the business uses a trial key event, mark the existing `generate_lead` event as the key event and choose **Once per event** for acknowledged attempts. Segment trial success by `form_id` where the property receives other `generate_lead` events. Keep `whatsapp_click` as inquiry intent and keep Sales qualification separate.
+
+## Account-side release acceptance
+
+- In Tag Assistant and GA4 DebugView, confirm the published tag ID, one app and GA4 page view per eligible document/path transition, and zero extra views for query/fragment changes. Check an approved service navigation CTA and a canonical published article.
+- Verify a branch-detail and a directory WhatsApp action with the approved test protocol. Inspect one `whatsapp_click` per action and compare branch key, service ID, CTA location, canonical page path and legacy labels. There should be zero `generate_lead` tags for those clicks.
+- Verify acknowledged inline and sticky submissions using an approved isolated test destination. Expect one `generate_lead` for each app success with the matching form ID, CTA location, selected branch when known, and initiating page and campaign. An unconfirmed or failed request must yield zero `generate_lead` events. Keep tests mocked until Commercial explicitly approves an account-side test method.
+- Inspect outgoing GA4 requests for the destination ID and approved parameters. Confirm no customer data, raw URL query, contact details, WhatsApp message or advertising storage slips into collection. Distinguish transport receipt, dimension availability, and independently recorded lead outcomes.
+
+An acknowledgment confirms the response seen by the browser. Unconfirmed outcomes can occur after persistence, and an acknowledged retry from another document or device is outside per-attempt browser deduplication. See the [Phase 5D measurement guide](phase-5d/measurement.md) for reporting rules.

@@ -125,7 +125,10 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
     assert.equal(result.find((e) => e.event === 'whatsapp_click').club_id, clubId);
     assert.deepEqual(result.filter((e) => e.event === 'form_start').map((e) => e.form_id), ['inline_free_trial', 'sticky_free_trial']);
     assert.equal(result.filter((e) => e.event === 'form_submit_attempt').length, 2);
-    assert.equal(result.find((e) => e.event === 'form_submit_error').error_code, 'unexpected_response');
+    const unconfirmed = result.find(e => e.event === 'form_submit_error');
+    assert.deepEqual([unconfirmed.error_code, unconfirmed.form_id, unconfirmed.cta_location],
+      ['unexpected_response', 'sticky_free_trial', 'sticky_free_trial']);
+    assert.equal(result.filter(e => e.event === 'free_trial_submit_success').length, 1);
     assert.equal(result[0].campaign_source, 'google');
     assert.doesNotMatch(JSON.stringify(result), /example\.invalid|private-fixture|Firstname|Synthetic Sticky|wa\.me|generate_lead/);
     for (const outcome of ['transport_failure', 'persisted_then_error']) {
@@ -161,7 +164,11 @@ const fixtureClub = { id: clubId, name: 'Synthetic Club', city: 'Fixture', whats
     await waitForEvent('service_view');
     await releaseResponse();
     await waitForEvent('free_trial_submit_success');
-    assert.equal((await events()).find(e => e.event === 'free_trial_submit_success').page_path, '/');
+    const acknowledged = (await events()).find(e => e.event === 'free_trial_submit_success');
+    assert.deepEqual(
+      [acknowledged.page_path, acknowledged.form_id, acknowledged.cta_location, acknowledged.service_id],
+      ['/', 'inline_free_trial', 'inline_free_trial', ''],
+    );
     assert.deepEqual(external, []);
     console.log('PASS mocked browser: trial success, missing acknowledgment, transport error, possible persistence before mail error, and initiating-route attribution for in-flight completion');
   } finally {

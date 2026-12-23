@@ -4,6 +4,8 @@ import {
   ANALYTICS_ORIGIN, approvedContainer, createAnalytics, isWhatsAppUrl, readCampaign,
 } from '../src/analytics/events.ts';
 
+const { clubPages } = await import('../src/content/club-pages.mjs');
+const bogor = clubPages.find(item => item.slug === 'bogor');
 const club = '12345678-1234-4567-9abc-123456789abc';
 
 function fixture() {
@@ -94,21 +96,29 @@ test('captures known CTA and club context and only validated wa.me destinations'
 
 test('form completion is once per attempt, tied to its initiating route', () => {
   const { analytics, events } = fixture();
-  analytics.visit('/', '');
+  analytics.visit('/membership', '?utm_source=google&utm_medium=organic&email=sensitive');
   analytics.formStart('inline_free_trial');
-  const complete = analytics.beginFormSubmit('inline_free_trial', club);
-  analytics.visit('/membership','');
+  const complete = analytics.beginFormSubmit('inline_free_trial', bogor.id);
+  analytics.visit('/pilates-performer', '?utm_source=instagram&utm_medium=organic_social');
+  complete('success');
   complete('success');
   complete('request_failed');
-  assert.equal(events.at(-1).event, 'free_trial_submit_success');
-  assert.equal(events.at(-1).page_path, '/');
-  assert.equal(events.at(-1).club_id, '');
+  const success = events.at(-1);
+  const attempt = events.find(event => event.event === 'form_submit_attempt');
+  assert.deepEqual(success, { ...attempt, event: 'free_trial_submit_success' });
+  assert.deepEqual([success.page_path, success.club_id, success.club_key, success.service_id,
+    success.cta_location, success.form_id, success.campaign_source, success.campaign_medium],
+  ['/membership', bogor.id, 'bogor', 'membership', 'inline_free_trial', 'inline_free_trial', 'google', 'organic']);
+
+  analytics.visit('/clubs/citra-8', '');
   analytics.beginFormSubmit('sticky_free_trial', 'fixture@example.invalid')('unexpected_response');
-  assert.equal(events.at(-1).event,'form_submit_error');
-  assert.equal(events.at(-1).error_code,'unexpected_response');
-  assert.equal(events.at(-1).club_id,'');
-  assert.equal(events.filter((e)=>e.event === 'free_trial_submit_success').length, 1);
-  assert.equal(events.some((e)=>e.event === 'generate_lead'),false);
+  const error = events.at(-1);
+  assert.deepEqual([error.event, error.error_code, error.club_id, error.club_key, error.service_id,
+    error.cta_location, error.form_id, error.page_path],
+  ['form_submit_error', 'unexpected_response', '', '', '', 'sticky_free_trial', 'sticky_free_trial', '/clubs/citra-8']);
+  assert.equal(events.filter(event => event.event === 'free_trial_submit_success').length, 1);
+  assert.equal(events.some(event => event.event === 'generate_lead'), false);
+  assert.doesNotMatch(JSON.stringify(events), /sensitive|example\.invalid/);
 });
 
 test('trial acknowledgment and errors classify the observable contract', async () => {
@@ -145,11 +155,13 @@ test('one club inquiry click emits the selected club and service without link co
   const { analytics, events } = fixture();
   const destination = 'https://wa.me/6287700000000?text=private-message';
   analytics.visit('/clubs', '?email=person@example.invalid');
-  analytics.clubInquiryClick(destination, 'Citra 8 JKT', 'citra_8_jkt', 'Pilates Performer', 'pilates_performer');
+  analytics.clubInquiryClick(destination, 'citra_8_jkt', 'pilates');
+  analytics.clubInquiryClick(destination, 'bogor', 'pilates');
   const clicks = events.filter(item => item.event === 'whatsapp_click');
   assert.equal(clicks.length, 1);
   const { club: name, service, page_path: path } = clicks[0];
   assert.equal(clicks[0].club_key, 'citra_8_jkt');
+  assert.equal(clicks[0].cta_location, 'club_directory');
   assert.equal(clicks[0].service_id, 'pilates_performer');
   assert.deepEqual([name, service, path], ['Citra 8 JKT', 'Pilates Performer', '/clubs']);
   assert.doesNotMatch(JSON.stringify(clicks), /6287700000000|private-message|example\.invalid/);
@@ -169,11 +181,28 @@ test('campaign classification survives a reload and excludes raw input', () => {
   assert.doesNotMatch([...values.values()][0], /private-click/);
   const reloaded = client();
   reloaded.visit('/clubs', '');
-  for (const [label, id] of [['Membership', 'membership'], ['Personal Training', 'personal_training']]) {
-    reloaded.clubInquiryClick('https://wa.me/6287700000000', 'Bogor', 'bogor', label, id);
+  for (const [service, id] of [['membership', 'membership'], ['personalTraining', 'personal_training']]) {
+    reloaded.clubInquiryClick('https://wa.me/6287700000000', 'bogor', service);
     assert.deepEqual(
       [events.at(-1).club_key, events.at(-1).service_id, events.at(-1).campaign_source, events.at(-1).campaign_medium],
       ['bogor', id, 'google', 'cpc'],
     );
   }
+});
+
+test('home club interactions and branch views use the same verified branch key', () => {
+  const { analytics, events } = fixture();
+  const destination = 'https://wa.me/6287700000000';
+  analytics.visit('/', '');
+  analytics.clubCardView(bogor.id);
+  analytics.whatsappClick(destination, bogor.id);
+  analytics.visit('/clubs/bogor', '?service=personalTraining');
+  analytics.clubInquiryClick(destination, 'citra_8_jkt', 'membership');
+  analytics.clubInquiryClick(destination, 'bogor', 'personalTraining');
+  assert.deepEqual(events.slice(1).map(event => [event.event, event.club_key, event.service_id, event.cta_location]), [
+    ['club_view', 'bogor', '', 'home_club_carousel'],
+    ['whatsapp_click', 'bogor', '', 'home_whatsapp'],
+    ['page_view', 'bogor', '', ''],
+    ['whatsapp_click', 'bogor', 'personal_training', 'club_detail'],
+  ]);
 });

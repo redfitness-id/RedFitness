@@ -1,3 +1,7 @@
+// @ts-expect-error TS5097 -- The Node fixture requires the explicit TypeScript extension.
+import { eligibleClubs, inquiryServiceIds, services as inquiryServices } from '../sections/clubs/whatsapp-routing.ts';
+import type { Service } from '../sections/clubs/whatsapp-routing';
+import { getClubPageById } from '../content/club-pages.mjs';
 import { getPublicMetadata } from '../seo/routes.mjs';
 
 const GTM_CONTAINER = 'GTM-KZL3DGV9';
@@ -53,6 +57,7 @@ type Context = {
   page_location: string;
   page_referrer: string;
   service_id: string;
+  club_key: string;
   campaign_tagged: string;
   campaign_source: string;
   campaign_medium: string;
@@ -77,6 +82,11 @@ function getClubId(value: unknown) {
   return typeof value === 'string'
     && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
     ? value.toLowerCase() : '';
+}
+
+function selectedClubFields(value: unknown) {
+  const club_id = getClubId(value);
+  return { club_id, club_key: getClubPageById(club_id)?.contactKey ?? '' };
 }
 
 export function isWhatsAppUrl(value: string) {
@@ -120,7 +130,7 @@ export function createAnalytics(publish: (payload: AnalyticsEvent) => void, camp
     if (!context) return false;
     // A dropped analytics event must not interrupt navigation or a form.
     try {
-      publish({ event, ...context, cta_id: '', cta_location: '', club_id: '', club_key: '', club: '', service: '', form_id: '', error_code: '', ...fields });
+      publish({ event, ...context, cta_id: '', cta_location: '', club_id: '', club: '', service: '', form_id: '', error_code: '', ...fields });
       return true;
     } catch {
       return false;
@@ -150,7 +160,7 @@ export function createAnalytics(publish: (payload: AnalyticsEvent) => void, camp
       if (!page) return;
       current = {
         page_path: metadata.path, page_name: page, page_location: metadata.canonical,
-        page_referrer: '', service_id: services[page] ?? '',
+        page_referrer: '', service_id: services[page] ?? '', club_key: metadata.club?.contactKey ?? '',
         ...campaign,
       };
       view();
@@ -166,33 +176,38 @@ export function createAnalytics(publish: (payload: AnalyticsEvent) => void, camp
       emit('cta_click', current, { cta_id: 'home_membership_primary', cta_location: 'home_hero', service_id: 'membership' });
     },
     clubCardView(clubId: unknown) {
-      const id = getClubId(clubId);
-      if (id) emit('club_view', current, { club_id: id, cta_location: 'home_club_carousel' });
+      const fields = selectedClubFields(clubId);
+      if (fields.club_id) emit('club_view', current, { ...fields, cta_location: 'home_club_carousel' });
     },
     whatsappClick(destination: string, clubId: unknown) {
       if (!isWhatsAppUrl(destination)) return;
-      emit('whatsapp_click', current, { club_id: getClubId(clubId), cta_location: 'home_whatsapp' });
+      emit('whatsapp_click', current, { ...selectedClubFields(clubId), cta_location: 'home_whatsapp' });
     },
-    clubInquiryClick(destination: string, club: string, clubKey: string, service: string, serviceId: string) {
-      // These labels come from the Marketing routing configuration, never from
-      // user-entered fields. The destination is checked and never published.
+    clubInquiryClick(destination: string, clubKey: string, service: Service) {
       if (!isWhatsAppUrl(destination) || !current) return;
-      if (current.page_path !== '/clubs' && getPublicMetadata(current.page_path)?.club?.contactKey !== clubKey) return;
-      emit('whatsapp_click', current, { club, club_key: clubKey, service, service_id: serviceId, cta_location: 'club_directory' });
+      const directory = current.page_path === '/clubs';
+      if (!directory && current.club_key !== clubKey) return;
+      const club = eligibleClubs(service).find(contact => contact.key === clubKey);
+      if (!club) return;
+
+      emit('whatsapp_click', current, {
+        club: club.name, service: inquiryServices[service], club_key: club.key,
+        service_id: inquiryServiceIds[service], cta_location: directory ? 'club_directory' : 'club_detail',
+      });
     },
     formStart(formId: TrialForm) {
-      return emit('form_start', current, { form_id: formId });
+      return emit('form_start', current, { form_id: formId, cta_location: formId, club_key: '' });
     },
     beginFormSubmit(formId: TrialForm, clubId: unknown) {
       const context = current;
-      const fields = { form_id: formId, club_id: getClubId(clubId) };
+      const fields = { ...selectedClubFields(clubId), form_id: formId, cta_location: formId };
       let completed = false;
       emit('form_submit_attempt', context, fields);
 
       return (outcome: FormOutcome) => {
         if (completed) return;
         completed = true;
-        if (outcome === 'success') emit('free_trial_submit_success', context);
+        if (outcome === 'success') emit('free_trial_submit_success', context, fields);
         else emit('form_submit_error', context, { ...fields, error_code: outcome });
       };
     },
