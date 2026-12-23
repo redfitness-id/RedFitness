@@ -1,15 +1,13 @@
 import { clubPages, clubPath } from '../content/club-pages.mjs';
-import { eligibleClubs, services } from '../sections/clubs/whatsapp-routing';
+import { eligibleClubs, servicePages, services } from '../sections/clubs/whatsapp-routing';
 import type { Service } from '../sections/clubs/whatsapp-routing';
 import { healthClubId, healthClubSchema } from './club-schema.mjs';
 import { organization } from './editorial-schema.mjs';
 import { getPublicMetadata, SITE_ORIGIN } from './routes.mjs';
 
-const serviceRoutes = new Map<string, Service>([
-  ['/membership', 'membership'],
-  ['/personal-training', 'personalTraining'],
-  ['/pilates-performer', 'pilates'],
-]);
+const serviceRoutes = new Map<string, Service>(
+  (Object.keys(servicePages) as Service[]).map(service => [servicePages[service], service]),
+);
 
 export function commercialSchema({ path, canonical, description, club }: NonNullable<ReturnType<typeof getPublicMetadata>>) {
   if (club) return healthClubSchema(club);

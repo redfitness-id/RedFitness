@@ -5,7 +5,7 @@ import { getPublicMetadata, SITE_NAME, SOCIAL_IMAGE } from '../src/seo/routes.mj
 import { articlePath, getArticle } from '../src/content/articles/index.mjs';
 import { commercialGuides } from '../src/content/articles/graph.mjs';
 import { clubMapUrl, clubPages, clubPath } from '../src/content/club-pages.mjs';
-import { clubContacts, eligibleClubs, services, whatsappUrl } from '../src/sections/clubs/whatsapp-routing.ts';
+import { clubContacts, clubServiceLinks, eligibleClubs, services, whatsappUrl } from '../src/sections/clubs/whatsapp-routing.ts';
 import { commercialSchema } from '../src/seo/commercial-schema.ts';
 
 const link = (href, text) => h('a', { href }, text);
@@ -39,10 +39,13 @@ function clubContent(club) {
     const url = whatsappUrl(contact, service);
     return url ? [h('li', { key: service }, link(url, `Tanya ${services[service]} via WhatsApp`))] : [];
   });
+  const serviceLinks = clubServiceLinks(club.contactKey);
   return intro(club.name, club.city,
     h('img', { src: club.image_url, alt: club.name, width: 640 }),
     section('Alamat dan petunjuk arah', club.address, link(clubMapUrl(club), 'Buka Google Maps')),
     section('Tanya layanan klub', null, h('ul', null, inquiry)),
+    serviceLinks.length > 0 && section('Informasi layanan', null, h('ul', null,
+      serviceLinks.map(({ href, label }) => h('li', { key: href }, link(href, label))))),
     link('/clubs', 'Lihat semua klub'));
 }
 
