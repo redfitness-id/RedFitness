@@ -6,7 +6,7 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
 
 (async () => {
   const { clubPages, clubMapUrl, clubPath } = await import('../src/content/club-pages.mjs');
-  const { clubContacts, services, whatsappUrl } = await import('../src/sections/clubs/whatsapp-routing.ts');
+  const { clubContacts, servicePages, services, whatsappUrl } = await import('../src/sections/clubs/whatsapp-routing.ts');
   const browser = await chromium.launch({ executablePath: process.env.UX_CHROMIUM_PATH });
   try {
     const staticContext = await browser.newContext({ javaScriptEnabled: false });
@@ -29,6 +29,9 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
       assert.equal(await staticPage.getByRole('link', { name: 'Buka Google Maps' }).getAttribute('href'), clubMapUrl(club));
       const links = await staticPage.locator('a[href^="https://wa.me/"]').evaluateAll(anchors => anchors.map(anchor => anchor.href));
       assert.deepEqual(links, contact.services.map(service => whatsappUrl(contact, service)));
+      const serviceLinks = staticPage.getByRole('heading', { name: 'Informasi layanan' }).locator('..').getByRole('link');
+      assert.deepEqual(await serviceLinks.evaluateAll(anchors => anchors.map(anchor => new URL(anchor.href).pathname)),
+        contact.services.map(service => servicePages[service]));
       await staticPage.unroute('**/*');
     }
     for (const [path, service] of [['/', ''], ['/clubs', ''], ['/membership', 'membership'], ['/personal-training', 'personalTraining'], ['/pilates-performer', 'pilates']]) {
@@ -62,6 +65,9 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
         const inquiry = page.locator('#club-inquiry');
         assert.equal(await inquiry.getByRole('link', { name: 'Tanya Membership via WhatsApp' }).getAttribute('href'),
           whatsappUrl(contact, 'membership'));
+        const serviceLinks = page.getByRole('heading', { name: 'Informasi layanan' }).locator('..').getByRole('link');
+        assert.deepEqual(await serviceLinks.evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute('href'))),
+          contact.services.map(service => servicePages[service] + '?utm_source=google&utm_medium=cpc'));
         await page.goto(base + clubPath(club) + '?service=' + service + '&utm_source=google&utm_medium=cpc');
         const action = inquiry.getByRole('link', { name: 'Tanya ' + services[service] + ' via WhatsApp' });
         assert.equal(await action.getAttribute('href'), whatsappUrl(contact, service));

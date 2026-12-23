@@ -6,6 +6,18 @@ export const services = {
 
 export type Service = keyof typeof services;
 
+export const servicePages = {
+  membership: '/membership',
+  personalTraining: '/personal-training',
+  pilates: '/pilates-performer',
+} as const satisfies Record<Service, string>;
+
+export function clubServiceLinks(clubKey: string) {
+  return (Object.keys(servicePages) as Service[])
+    .filter(service => eligibleClubs(service).some(contact => contact.key === clubKey))
+    .map(service => ({ href: servicePages[service], label: services[service] }));
+}
+
 export function inquiryService(value: string | null): Service | undefined {
   return (Object.keys(services) as Service[]).find(service => service === value);
 }

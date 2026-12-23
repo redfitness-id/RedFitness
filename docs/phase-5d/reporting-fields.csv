@@ -1,0 +1,62 @@
+sheet,field,definition
+search_query,export_id,"Reference to one export-log row defining property, dates, and export coverage"
+search_query,engine,"GSC or Bing; one row per engine, window, query, canonical page and fixed filter selection"
+search_query,query,Search query from export; restricted source tab if sensitive
+search_query,brand_bucket,"branded, non_branded, or unclassified; use versioned rules"
+search_query,brand_rule_version,Identifier for the brand exclusion rules
+search_query,canonical_path,Normalized first-party landing URL path
+search_query,clicks,Count from query/page export
+search_query,impressions,Count from query/page export
+search_query,filters,"Search type, country and device filters as applied"
+search_page_total,export_id,"Reference to one export-log row defining property, dates, and export coverage"
+search_page_total,engine,GSC or Bing; separate page totals at the same window and filter selection
+search_page_total,canonical_path,Normalized first-party landing URL path
+search_page_total,filters,"Search type, country and device filters as applied"
+search_page_total,clicks,"Page total; use for coverage, not for non-branded classification"
+search_page_total,impressions,"Page total; use for coverage, not for non-branded classification"
+ga4_landing,export_id,"Reference to one export-log row defining property, dates, and export coverage"
+ga4_landing,channel_group,Session default channel group; Organic Search for organic reports
+ga4_landing,source_medium,GA4 session source and medium at the exported grain
+ga4_landing,landing_path,Canonical session landing path
+ga4_landing,sessions,Session count
+ga4_landing,engaged_sessions,GA4 engaged session count
+ga4_landing,engagement_rate,Engaged sessions / sessions; blank when denominator is zero
+ga4_landing,avg_engagement_seconds,"GA4 average engagement time per session, if available"
+ga4_event,export_id,"Reference to one export-log row defining property, dates, and export coverage"
+ga4_event,channel_group,"Session default channel group, same filter as landing report"
+ga4_event,landing_path,Session landing path when available
+ga4_event,event_path,App page_path on the event when available
+ga4_event,event_name,whatsapp_click or free_trial_submit_success
+ga4_event,event_count,Number of matching events; not distinct people or qualified leads
+ga4_event,club_key,Verified club code or unknown; may be mapped from verified club UUID
+ga4_event,service_id,"membership, personal_training, pilates_performer, or unknown"
+ga4_event,cta_location,Existing GA4 event field when available
+ga4_event,form_id,"inline_free_trial or sticky_free_trial, where applicable"
+sales_qualified,export_id,"Reference to one export-log row defining property, dates, and export coverage"
+sales_qualified,qualified_count,Deduplicated records qualified in the period under Sales rubric
+sales_qualified,qualification_version,Agreed qualification rubric version
+sales_qualified,recorded_channel,Sales-confirmed acquisition channel or unknown
+sales_qualified,club_key,Verified branch code or unknown
+sales_qualified,service_id,Verified service identifier or unknown
+ai_observation,export_id,"Reference to one export-log row defining property, dates, and export coverage"
+ai_observation,run_id,Unique identifier for a single prompt-engine run
+ai_observation,run_date,Date of manual prompt run
+ai_observation,prompt_id,Stable prompt identifier
+ai_observation,prompt_text,Approved prompt text as run
+ai_observation,prompt_segment,branded or non_branded
+ai_observation,engine_model,Product and displayed model or version
+ai_observation,locale_context,"Language, observed country context and access conditions"
+ai_observation,run_status,"complete, unavailable, or incomplete"
+ai_observation,brand_mention,yes or no for a complete run
+ai_observation,linked_citation,yes or no for a complete run
+ai_observation,evidence_ref,Restricted screenshot or short excerpt reference without PII
+ai_citation,run_id,Reference to one AI observation row; multiple citations can share this ID
+ai_citation,cited_url,Observed source URL
+ai_citation,canonical_path,Verified canonical path if available
+export_log,export_id,Unique label for an export or observation batch
+export_log,source_property,Account property or data source label
+export_log,exported_at,Export timestamp
+export_log,period_start,"First included date, source-native"
+export_log,period_end,"Last included date, source-native"
+export_log,source_tz,Source time zone or documented reporting boundary
+export_log,quality_note,"Coverage, missing dimensions, privacy omissions, sampling or change notes"

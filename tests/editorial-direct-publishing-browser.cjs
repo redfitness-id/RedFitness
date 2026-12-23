@@ -1,7 +1,8 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
-const base = 'http://127.0.0.1:4261';
+const base = new URL(process.env.CMS_TEST_URL || 'http://127.0.0.1:4261').origin;
+assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
 const runtime = process.env.CMS_RUNTIME === 'true';
 const id = '44444444-4444-4444-8444-444444444444';
 const requestId = '12345678-1234-1234-1234-123456789abc';
@@ -33,8 +34,11 @@ const requestId = '12345678-1234-1234-1234-123456789abc';
         const url = new URL(req.url());
         if (runtime && url.origin === base && url.pathname === '/api/editorial') {
           if (url.searchParams.get('path') === 'catalog') {
-            // This boot catalog deliberately omits the runtime article.
-            return route.fulfill({ json: { articles, authors: {} } });
+            if (role === 'editor') return route.fulfill({ status: 503, json: {} });
+            // The boot catalog omits the article being edited and includes a separate live comparison.
+            const comparison = { ...articles[0], articleId: 'a0012', keywordSlug: 'panduan-latihan-pembanding',
+              title: 'Panduan Latihan Pembanding', primaryKeyword: 'Panduan Latihan Baru' };
+            return route.fulfill({ json: { articles: [...articles, comparison], authors: {} } });
           }
           if (url.searchParams.get('path') === 'status') {
             assert.equal(url.searchParams.get('id'), articleId);
@@ -89,6 +93,7 @@ const requestId = '12345678-1234-1234-1234-123456789abc';
         return route.abort();
       });
       const page = await context.newPage();
+      await page.setViewportSize(role === 'editor' ? { width: 390, height: 844 } : { width: 1440, height: 900 });
       const edit = base + '/rf-admin/articles/' + articleId + '/edit';
       if (runtime) {
         await page.goto(base + '/rf-admin/articles/new');
@@ -107,6 +112,11 @@ const requestId = '12345678-1234-1234-1234-123456789abc';
         await page.getByLabel('Article title').fill('Panduan Latihan Baru');
         await page.getByLabel('Excerpt', { exact: true }).fill('Ringkasan untuk pengujian.');
         await page.locator('[contenteditable=true]').fill('Isi artikel untuk pengujian.');
+        await page.getByRole('button', { name: 'Editorial quality suggestions' }).click();
+        await page.getByText('Add a direct answer that readers can use on its own.', { exact: true }).waitFor();
+        await page.getByText('Use descriptive section headings (H2) where they help readers scan the answer.', { exact: true }).waitFor();
+        await page.getByText(role === 'editor' ? 'Published catalog unavailable.' : 'Primary keyword matches a0012', { exact: false }).waitFor();
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         if (role === 'admin' && process.env.CMS_EDITOR_SCREENSHOT) {
           await page.setViewportSize({ width: 1440, height: 1000 });
           await page.screenshot({ path: process.env.CMS_EDITOR_SCREENSHOT, fullPage: true });

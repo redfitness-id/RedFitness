@@ -9,7 +9,7 @@ import Typography from '@mui/material/Typography';
 import { clubMapUrl, getClubPage } from 'src/content/club-pages.mjs';
 import { RouterLink } from 'src/routes/components';
 import { getCampaignSearch } from 'src/routes/campaign-search';
-import { inquiryService } from 'src/sections/clubs/whatsapp-routing';
+import { clubServiceLinks, inquiryService } from 'src/sections/clubs/whatsapp-routing';
 import ClubWhatsAppInquiry from 'src/sections/clubs/club-whatsapp-inquiry';
 
 export default function ClubPage() {
@@ -24,6 +24,7 @@ export default function ClubPage() {
     );
   }
 
+  const serviceLinks = clubServiceLinks(club.contactKey);
   const serviceParam = new URLSearchParams(search).get('service');
   const service = inquiryService(serviceParam ?? 'membership');
   const directorySearch = new URLSearchParams(getCampaignSearch(search));
@@ -51,6 +52,16 @@ export default function ClubPage() {
           <Box component="img" src={club.image_url} alt={club.name}
             sx={{ width: 1, aspectRatio: '16 / 10', objectFit: 'cover', display: 'block' }} />
         </Box>
+        {serviceLinks.length > 0 && (
+          <Box component="section" sx={{ mt: 4 }}>
+            <Typography component="h2" variant="h5">Informasi layanan</Typography>
+            <Box component="ul" sx={{ pl: 3 }}>
+              {serviceLinks.map(({ href, label }) => (
+                <li key={href}><Link component={RouterLink} href={href} preserveCampaignSearch color="inherit">{label}</Link></li>
+              ))}
+            </Box>
+          </Box>
+        )}
       </Container>
     </Box>
   );

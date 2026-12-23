@@ -9,6 +9,7 @@ import {
 import Iconify from 'src/components/iconify';
 import { supabase } from 'src/utils/supabase';
 import EditorialAccess from 'src/sections/admin-editorial/access';
+import QualityReview from 'src/sections/admin-editorial/quality-review';
 import RichEditor from 'src/sections/admin-editorial/rich-editor';
 import ArticlePreview from 'src/sections/admin-editorial/article-preview';
 import { useUnsavedArticleHistory, useUnsavedEditorial } from 'src/sections/admin-editorial/unsaved';
@@ -22,8 +23,8 @@ import { editorialInternalLinks, editorialKeywordSlug, editorialMetadata, isEdit
 import { SITE_ORIGIN } from 'src/seo/routes.mjs';
 import snapshot from 'src/content/articles/published-snapshot.mjs';
 
-function Section({ title, children, expanded = false }: { title: string; children: ReactNode; expanded?: boolean }) {
-  return <Accordion disableGutters defaultExpanded={expanded} elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, '&:before': { display: 'none' } }}>
+function Section({ title, children, expanded = false, lazy = false }: { title: string; children: ReactNode; expanded?: boolean; lazy?: boolean }) {
+  return <Accordion disableGutters defaultExpanded={expanded} elevation={0} TransitionProps={lazy ? { mountOnEnter: true, unmountOnExit: true } : undefined} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, '&:before': { display: 'none' } }}>
     <AccordionSummary expandIcon={<Iconify icon="solar:alt-arrow-down-linear" width={18} />}><Typography variant="subtitle2">{title}</Typography></AccordionSummary>
     <AccordionDetails><Stack spacing={2}>{children}</Stack></AccordionDetails>
   </Accordion>;
@@ -387,6 +388,9 @@ function ArticleEditor({ id, copy }: { id?: string; copy?: string }) {
           <TextField select label="Commercial CTA" value={draft.pillarPage} onChange={event => change('pillarPage', event.target.value as Draft['pillarPage'])}>
             {Object.entries(pillars).map(([href, item]) => <MenuItem key={href} value={href}>{item.label}</MenuItem>)}
           </TextField>
+        </Section>
+        <Section title="Editorial quality suggestions" lazy>
+          <QualityReview draft={draft} id={id} authors={authorOptions} />
         </Section>
         <Section title="Internal linking">
           <Typography variant="body2" color="text.secondary">Automatic suggestions</Typography>
