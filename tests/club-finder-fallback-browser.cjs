@@ -8,10 +8,18 @@ const canonicalOrigin = 'https://www.redfitness.co.id';
 
 async function main() {
   const { clubPages, clubPath } = await import('../src/content/club-pages.mjs');
+  const { eligibleClubs, services } = await import('../src/sections/clubs/whatsapp-routing.ts');
   const paths = clubPages.map(clubPath).sort();
   const browser = await chromium.launch({ executablePath: process.env.UX_CHROMIUM_PATH || '/usr/bin/chromium' });
   const liveName = clubPages[0].name + ' (fixture)';
   const liveClubs = [{ ...clubPages[0], name: liveName }, ...clubPages.slice(1)];
+  const unrecognizedClub = {
+    id: '11111111-1111-4111-8111-111111111111',
+    name: 'Red Fitness Unlisted Fixture',
+    city: 'Jakarta',
+    address: 'Jalan Fixture No. 9',
+    image_url: 'https://fixture.invalid/unlisted.jpg',
+  };
   const branchLinks = section => section.locator('a[href^="/clubs/"]');
   const mapsLinks = section => section.locator('a[href^="https://www.google.com/maps/search/"]');
   const linkPaths = links => links.evaluateAll(anchors => anchors.map(anchor => new URL(anchor.href).pathname).sort());
@@ -25,6 +33,7 @@ async function main() {
       await staticContext.route('**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
       const staticPage = await staticContext.newPage();
       let clubsH1;
+      let staticItemList;
       for (const path of ['/articles', '/career', '/clubs', '/highligth', '/pilates-performer']) {
         const response = await staticPage.goto(base + path);
         const main = staticPage.locator('main');
@@ -39,6 +48,9 @@ async function main() {
           assert.deepEqual(await linkPaths(branchLinks(main)), paths);
           if (!reportBaseline) {
             assert.equal(await mapsLinks(main).count(), 8);
+            staticItemList = JSON.parse(await staticPage.locator('script[type="application/ld+json"]').textContent());
+            assert.equal(staticItemList['@type'], 'ItemList');
+            assert.deepEqual(staticItemList.itemListElement.map(({ item }) => new URL(item.url).pathname).sort(), paths);
             for (const club of clubPages) assert.ok((await main.innerText()).includes(club.address));
           }
         }
@@ -60,7 +72,7 @@ async function main() {
           if (fixture === 'timeout') return; // Keep the request pending until the client aborts.
           if (fixture === 'network') return route.abort('failed');
           const data = {
-            normal: liveClubs,
+            normal: [...liveClubs, unrecognizedClub],
             empty: [],
             malformed: [null, { ...clubPages[0], name: 42 }],
             partial: [liveClubs[0], { ...clubPages[1], address: null }],
@@ -125,7 +137,19 @@ async function main() {
           const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
           const lists = schemas.map(JSON.parse).filter(schema => schema['@type'] === 'ItemList');
           assert.equal(lists.length, 1);
-          assert.equal(lists[0].itemListElement.length, 8);
+          assert.deepEqual(lists[0], staticItemList);
+          if (fixture === 'normal') {
+            assert.equal(await finder.getByText(unrecognizedClub.name, { exact: true }).count(), 0);
+            for (const club of clubPages) {
+              const name = club.id === clubPages[0].id ? liveName : club.name;
+              const expectedServices = Object.entries(services)
+                .filter(([service]) => eligibleClubs(service).some(contact => contact.key === club.contactKey))
+                .map(([, label]) => label);
+              const details = finder.getByRole('heading', { name, exact: true }).locator('..');
+              assert.equal(await details.getByText(/^Layanan yang bisa ditanyakan:/).textContent(),
+                'Layanan yang bisa ditanyakan: ' + expectedServices.join(' · '), name);
+            }
+          }
           const search = finder.getByRole('searchbox');
           await search.fill(clubPages[0].address.slice(0, 20));
           assert.deepEqual(await linkPaths(branchLinks(finder)), [clubPath(clubPages[0])]);

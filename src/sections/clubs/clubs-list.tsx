@@ -49,12 +49,14 @@ function mergeDirectory(data: unknown[]) {
     if (!id || !name || !address) continue;
 
     const snapshot = getClubPageById(id);
+    if (!snapshot) continue;
+
     directory.set(id, {
       id,
       name,
       address,
-      city: directoryText(fields.city) || snapshot?.city || '',
-      image_url: directoryText(fields.image_url) || snapshot?.image_url || '',
+      city: directoryText(fields.city) || snapshot.city,
+      image_url: directoryText(fields.image_url) || snapshot.image_url,
     });
   }
 

@@ -5,14 +5,15 @@ const origin = new URL(process.env.UX_TEST_URL || 'http://127.0.0.1:4220').origi
 assert.ok(['127.0.0.1', 'localhost'].includes(new URL(origin).hostname));
 const campaign = '?utm_source=fixture&utm_medium=cpc&gclid=fixture&fbclid=social';
 const incoming = campaign + '&email=fixture%40example.invalid&token=fixture&next=%2Fjoin';
-const clubs = [
-  { id: '12345678-1234-4567-9abc-123456789abc', name: 'Fixture Central', city: 'North', address: '1 Test Road' },
-  { id: '98765432-4321-4321-abcd-123456789abc', name: 'Fixture South', city: 'South', address: '2 Sample Street' },
-  { id: '11111111-1111-4111-8111-111111111111', name: 'Fixture Unlisted', city: 'North', address: '' },
-  { id: '22222222-2222-4222-8222-222222222222', name: 'Red Fitness Citra 8', city: 'Jakarta Barat', address: 'Fixture Address' },
-];
-
 (async () => {
+  const { clubPages } = await import('../src/content/club-pages.mjs');
+  const central = clubPages.find(club => club.slug === 'bogor');
+  const south = clubPages.find(club => club.slug === 'tambun');
+  const clubs = [
+    { ...central, name: 'Fixture Central', city: 'North', address: '1 Test Road' },
+    { ...south, name: 'Fixture South', city: 'South', address: '2 Sample Street' },
+    { id: '11111111-1111-4111-8111-111111111111', name: 'Fixture Unlisted', city: 'North', address: '' },
+  ];
   const browser = await chromium.launch({ executablePath: process.env.UX_CHROMIUM_PATH });
   try {
     for (const width of [1440, 390, 320]) {
