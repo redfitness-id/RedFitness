@@ -103,6 +103,8 @@ const { chromium } = require('playwright');
     await page.waitForFunction(path=>window.dataLayer?.some(e=>e.event==='page_view' && e.page_path===path),articlePath(dynamic));
     assert.deepEqual((await items()).filter(e=>e.event==='page_view').map(e=>e.page_path),['/articles',articlePath(dynamic)]);
     await page.reload({waitUntil:'networkidle'});
+    await page.waitForFunction(path => window.dataLayer?.some(e => e.event === 'page_view' && e.page_path === path),
+      articlePath(dynamic));
     assert.deepEqual((await items()).filter(e=>e.event==='page_view').map(e=>e.page_path),[articlePath(dynamic)]);
     assert.deepEqual(loaders, Array(4).fill('GTM-KZL3DGV9'));
     console.log('PASS enabled build: automatic commercial and runtime article events, legacy key removal, no consent UI, one GTM load per document, one Free Trial success and one WhatsApp click per action');
