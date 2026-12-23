@@ -23,6 +23,18 @@ const campaign = '?utm_source=fixture&gclid=fixture';
     }
     assert.ok(html.includes(`href="${getPublicMetadata(path).canonical}"`), path);
     assert.match(html, /<main><h1>/, path);
+    const service = { '/membership': 'membership', '/personal-training': 'personalTraining', '/pilates-performer': 'pilates' }[path];
+    if (service) {
+      const schema = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>([^<]+)<\/script>/)[1]);
+      assert.equal(schema['@type'], 'Service');
+      assert.equal(schema.provider['@id'], `${new URL(getPublicMetadata('/').canonical).href}#organization`);
+      assert.deepEqual(schema.availableChannel.map(channel => new URL(channel.serviceUrl).pathname),
+        [...html.matchAll(new RegExp(`href="(/clubs/[^"?]+)\\?service=${service}#club-inquiry"`, 'g'))].map(match => match[1]));
+      if (service === 'pilates') assert.equal(schema.availableChannel.length, 4);
+    }
+    if (path === '/') {
+      for (const link of ['/articles', '/highligth', '/career']) assert.ok(html.includes(`href="${link}"`), link);
+    }
   }
   for (const path of ['/rf-admin/login', '/random-seo01-unlisted']) {
     const response = await fetch(base + path);

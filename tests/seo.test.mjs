@@ -62,6 +62,7 @@ test('eight public club pages use unique addresses and valid HealthClub identiti
     const schema = healthClubSchema(club);
     assert.equal(getPublicMetadata(clubPath(club)).club, club);
     assert.equal(schema['@type'], 'HealthClub');
+    assert.equal(schema.parentOrganization['@id'], SITE_ORIGIN + '/#organization');
     assert.equal(schema.url, SITE_ORIGIN + clubPath(club));
     assert.equal(schema.address['@type'], 'PostalAddress');
     assert.equal(schema.address.streetAddress, club.address);

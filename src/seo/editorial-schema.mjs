@@ -1,4 +1,6 @@
 // @ts-check
+import { articlePath, articles } from '../content/articles/index.mjs';
+import { newestArticles } from '../content/articles/hub.mjs';
 import { articleBreadcrumbs } from '../content/articles/breadcrumbs.mjs';
 import { editorialUpdate } from '../content/articles/dates.mjs';
 import { authorPath, authors } from '../content/articles/authors.mjs';
@@ -26,8 +28,8 @@ function authorIdentity(author) {
   };
 }
 
-/** @param {NonNullable<ReturnType<typeof getPublicMetadata>>} metadata @param {typeof authors} [people] */
-export function editorialSchema({ article, author, canonical, description, language }, people = authors) {
+/** @param {NonNullable<ReturnType<typeof getPublicMetadata>>} metadata @param {typeof authors} [people] @param {typeof articles} [items] */
+export function editorialSchema({ path, article, author, canonical, description, language }, people = authors, items = articles) {
   if (article) {
     const updated = editorialUpdate(article);
     const identity = authorIdentity(people[article.authorId]);
@@ -53,6 +55,26 @@ export function editorialSchema({ article, author, canonical, description, langu
       url: canonical,
       inLanguage: language,
       mainEntity: authorIdentity(author),
+    };
+  }
+  if (path === '/articles') {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      url: canonical,
+      name: 'Panduan Latihan',
+      description,
+      inLanguage: language,
+      publisher: { '@id': organization['@id'] },
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: newestArticles(items).map((item, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: item.title,
+          url: SITE_ORIGIN + articlePath(item),
+        })),
+      },
     };
   }
   return undefined;
