@@ -7,6 +7,7 @@ const { chromium } = require('playwright');
   const { clubPages } = await import('../src/content/club-pages.mjs');
   const bogor = clubPages.find(club => club.slug === 'bogor');
   const { authors } = await import('../src/content/articles/authors.mjs');
+  const { renderEditorialHtml } = await import('../scripts/prerender-editorial.mjs');
   const dynamic = { ...articles[0], articleId: 'a9999', keywordSlug: 'runtime-fixture', title: 'Runtime fixture' };
   const catalog = { articles: [...articles, dynamic], authors };
   const browser = await chromium.launch({ executablePath: process.env.MKT_CHROMIUM_PATH });
@@ -27,6 +28,15 @@ const { chromium } = require('playwright');
       if (u.origin === origin && route.request().method() === 'GET') {
         if (u.pathname === '/api/editorial' && u.searchParams.get('path') === 'catalog') return route.fulfill({json:catalog});
         try {
+          if (u.pathname === articlePath(dynamic)) {
+            // The deployed editorial function renders this document from the catalog.
+            const shell = await route.fetch({url:fixture.origin + '/app.html'});
+            assert.equal(shell.status(), 200);
+            return await route.fulfill({
+              contentType:'text/html',
+              body:await renderEditorialHtml(await shell.text(), u.pathname, catalog),
+            });
+          }
           const response = await route.fetch({url:fixture.origin + u.pathname + u.search, maxRedirects: 0});
           return await route.fulfill({response});
         } catch (error) {
