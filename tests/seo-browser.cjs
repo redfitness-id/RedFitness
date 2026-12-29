@@ -57,11 +57,22 @@ const campaign = '?utm_source=fixture&gclid=fixture';
   assert.match(highlightsHtml, /<ul><li>[^<]+<\/li><li>[^<]+<\/li><li>[^<]+<\/li><\/ul>/);
   assert.match(highlightsHtml, /rel="canonical" href="https:\/\/www\.redfitness\.co\.id\/highlight"/);
   assert.doesNotMatch(highlightsHtml, /noindex|href="\/highligth"/);
-  for (const path of ['/rf-admin/login', '/random-seo01-unlisted']) {
-    const response = await fetch(base + path);
-    assert.equal(response.status, 200, path);
-    assert.doesNotMatch(await response.text(), /name="robots"/, path);
+  const login = await fetch(base + '/rf-admin/login');
+  assert.equal(login.status, 200);
+  assert.doesNotMatch(await login.text(), /name="robots"/);
+  for (const path of ['/random-seo01-unlisted?utm_source=fixture', '/random-seo01-unlisted/child/',
+    '/clubs/unlisted', '/join/unlisted', '/assets/not-found.png']) {
+    const response = await fetch(base + path, { redirect: 'manual' });
+    assert.equal(response.status, 404, path);
+    const html = await response.text();
+    assert.match(html, /<h1>Halaman tidak ditemukan<\/h1>/);
+    assert.match(html, /name="robots" content="noindex"/);
+    assert.doesNotMatch(html, /rel="canonical"|<script\b/);
+    for (const href of ['/', '/clubs', '/articles']) assert.ok(html.includes(`href="${href}"`), path);
   }
+  const head404 = await fetch(base + '/random-seo01-unlisted', { method: 'HEAD' });
+  assert.equal(head404.status, 404);
+  assert.equal(await head404.text(), '');
   const sitemap = await fetch(`${base}/sitemap.xml`);
   assert.equal(sitemap.status, 200);
   assert.match(sitemap.headers.get('content-type'), /xml/);
@@ -160,15 +171,16 @@ const campaign = '?utm_source=fixture&gclid=fixture';
       for (const path of nonpublic) {
         const response = await open(path);
         await page.locator('meta[name=robots]').waitFor({state:'attached'});
-        assert.equal(response.status(),200,path); // local and current host serve a SPA shell.
+        const missing = path === '/random-seo01-unlisted';
+        assert.equal(response.status(), missing ? 404 : 200, path);
         const h = await head();
         assert.equal(h.robots,'noindex',path);
         assert.equal(h.canonical,undefined,path);
         assert.equal(h.ogUrl,undefined,path);
-        if (path === '/dashboard' || path === '/random-seo01-unlisted') {
-          await page.getByRole('heading',{name:'Sorry, Page Not Found!'}).waitFor({state:'attached'});
+        if (missing) {
+          await page.getByRole('heading',{name:'Halaman tidak ditemukan'}).waitFor({state:'attached'});
           assert.equal(new URL(page.url()).pathname,path);
-          await page.getByRole('link',{name:'Go to Home'}).click();
+          await page.getByRole('link',{name:'Beranda'}).click();
           await page.waitForURL(base + '/');
           await page.locator('link[rel=canonical]').waitFor({state:'attached'});
           assert.equal((await head()).robots,undefined);

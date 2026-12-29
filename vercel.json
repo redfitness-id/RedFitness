@@ -108,7 +108,7 @@
       "destination": "/clubs.html"
     },
     {
-      "source": "/clubs/:slug",
+      "source": "/clubs/:slug(bogor|cileungsi|citra-8|graha-raya-bintaro|green-pramuka|kramat-jati|taman-palem|tambun)",
       "destination": "/clubs/:slug.html"
     },
     {
@@ -140,7 +140,15 @@
       "destination": "/index.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/rf-admin/:path*",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/:page(dashboard|join|login|coming-soon|maintenance|403|500)",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/join/:step(select-club|select-plan|details|payment)",
       "destination": "/app.html"
     }
   ],
