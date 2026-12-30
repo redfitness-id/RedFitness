@@ -22,7 +22,8 @@ const container = approvedContainer(import.meta.env.PROD, window.location.origin
 
 export const analytics = createAnalytics(
   (event) => layer?.push(event),
-  container ? () => window.sessionStorage : undefined
+  container ? () => window.sessionStorage : undefined,
+  document.referrer
 );
 
 function installContainer() {

@@ -98,8 +98,20 @@ export function isWhatsAppUrl(value: string) {
   }
 }
 
-export function createAnalytics(publish: (payload: AnalyticsEvent) => void, campaignStorage?: () => CampaignStorage) {
+function externalReferrer(value: string) {
+  try {
+    const url = new URL(value);
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
+        ['redfitness.co.id', 'www.redfitness.co.id'].includes(url.hostname.replace(/\.$/, ''))) return '';
+    return url.origin;
+  } catch {
+    return '';
+  }
+}
+
+export function createAnalytics(publish: (payload: AnalyticsEvent) => void, campaignStorage?: () => CampaignStorage, documentReferrer = '') {
   let current: Context | undefined;
+  let previousPage: string | undefined;
   let lastViewedPath: string | undefined;
   let campaign = restoreCampaign();
 
@@ -137,10 +149,19 @@ export function createAnalytics(publish: (payload: AnalyticsEvent) => void, camp
     }
   }
 
-  function view() {
+  function view(incoming: Campaign) {
     if (!current || lastViewedPath === current.page_path) return;
     lastViewedPath = current.page_path;
-    emit('page_view', current);
+    const landing = previousPage === undefined;
+    const pageView = { ...current };
+    if (landing && incoming.campaign_source && incoming.campaign_medium) {
+      const location = new URL(current.page_location);
+      location.searchParams.set('utm_source', incoming.campaign_source);
+      location.searchParams.set('utm_medium', incoming.campaign_medium);
+      pageView.page_location = location.href;
+    }
+    previousPage = current.page_location;
+    emit('page_view', pageView);
     if (current.service_id) emit('service_view', current);
     if (current.page_name === 'clubs') emit('club_view', current, { cta_location: 'club_directory' });
   }
@@ -160,10 +181,10 @@ export function createAnalytics(publish: (payload: AnalyticsEvent) => void, camp
       if (!page) return;
       current = {
         page_path: metadata.path, page_name: page, page_location: metadata.canonical,
-        page_referrer: '', service_id: services[page] ?? '', club_key: metadata.club?.contactKey ?? '',
+        page_referrer: current?.page_path === metadata.path ? current.page_referrer : previousPage ?? externalReferrer(documentReferrer), service_id: services[page] ?? '', club_key: metadata.club?.contactKey ?? '',
         ...campaign,
       };
-      view();
+      view(incoming);
     },
     navigationClick(path: string, location: CtaLocation) {
       if (!Object.prototype.hasOwnProperty.call(navigationTargets, path)) return;

@@ -72,7 +72,28 @@ test('campaign signals are fixed classifications without raw campaign or click v
   assert.equal(events.at(-1).campaign_medium,'cpc');
   assert.equal(events.at(-1).campaign_tagged,'yes');
   assert.equal(events.at(-1).page_location, `${ANALYTICS_ORIGIN}/red-seitai`);
-  assert.equal(events.at(-1).page_referrer, '');
+  assert.equal(events.at(-1).page_referrer, `${ANALYTICS_ORIGIN}/`);
+});
+
+test('landing attribution exposes only external origins and approved UTM pairs', () => {
+  for (const [raw, expected] of [
+    ['https://www.google.com/search?q=private#secret', 'https://www.google.com'],
+    ['https://www.redfitness.co.id/membership?email=private', ''],
+    ['https://private:secret@example.com/', ''],
+    ['file:///private', ''],
+    ['', ''],
+  ]) {
+    const events = [];
+    const analytics = createAnalytics(event => events.push(event), undefined, raw);
+    analytics.visit('/', '?utm_source=Google&utm_medium=CPC&utm_campaign=private&gclid=secret');
+    analytics.visit('/membership', '?utm_source=bing&utm_medium=cpc');
+    const views = events.filter(event => event.event === 'page_view');
+    assert.equal(views[0].page_referrer, expected);
+    assert.equal(views[0].page_location, ANALYTICS_ORIGIN + '/?utm_source=google&utm_medium=cpc');
+    assert.equal(views[1].page_referrer, ANALYTICS_ORIGIN + '/');
+    assert.equal(views[1].page_location, ANALYTICS_ORIGIN + '/membership');
+    assert.doesNotMatch(JSON.stringify(events), /private|secret/);
+  }
 });
 
 test('captures known CTA and club context and only validated wa.me destinations', () => {
