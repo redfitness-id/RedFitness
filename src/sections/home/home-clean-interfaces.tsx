@@ -136,7 +136,7 @@ export default function HomeClubNearby() {
             bgcolor: BLACK,
           }}
         >
-          <CircularProgress sx={{ color: RED }} />
+          <CircularProgress aria-label="Memuat lokasi klub" sx={{ color: RED }} />
         </Box>
       ) : !currentClub ? (
         <Box

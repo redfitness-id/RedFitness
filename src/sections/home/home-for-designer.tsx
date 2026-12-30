@@ -227,7 +227,7 @@ export default function HomeFeaturedClasses() {
     <Box>
       {isLoading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}>
-          <CircularProgress size={28} sx={{ color: RED }} />
+          <CircularProgress aria-label="Memuat kelas" size={28} sx={{ color: RED }} />
         </Box>
       ) : featuredClasses.length === 0 ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}>
