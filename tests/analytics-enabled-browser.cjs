@@ -62,6 +62,18 @@ const { chromium } = require('playwright');
       }
       return route.abort();
     });
+    for (const referrer of ['', 'https://www.google.com/search?q=private-query']) {
+      const landing = await context.newPage();
+      await landing.goto(origin + '/', referrer ? { referer: referrer } : {});
+      await landing.waitForFunction(() => window.dataLayer?.some(e => e.event === 'page_view'));
+      const view = await landing.evaluate(() => window.dataLayer.find(e => e.event === 'page_view'));
+      assert.equal(view.page_referrer, referrer ? 'https://www.google.com' : '');
+      assert.equal(view.page_location, origin + '/');
+      await landing.waitForFunction(() => document.querySelector('script[src*="googletagmanager.com/gtm.js"]'));
+      await landing.waitForLoadState('networkidle');
+      await landing.close();
+    }
+    loaders.length = 0;
     const page=await context.newPage();
     const items=()=>page.evaluate(()=>window.dataLayer?.filter(e=>typeof e.event==='string') ?? []);
     await page.goto(origin + '/?utm_source=google&utm_medium=cpc&gclid=private-click&email=secret%40example.invalid');
@@ -69,6 +81,8 @@ const { chromium } = require('playwright');
     assert.equal(await page.getByText(/Preferensi analitik|Allow analytics|Decline analytics/i).count(),0);
     assert.equal(await page.evaluate(()=>localStorage.getItem('redfitness:analytics-choice')),null);
     assert.deepEqual((await items()).map(e=>e.event),['gtm.js','page_view']);
+    assert.equal((await items()).at(-1).page_location, origin + '/?utm_source=google&utm_medium=cpc');
+    assert.doesNotMatch(JSON.stringify(await items()), /private-click|example\.invalid/);
     const storageDefaults = await page.evaluate(() => Array.from(window.dataLayer[0]));
     assert.deepEqual(storageDefaults, ['consent', 'default', {
       analytics_storage:'granted', ad_storage:'denied',
@@ -101,6 +115,9 @@ const { chromium } = require('playwright');
     const events=await items();
     assert.deepEqual(loaders,['GTM-KZL3DGV9']);
     assert.deepEqual(events.filter(e=>e.event==='page_view').map(e=>e.page_path),['/','/clubs']);
+    const spaView = events.find(e => e.event === 'page_view' && e.page_path === '/clubs');
+    assert.equal(spaView.page_location, origin + '/clubs');
+    assert.equal(spaView.page_referrer, origin + '/');
     const clicks=events.filter(e=>e.event==='whatsapp_click');
     assert.equal(clicks.length,1);
     const {club,service,page_path}=clicks[0];

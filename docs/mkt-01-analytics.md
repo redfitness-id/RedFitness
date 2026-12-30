@@ -6,7 +6,7 @@ The supplied Production check observed GTM `GTM-KZL3DGV9`, GA4 measurement ID `G
 
 ## App events and field ownership
 
-Every event carries the canonical event page and fixed campaign classification. Empty strings clear optional fields between events. GTM should treat empty values as unavailable. The landing page is a GA4 session dimension. `page_path` is the page where the action occurred, with trial outcomes tied to the page at submission start.
+Every event carries a sanitized event page and fixed campaign classification. Empty strings clear optional fields between events. GTM should treat empty values as unavailable. The landing page is a GA4 session dimension. `page_path` is the page where the action occurred, with trial outcomes tied to the page at submission start.
 
 | App event | Trigger | Applicable attribution |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Every event carries the canonical event page and fixed campaign classification. 
 | `free_trial_submit_success` | The invocation has no error and returns boolean `success: true`. | Same attribution captured at the attempt, even if the visitor navigates before completion. One app success per acknowledged attempt. |
 | `form_submit_error` | The invocation fails or returns without the required acknowledgment. | Same attempt attribution and `error_code` of `request_failed` or `unexpected_response`. |
 
-- `page_location` uses the canonical origin and path. `page_path` and `page_name` describe recognized public routes only. `page_referrer` is deliberately empty in the app contract.
+- `page_location` uses the canonical origin and path. `page_path` and `page_name` describe recognized public routes only. The first public `page_view` uses only a validated external HTTP(S) referrer origin, or an empty value for direct, same-site or invalid referrals. SPA page views use the previous tracked canonical page as their referrer. The first page view alone can append an allowlisted pair of `utm_source` and `utm_medium` to the canonical location so GA4 can parse manual campaign attribution. Both values must be approved. Later views and other events use canonical locations. Raw click IDs, campaign names, arbitrary query parameters, and referrer paths are excluded.
 - `club_key` comes from a verified public branch record or the eligible inquiry reference data. An unset or unmapped trial selection leaves it empty, including on a branch page. `club_id` remains available in the app data layer as a validated club UUID for existing consumers. This GA4 mapping uses the branch key.
 - The service on a trial event describes the initiating service page. A generic trial on the homepage or a branch page has no inferred service selection. The WhatsApp inquiry uses the actual selected service.
 - `campaign_tagged` records whether a supported campaign key was present. `campaign_source` and `campaign_medium` allow only known classifications. The most recent eligible classification survives same-tab navigation and reloads. Use GA4 session acquisition dimensions for organic reporting.
@@ -46,6 +46,8 @@ Make these changes in the existing container in a reviewed workspace. Retain its
 | `form_submit_attempt` | `form_submit_attempt` | `form_id`, `club_key`, `service_id`, `cta_location` |
 | `free_trial_submit_success` | `generate_lead` | `form_id`, `club_key`, `service_id`, `cta_location` |
 | `form_submit_error` | `form_submit_error` | `form_id`, `club_key`, `service_id`, `cta_location`, `error_code` |
+
+**Acquisition mapping.** The published workspace needs no change if the existing explicit GA4 page-view tag forwards `page_location` and `page_referrer` from their matching Data Layer Variables. If either mapping is missing or replaced by a built-in raw URL or referrer variable, correct only that mapping. The allowlisted UTM pair travels in `page_location`, so no campaign tag or custom dimension is required for acquisition. Confirm in GTM Preview and GA4 DebugView with a new organic session, a direct session, and a tagged session.
 
 **Duplicate prevention.** Keep one GTM tag mapping `free_trial_submit_success` to GA4 `generate_lead`. Review GA4 **Admin → Data display → Events** for created or modified events that would produce a second `generate_lead` from the same submission. Use the explicit acknowledgment trigger only for this trial mapping. Exclude form attempts, generic form submissions, WhatsApp actions, and third-party click triggers. In the existing Web data stream, review Enhanced Measurement **Page views → Page changes based on browser history events**, **Form interactions**, and **Outbound clicks** for duplicates or unapproved parallel collection. Disable redundant collection for this app flow with the account owner. Audit any All Pages or History Change GA4 page-view tags as well. The Google tag's automatic page view remains disabled so the app's `page_view` is the single source.
 
