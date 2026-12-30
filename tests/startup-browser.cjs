@@ -46,6 +46,17 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
           assert.ok(await menu.evaluate(element => document.activeElement === element));
         }
 
+        await page.evaluate(() => window.scrollTo(0, 240));
+        await page.waitForFunction(() => {
+          const description = document.querySelector('main h1')?.parentElement?.parentElement;
+          return description && getComputedStyle(description).opacity !== '1';
+        });
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForFunction(() => {
+          const description = document.querySelector('main h1')?.parentElement?.parentElement;
+          return description && getComputedStyle(description).opacity === '1';
+        });
+
         const membership = page.locator('main').getByRole('link', { name: 'Lihat Membership', exact: true }).first();
         await membership.click();
         await progress.first().waitFor({ state: 'visible' });
