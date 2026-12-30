@@ -57,7 +57,7 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
         });
         await page.goto(base + '/maintenance', { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(() => document.dir === 'rtl');
-        await page.getByRole('button', { name: 'settings', exact: true }).click();
+        await page.getByRole('button', { name: 'settings', exact: true }).press('Enter');
         await page.getByText('Contrast', { exact: true }).waitFor();
         console.log(`PASS ${width}px: accessible labels, Membership heading, RTL and settings drawer`);
       } finally {
