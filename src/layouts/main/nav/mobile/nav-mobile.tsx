@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 // @mui
 import List from '@mui/material/List';
 import Drawer from '@mui/material/Drawer';
@@ -21,6 +21,7 @@ export default function NavMobile({ offsetTop, data }: NavProps) {
   const pathname = usePathname();
 
   const nav = useBoolean();
+  const drawerId = useId();
 
   useEffect(() => {
     if (nav.value) {
@@ -32,6 +33,9 @@ export default function NavMobile({ offsetTop, data }: NavProps) {
   return (
     <>
       <IconButton
+        aria-label="Menu navigasi"
+        aria-expanded={nav.value}
+        aria-controls={nav.value ? drawerId : undefined}
         onClick={nav.onTrue}
         sx={{
           ml: 1,
@@ -47,6 +51,7 @@ export default function NavMobile({ offsetTop, data }: NavProps) {
         open={nav.value}
         onClose={nav.onFalse}
         PaperProps={{
+          id: drawerId,
           sx: {
             pb: 5,
             width: 260,
@@ -56,7 +61,7 @@ export default function NavMobile({ offsetTop, data }: NavProps) {
         <Scrollbar>
           <Logo sx={{ mx: 2.5, my: 3 }} />
 
-          <List component="nav" disablePadding>
+          <List component="nav" aria-label="Navigasi utama" disablePadding>
             {data.map((link) => (
               <NavList key={link.title} item={link} />
             ))}

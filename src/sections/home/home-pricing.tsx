@@ -71,7 +71,7 @@ export default function HomeAppAndSocial() {
                     fontWeight: 800,
                     letterSpacing: 4,
                     textTransform: 'uppercase',
-                    color: RED,
+                    color: '#FF8588',
                     fontFamily: 'monospace',
                   }}
                 >
@@ -98,7 +98,7 @@ export default function HomeAppAndSocial() {
                   via WhatsApp
                 </Box>
               </Typography>
-              <Typography lang="id" sx={{ color: alpha('#fff', 0.45), lineHeight: 1.85, fontSize: '0.88rem' }}>
+              <Typography lang="id" sx={{ color: alpha('#fff', 0.6), lineHeight: 1.85, fontSize: '0.88rem' }}>
                 Pilih klub untuk menanyakan biaya membership atau pilihan sesi Personal Training.
               </Typography>
             </Box>
@@ -186,7 +186,7 @@ export default function HomeAppAndSocial() {
           <m.div variants={varFade().inUp}>
             <Stack direction="row" alignItems="center" spacing={1.5} sx={{ px: 0.5, mt: 1 }}>
               <Iconify icon="solar:shield-check-bold-duotone" width={18} sx={{ color: alpha('#fff', 0.25) }} />
-              <Typography variant="caption" sx={{ color: alpha('#fff', 0.35), lineHeight: 1.6, fontSize: '0.75rem' }}>
+              <Typography variant="caption" sx={{ color: alpha('#fff', 0.6), lineHeight: 1.6, fontSize: '0.75rem' }}>
                 Tanyakan jam buka klub sebelum datang, terutama saat hari libur.
               </Typography>
             </Stack>

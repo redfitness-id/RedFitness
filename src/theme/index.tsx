@@ -28,56 +28,33 @@ type Props = {
 export default function ThemeProvider({ children }: Props) {
   const { currentLang } = useLocales();
 
-  const settings = useSettingsContext();
+  const { themeMode, themeColorPresets, themeContrast, themeDirection } = useSettingsContext();
 
-  const darkModeOption = darkMode(settings.themeMode);
+  const themeWithLocale = useMemo(() => {
+    const contrastOption = contrast(themeContrast === 'bold', themeMode);
+    const options = merge(
+      {},
+      {
+        palette: palette('light'),
+        shadows: shadows('light'),
+        customShadows: customShadows('light'),
+        typography,
+        shape: { borderRadius: 8 },
+      },
+      direction(themeDirection),
+      darkMode(themeMode),
+      presets(themeColorPresets),
+      contrastOption.theme
+    );
+    const theme = createTheme(options as ThemeOptions);
+    theme.components = merge(componentsOverrides(theme), contrastOption.components);
 
-  const presetsOption = presets(settings.themeColorPresets);
-
-  const contrastOption = contrast(settings.themeContrast === 'bold', settings.themeMode);
-
-  const directionOption = direction(settings.themeDirection);
-
-  const baseOption = useMemo(
-    () => ({
-      palette: palette('light'),
-      shadows: shadows('light'),
-      customShadows: customShadows('light'),
-      typography,
-      shape: { borderRadius: 8 },
-    }),
-    []
-  );
-
-  const memoizedValue = useMemo(
-    () =>
-      merge(
-        // Base
-        baseOption,
-        // Direction: remove if not in use
-        directionOption,
-        // Dark mode: remove if not in use
-        darkModeOption,
-        // Presets: remove if not in use
-        presetsOption,
-        // Contrast: remove if not in use
-        contrastOption.theme
-      ),
-    [baseOption, directionOption, darkModeOption, presetsOption, contrastOption.theme]
-  );
-
-  const theme = createTheme(memoizedValue as ThemeOptions);
-
-  theme.components = merge(componentsOverrides(theme), contrastOption.components);
-
-  const themeWithLocale = useMemo(
-    () => createTheme(theme, currentLang.systemValue),
-    [currentLang.systemValue, theme]
-  );
+    return createTheme(theme, currentLang.systemValue);
+  }, [themeContrast, themeMode, themeDirection, themeColorPresets, currentLang.systemValue]);
 
   return (
     <MuiThemeProvider theme={themeWithLocale}>
-      <RTL themeDirection={settings.themeDirection}>
+      <RTL themeDirection={themeDirection}>
         <CssBaseline />
         {children}
       </RTL>

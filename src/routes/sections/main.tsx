@@ -2,14 +2,14 @@ import { lazy, Suspense } from 'react';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 // layouts
 import MainLayout from 'src/layouts/main';
-import SimpleLayout from 'src/layouts/simple';
 import CompactLayout from 'src/layouts/compact';
 import AdminLayout from 'src/layouts/admin';
+import SimpleLayout from 'src/layouts/simple';
 import { paths } from 'src/routes/paths';
 import { getCampaignSearch } from 'src/routes/campaign-search';
 // components
 import { SplashScreen } from 'src/components/loading-screen';
-// admin auth
+import ProgressBar from 'src/components/progress-bar';
 import { AdminAuthProvider } from 'src/contexts/admin-auth-context';
 
 // ----------------------------------------------------------------------
@@ -64,7 +64,7 @@ export const mainRoutes = [
   {
     element: (
       <MainLayout>
-        <Suspense fallback={<SplashScreen />}>
+        <Suspense fallback={<><ProgressBar /><SplashScreen /></>}>
           <Outlet />
         </Suspense>
       </MainLayout>
@@ -94,7 +94,7 @@ export const mainRoutes = [
   {
     element: (
       <CompactLayout>
-        <Suspense fallback={<SplashScreen />}>
+        <Suspense fallback={<><ProgressBar /><SplashScreen /></>}>
           <Outlet />
         </Suspense>
       </CompactLayout>
@@ -113,7 +113,7 @@ export const mainRoutes = [
     path: 'rf-admin',
     element: (
       <AdminAuthProvider>
-        <Suspense fallback={<SplashScreen />}>
+        <Suspense fallback={<><ProgressBar /><SplashScreen /></>}>
           <Outlet />
         </Suspense>
       </AdminAuthProvider>
