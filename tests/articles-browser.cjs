@@ -129,13 +129,14 @@ assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
         await page.waitForURL(base + articlePath(getArticle(id)));
         await checkHead(articlePath(getArticle(id)));
       }
-      await open('/articles/gym-membership/a9999/unknown');
-      await page.getByRole('heading', { name: 'Artikel tidak ditemukan' }).waitFor();
-      assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
-      assert.equal(await page.locator('link[rel="canonical"]').count(), 0);
-      await open('/authors/unknown');
-      await page.getByRole('heading', { name: 'Penulis tidak ditemukan' }).waitFor();
-      assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
+      for (const path of ['/articles/gym-membership/a9999/unknown', '/authors/unknown']) {
+        const response = await open(path);
+        assert.equal(response.status(), 404, path);
+        await page.getByRole('heading', { name: 'Halaman tidak ditemukan' }).waitFor();
+        assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
+        assert.equal(await page.locator('link[rel="canonical"]').count(), 0);
+        assert.equal(await page.getByRole('link', { name: 'Panduan Latihan' }).getAttribute('href'), '/articles');
+      }
       console.log(`PASS ${width}px: filters, eight article routes, author profile, metadata, schema, graph links, CTAs and unknown slugs`);
       await context.close();
     }

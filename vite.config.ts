@@ -1,6 +1,6 @@
 import publishedSnapshot from './src/content/articles/published-snapshot.mjs';
 import path from 'path';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { commercialPages, renderCommercialHtml } from './scripts/prerender-commercial.mjs';
@@ -16,6 +16,16 @@ const redirects = [
   ...articleRedirects(),
 ];
 const redirectsBySource = new Map(redirects.map(({ source, destination }) => [source, destination]));
+const appShellPath = /^\/(?:rf-admin(?:\/.*)?|dashboard|join(?:\/(?:select-club|select-plan|details|payment))?|login|coming-soon|maintenance|403|500)$/i;
+
+function isPreviewFile(dist: string, pathname: string) {
+  try {
+    const file = path.resolve(dist, '.' + decodeURIComponent(pathname));
+    return file.startsWith(dist + path.sep) && statSync(file).isFile();
+  } catch {
+    return false;
+  }
+}
 
 // ----------------------------------------------------------------------
 
@@ -31,6 +41,8 @@ export default defineConfig(({ mode }) => ({
     {
       name: 'red-fitness-editorial',
       configurePreviewServer(server) {
+        const dist = path.resolve(server.config.root, server.config.build.outDir);
+        const commercial = commercialPages(getSectionDefaults);
         server.middlewares.use((request, response, next) => {
           const url = new URL(request.url ?? '/', 'http://localhost');
           const pathname = url.pathname.replace(/\/+$/, '') || '/';
@@ -40,14 +52,22 @@ export default defineConfig(({ mode }) => ({
             response.end();
             return;
           }
-          const commercial = commercialPages(getSectionDefaults);
           if (pathname !== '/' && (commercial.has(pathname) || editorialPaths().includes(pathname) ||
             Object.entries(publishedSnapshot?.history ?? {}).some(([articleId, entry]) =>
               articlePath({ ...entry, articleId }) === pathname))) {
             request.url = `${pathname}.html${url.search}`;
-          } else if (pathname !== '/' && !path.extname(pathname) && request.headers.accept?.includes('text/html')) {
-            // Match Vercel's SPA fallback instead of serving the prerendered homepage.
+          } else if (appShellPath.test(pathname)) {
             request.url = `/app.html${url.search}`;
+          } else if (pathname !== '/' && (request.method === 'GET' || request.method === 'HEAD')) {
+            // Preview serves static files, while Vercel also handles its Functions.
+            if (!isPreviewFile(dist, pathname)) {
+              response.writeHead(404, {
+                'Content-Type': 'text/html; charset=utf-8',
+                'X-Robots-Tag': 'noindex',
+              });
+              if (request.method === 'HEAD') return response.end();
+              return response.end(readFileSync(path.join(dist, '404.html')));
+            }
           }
           return next();
         });

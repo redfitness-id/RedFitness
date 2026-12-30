@@ -34,6 +34,19 @@ test('Vercel redirects the legacy Highlights path before serving the canonical H
   ]);
 });
 
+test('Vercel rewrites only verified clubs and leaves unknown public routes to the static 404', () => {
+  const { rewrites } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  assert.deepEqual(rewrites.filter(rule => rule.source.startsWith('/clubs/')), [{
+    source: `/clubs/:slug(${clubPages.map(club => club.slug).join('|')})`, destination: '/clubs/:slug.html',
+  }]);
+  assert.deepEqual(rewrites.filter(rule => rule.destination === '/app.html').map(rule => rule.source), [
+    '/rf-admin/:path*',
+    '/:page(dashboard|join|login|coming-soon|maintenance|403|500)',
+    '/join/:step(select-club|select-plan|details|payment)',
+  ]);
+  assert.ok(rewrites.every(rule => !rule.source.startsWith('/(')));
+});
+
 test('robots declares the sitemap and permits discovery of noindex pages', () => {
   const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
   assert.deepEqual(robots.trim().split(/\n+/), [
