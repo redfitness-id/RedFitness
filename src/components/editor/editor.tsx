@@ -1,4 +1,3 @@
-import 'react-quill/dist/quill.snow.css';
 import 'src/utils/highlight';
 import ReactQuill from 'react-quill';
 // @mui

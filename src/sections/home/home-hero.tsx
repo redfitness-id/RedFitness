@@ -1,6 +1,6 @@
 import { homeIntro } from 'src/content/commercial-copy.mjs';
 import { m, useScroll } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 // @mui
 import { styled, alpha, useTheme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
@@ -110,26 +110,20 @@ export default function HomeHero() {
   const { scrollY } = useScroll();
   const [percent, setPercent] = useState(0);
 
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return undefined;
-
+  const getScroll = useCallback(() => {
     let heroHeight = 0;
-    const updatePercent = (scrollHeight: number) => {
-      if (heroHeight > 0) setPercent(Math.floor((scrollHeight * 100) / heroHeight));
-    };
-    const observer = new ResizeObserver(([entry]) => {
-      heroHeight = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
-      updatePercent(scrollY.get());
+    if (heroRef.current) {
+      heroHeight = heroRef.current.offsetHeight;
+    }
+    scrollY.on('change', (scrollHeight) => {
+      const scrollPercent = (scrollHeight * 100) / heroHeight;
+      setPercent(Math.floor(scrollPercent));
     });
-    observer.observe(hero, { box: 'border-box' });
-    const unsubscribe = scrollY.on('change', updatePercent);
-
-    return () => {
-      observer.disconnect();
-      unsubscribe();
-    };
   }, [scrollY]);
+
+  useEffect(() => {
+    getScroll();
+  }, [getScroll]);
 
   const opacity = 1 - percent / 100;
   const hide = percent > 120;

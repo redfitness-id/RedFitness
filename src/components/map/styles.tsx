@@ -1,4 +1,3 @@
-import 'mapbox-gl/dist/mapbox-gl.css';
 import { Popup } from 'react-map-gl';
 // @mui
 import { useTheme, styled } from '@mui/material/styles';
