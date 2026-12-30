@@ -165,7 +165,7 @@ export default function HomeHugePackElements() {
           <Box sx={{ maxWidth: 700, pb: { md: 0.5 } }}>
             <Typography
               sx={{
-                color: alpha('#fff', 0.38),
+                color: alpha('#fff', 0.6),
                 fontSize: '0.88rem',
                 lineHeight: 1.85,
                 mb: 3,
@@ -256,7 +256,7 @@ export default function HomeHugePackElements() {
                     fontSize: '0.6rem',
                     fontWeight: 800,
                     letterSpacing: 2,
-                    color: alpha(RED, 0.4),
+                    color: '#FF8588',
                     fontFamily: 'monospace',
                     mb: 3,
                   }}
@@ -296,7 +296,7 @@ export default function HomeHugePackElements() {
 
                 <Typography
                   sx={{
-                    color: alpha('#fff', 0.38),
+                    color: alpha('#fff', 0.6),
                     fontSize: '0.8rem',
                     lineHeight: 1.75,
                   }}
@@ -401,7 +401,7 @@ export default function HomeHugePackElements() {
             >
               <Typography
                 sx={{
-                  color: alpha('#fff', 0.38),
+                  color: alpha('#fff', 0.6),
                   fontSize: '0.82rem',
                   lineHeight: 1.8,
                   maxWidth: 420,

@@ -77,7 +77,7 @@ export default function HomeClubNearby() {
               fontWeight: 800,
               letterSpacing: 4,
               textTransform: 'uppercase',
-              color: RED,
+              color: '#FF8588',
               fontFamily: 'monospace',
             }}
           >
@@ -107,7 +107,7 @@ export default function HomeClubNearby() {
       </m.div>
 
       <m.div variants={varFade().inDown}>
-        <Typography sx={{ color: alpha('#fff', 0.45), maxWidth: 560, mx: 'auto', fontSize: '0.88rem', lineHeight: 1.85, mt: 2 }}>
+        <Typography sx={{ color: alpha('#fff', 0.6), maxWidth: 560, mx: 'auto', fontSize: '0.88rem', lineHeight: 1.85, mt: 2 }}>
           Lihat alamat klub sebelum merencanakan kunjungan.
         </Typography>
       </m.div>
@@ -136,7 +136,7 @@ export default function HomeClubNearby() {
             bgcolor: BLACK,
           }}
         >
-          <CircularProgress sx={{ color: RED }} />
+          <CircularProgress aria-label="Memuat lokasi klub" sx={{ color: RED }} />
         </Box>
       ) : !currentClub ? (
         <Box

@@ -114,7 +114,7 @@ export default function HomeFeaturedClasses() {
                 fontWeight: 800,
                 letterSpacing: 4,
                 textTransform: 'uppercase',
-                color: RED,
+                color: '#FF8588',
                 fontFamily: 'monospace',
               }}
             >
@@ -182,7 +182,7 @@ export default function HomeFeaturedClasses() {
           <Box sx={{ maxWidth: 340, pb: { md: 0.5 } }}>
             <Typography
               sx={{
-                color: alpha('#fff', 0.38),
+                color: alpha('#fff', 0.6),
                 fontSize: '0.88rem',
                 lineHeight: 1.85,
               }}
@@ -227,7 +227,7 @@ export default function HomeFeaturedClasses() {
     <Box>
       {isLoading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}>
-          <CircularProgress size={28} sx={{ color: RED }} />
+          <CircularProgress aria-label="Memuat kelas" size={28} sx={{ color: RED }} />
         </Box>
       ) : featuredClasses.length === 0 ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}>

@@ -121,7 +121,7 @@ export default function Footer() {
                           color="inherit"
                           variant="body2"
                           sx={{ 
-                            color: alpha('#fff', 0.45),
+                            color: alpha('#fff', 0.6),
                             textDecoration: 'none',
                             transition: 'color 0.2s',
                             '&:hover': { color: RED } 
@@ -147,14 +147,19 @@ export default function Footer() {
           alignItems="center"
           spacing={3}
         >
-          <Typography variant="caption" sx={{ color: alpha('#fff', 0.3), textAlign: { xs: 'center', md: 'left' } }}>
+          <Typography variant="caption" sx={{ color: alpha('#fff', 0.6), textAlign: { xs: 'center', md: 'left' } }}>
             © {new Date().getFullYear()} RED FITNESS.
           </Typography>
 
           <Stack direction="row" spacing={0.5}>
-            {['eva:facebook-fill', 'ant-design:instagram-filled', 'ant-design:youtube-filled'].map((icon) => (
+            {[
+              ['Facebook', 'eva:facebook-fill'],
+              ['Instagram', 'ant-design:instagram-filled'],
+              ['YouTube', 'ant-design:youtube-filled'],
+            ].map(([name, icon]) => (
               <IconButton 
                 key={icon}
+                aria-label={name}
                 disabled
                 sx={{ 
                   color: alpha('#fff', 0.4), 
