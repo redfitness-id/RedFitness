@@ -2,29 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from 'src/utils/supabase';
 import type { User } from '@supabase/supabase-js';
 
-// SQL to run in Supabase:
-//
-// CREATE TABLE admin_profiles (
-//   id UUID REFERENCES auth.users(id) ON DELETE CASCADE PRIMARY KEY,
-//   role TEXT NOT NULL DEFAULT 'schedule_manager'
-// );
-// ALTER TABLE admin_profiles ENABLE ROW LEVEL SECURITY;
-// CREATE POLICY "read own profile" ON admin_profiles FOR SELECT USING (auth.uid() = id);
-//
-// CREATE TABLE banners (
-//   id BIGSERIAL PRIMARY KEY,
-//   page_key TEXT UNIQUE NOT NULL,
-//   image_url TEXT,
-//   updated_at TIMESTAMPTZ DEFAULT NOW()
-// );
-// ALTER TABLE banners ENABLE ROW LEVEL SECURITY;
-// CREATE POLICY "public read banners" ON banners FOR SELECT USING (true);
-// CREATE POLICY "auth write banners" ON banners FOR ALL USING (auth.role() = 'authenticated');
-//
-// INSERT INTO banners (page_key) VALUES
-//   ('home'), ('classes'), ('clubs'), ('membership'), ('career'), ('contact'), ('highlights')
-// ON CONFLICT (page_key) DO NOTHING;
-
+// Database roles and policies are provisioned by the versioned Supabase migrations.
 export type AdminRole = 'admin' | 'schedule_manager';
 export type EditorialRole = 'admin' | 'editor' | 'publisher';
 export const runtimePublishing = import.meta.env.VITE_EDITORIAL_RUNTIME_PUBLISHING === 'true';

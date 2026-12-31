@@ -1,2 +1,6 @@
 [functions.editorial-publish]
 verify_jwt = false
+
+# Public Free Trial intake supports both browser publishable key formats.
+[functions.send-registration-email]
+verify_jwt = false

@@ -1,65 +1,55 @@
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.121.0';
+import { escapeHtml, registrationHandler } from './handler.mjs';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+const report = (message: string) => console.error(message);
 
-async function sendEmail(apiKey: string, payload: object) {
-  const res = await fetch('https://api.resend.com/emails', {
+async function sendEmail(payload: object) {
+  const apiKey = Deno.env.get('RESEND_API_KEY');
+  if (!apiKey) throw new Error('Missing notification configuration');
+  const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(5000),
   });
-  if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`Resend error ${res.status}: ${body}`);
-  }
-  return res.json();
+  await response.body?.cancel();
+  if (!response.ok) throw new Error('Notification rejected');
 }
 
-serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+type Submission = {
+  p_first_name: string;
+  p_last_name: string | null;
+  p_email: string;
+  p_phone: string | null;
+  p_club_id: string | null;
+  p_source: string;
+};
+
+async function notify(submission: Submission) {
+  let rawClub = '';
+  if (submission.p_club_id) {
+    const { data } = await supabase.from('clubs').select('name')
+      .eq('id', submission.p_club_id).abortSignal(AbortSignal.timeout(2000)).maybeSingle();
+    rawClub = data?.name.replace(/[\u0000-\u001f\u007f]/g, ' ') ?? '';
   }
 
-  try {
-    const { first_name, last_name, email, phone, club_id, source } = await req.json();
+  const from = Deno.env.get('RESEND_FROM_EMAIL') || 'Red Fitness <halo@redfitness.co.id>';
+  const adminEmail = Deno.env.get('REGISTRATION_NOTIFICATION_EMAIL') || 'halo@redfitness.co.id';
+  const rawName = [submission.p_first_name, submission.p_last_name].filter(Boolean).join(' ');
+  const fullName = escapeHtml(rawName);
+  const email = escapeHtml(submission.p_email);
+  const phone = escapeHtml(submission.p_phone ?? '');
+  const club_name = escapeHtml(rawClub);
+  const clubLabel = club_name ? ` – ${club_name}` : '';
+  const source = escapeHtml(submission.p_source);
 
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-    );
-
-    const { error: insertError } = await supabase.from('registrations').insert([{
-      first_name,
-      last_name: last_name || null,
-      email,
-      phone: phone || null,
-      club_id: club_id || null,
-      source: source ?? 'free_trial',
-    }]);
-    if (insertError) throw insertError;
-
-    let club_name: string | null = null;
-    if (club_id) {
-      const { data: clubRow } = await supabase.from('clubs').select('name').eq('id', club_id).single();
-      club_name = clubRow?.name ?? null;
-    }
-
-    const apiKey = Deno.env.get('RESEND_API_KEY')!;
-    const from = 'Red Fitness <halo@redfitness.co.id>';
-    const fullName = [first_name, last_name].filter(Boolean).join(' ');
-    const clubLabel = club_name ? ` – ${club_name}` : '';
-
-    // Confirmation email to user
-    await sendEmail(apiKey, {
+  const messages = [
+    {
       from,
-      to: [email],
+      to: [submission.p_email],
       subject: 'Selamat datang di Red Fitness – Free Trial Terdaftar!',
       html: `
         <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0a0a0a;color:#fff;padding:40px;">
@@ -87,13 +77,11 @@ serve(async (req) => {
           </p>
         </div>
       `,
-    });
-
-    // Notification to admin
-    await sendEmail(apiKey, {
+    },
+    {
       from,
-      to: ['halo@redfitness.co.id'],
-      subject: `[Free Trial] ${fullName}${clubLabel}`,
+      to: [adminEmail],
+      subject: `[Free Trial] ${rawName}${rawClub ? ` – ${rawClub}` : ''}`,
       html: `
         <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#1a1a1a;color:#fff;padding:32px;">
           <h2 style="color:#DF2026;margin:0 0 20px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:16px;">New Registration</h2>
@@ -104,7 +92,7 @@ serve(async (req) => {
             </tr>
             <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
               <td style="padding:10px 0;color:rgba(255,255,255,0.45);">Email</td>
-              <td style="padding:10px 0;"><a href="mailto:${email}" style="color:#DF2026;">${email}</a></td>
+              <td style="padding:10px 0;">${email}</td>
             </tr>
             <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
               <td style="padding:10px 0;color:rgba(255,255,255,0.45);">Phone</td>
@@ -116,21 +104,25 @@ serve(async (req) => {
             </tr>
             <tr>
               <td style="padding:10px 0;color:rgba(255,255,255,0.45);">Source</td>
-              <td style="padding:10px 0;color:#fff;">${source ?? 'free_trial'}</td>
+              <td style="padding:10px 0;color:#fff;">${source}</td>
             </tr>
           </table>
         </div>
       `,
-    });
+    },
+  ];
+  const results = await Promise.allSettled(messages.map(sendEmail));
+  if (results[0].status === 'rejected') report('Registration confirmation email failed');
+  if (results[1].status === 'rejected') report('Registration staff notification failed');
+}
 
-    return new Response(JSON.stringify({ success: true }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  } catch (err: any) {
-    console.error('Edge function error:', err.message);
-    return new Response(JSON.stringify({ error: err.message }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-});
+Deno.serve(registrationHandler({
+  async record(submission: Submission) {
+    const { data, error } = await supabase.rpc('rf_record_registration', submission)
+      .abortSignal(AbortSignal.timeout(8000));
+    if (error) throw error;
+    return data;
+  },
+  notify,
+  report,
+}));
