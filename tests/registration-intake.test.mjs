@@ -69,3 +69,25 @@ test('public endpoint enforces request shape and size before persistence', async
   assert.equal((await handler(new Request(endpoint))).status, 405);
   assert.equal((await handler(new Request(endpoint, { method: 'POST', body: '{}' }))).status, 415);
 });
+
+test('intake acknowledges saved registrations with notifications disabled', async () => {
+  const handler = registrationHandler({
+    record: async () => true,
+    report: () => assert.fail('Disabled notifications must not log an error'),
+  });
+  const response = await handler(request(submission));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { success: true });
+});
+
+test('database quota returns 429 without notification or success acknowledgment', async () => {
+  const handler = registrationHandler({
+    record: async () => { throw Object.assign(new Error('internal detail'), { code: 'PT429' }); },
+    notify: () => assert.fail('Rate-limited request must not send email'),
+    report: () => assert.fail('Expected rate limits must not log errors'),
+  });
+  const response = await handler(request(submission));
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get('Retry-After'), '900');
+  assert.deepEqual(await response.json(), { error: 'Registration rate limit reached' });
+});

@@ -13,8 +13,9 @@ Phase R1 was prepared and tested locally. Phase R2 is the owner-operated rollout
 | 5 | 20261216090000_editorial_direct_publishing.sql | Existing delegated editorial roles and release queue |
 | 6 | 20261216110000_editorial_cancel_queued.sql | Existing queued release cancellation |
 | 7 | 20261217110000_editorial_public_catalog.sql | Existing database-first public catalog |
+| 8 | 20261217120000_registration_rate_limit.sql | Shared Free Trial rate limit in the existing intake RPC |
 
-Use this history on the confirmed empty destination. Stop if the migration dry run shows a mismatch, additional changes, or preexisting application objects. Reconcile those explicitly with the owner. The old standalone registrations and page content SQL scripts have been retired.
+For a fresh reconstruction, verify the destination has no application objects and reconcile any unexpected dry-run output with the owner. For the already provisioned destination, follow the patch instructions below. The old standalone registrations and page content SQL scripts have been retired.
 
 ### Access model
 
@@ -30,7 +31,9 @@ Use this history on the confirmed empty destination. Stop if the migration dry r
 
 Public Storage bucket: **fitness-assets**. Supported paths are **clubs/**, **classes/** and **banners/**. The limit is 10 MiB per object and MIME types are JPEG, PNG, WebP, GIF, AVIF and APNG. Existing admin uploads use unique filenames. Public URLs deliver individual assets. The migration grants no application policy for client-side object listing, replacement or deletion. Use the Storage API for binary transfers.
 
-The registration Edge Function remains a public POST endpoint so the existing forms can submit without sign-in. It bounds and validates requests, normalizes email and phone, and HTML-escapes notification fields. The RPC serializes identical normalized submissions and acknowledges retries within 15 minutes against the persisted row. A retry does not send notifications again. A successful database response is required before the function returns **success: true**. Email failures produce fixed diagnostic messages and preserve the acknowledgment. Confirmation and staff emails are independent, best-effort delivery attempts. Operations should use the admin registration list as the source of truth and reconcile delivery failures there. Arrange abuse monitoring and an owner-approved request quota before cutover. The retry window only deduplicates matching submissions.
+The registration Edge Function remains a public POST endpoint so the existing forms can submit without sign-in. It bounds and validates requests, normalizes email and phone, and HTML-escapes notification fields. The RPC serializes identical normalized submissions and acknowledges retries within 15 minutes against the persisted row. A retry does not send notifications again. A successful database response is required before the function returns **success: true**. Email failures produce fixed diagnostic messages and preserve the acknowledgment. Confirmation and staff emails are independent, best-effort delivery attempts. Operations should use the admin registration list as the source of truth and reconcile delivery failures there. When **RESEND_API_KEY** is unset or blank, notification work is skipped silently. Both forms acknowledge receipt and direct users to the club for next steps. Operations should check **/rf-admin/registrations** for follow-up while email is disabled.
+
+Over a rolling 15 minutes the RPC allows up to three new registrations per normalized email and 60 new registrations across the project. A saved duplicate still succeeds after either limit is reached. A new request over either limit receives HTTP 429 with a conservative 15-minute **Retry-After**. The shared cap also limits submissions with rotating addresses. It can temporarily reject other new requests during a burst. The limits use saved registration rows and existing indexes. They need no additional table, client IP collection, or cleanup job.
 
 ## Seeds and required recovery inputs
 
@@ -68,10 +71,24 @@ These eight objects are referenced in the checked-in club snapshot and initial S
 
 Recover original approved files, upload using the same object paths, and verify each new public URL serves the expected image. Review historical DB rows and editorial documents for other URLs under the former project. Update restored DB links and the URLs in **src/content/club-pages.mjs** in the reviewed R2 release after the destination paths are verified. The checked-in snapshot also feeds crawlable HTML and metadata, so switching Vercel’s database URL alone will not restore those images.
 
-## Phase R2 rollout
+## Final Free Trial patch on the provisioned destination
+
+From the reviewed PR #31 head, run the following as the project owner. The dry run must list only **20261217120000_registration_rate_limit.sql**. If it lists anything else, stop and reconcile migration history before applying changes.
+
+   ~~~sh
+   supabase link --project-ref ftmpnvxaukqzpburspnl
+   supabase migration list --linked
+   supabase db push --linked --dry-run
+   supabase db push --linked
+   supabase functions deploy send-registration-email --project-ref ftmpnvxaukqzpburspnl --no-verify-jwt
+   ~~~
+
+Keep **RESEND_API_KEY** unset until the sender domain and Resend access are ready. Check that an approved test submission appears once in **/rf-admin/registrations** and an immediate identical retry acknowledges the existing row. Rehearse quota exhaustion in an isolated environment so the shared cap is available to visitors. After the domain is verified, set **RESEND_API_KEY** in Supabase Edge Function Secrets and test both emails using controlled recipients. Vercel configuration is independent of this patch.
+
+## Phase R2 rollout for a fresh destination
 
 1. **Record the recovery point.** From a separate owner-operated checkout of the reviewed commit, record the destination project, previous frontend release and configured environment variable names. Verify the destination is empty. Preserve any available approved source database/Storage backups. Set all editorial activation flags off during staging. Confirm Auth settings and Storage file retention before introducing any real data.
-2. **Confirm and apply the seven migrations.** With the Supabase CLI authenticated as the owner, link and review the dry run before executing the push. Run from the repository root.
+2. **Confirm and apply the eight migrations.** With the Supabase CLI authenticated as the owner, link and review the dry run before executing the push. Run from the repository root.
 
    ~~~sh
    supabase link --project-ref ftmpnvxaukqzpburspnl
@@ -106,13 +123,13 @@ Recover original approved files, upload using the same object paths, and verify 
 values ('DESTINATION_AUTH_USER_UUID'::uuid, 'APPROVED_ROLE');
    ~~~
 
-5. **Deploy registration.** Set **RESEND_API_KEY** through Supabase Edge Function Secrets. Optional overrides are **RESEND_FROM_EMAIL** and **REGISTRATION_NOTIFICATION_EMAIL**, which default to the existing RED FITNESS sender and **halo@redfitness.co.id** inbox. Verify the sending domain and recipient under owner control. Supabase supplies **SUPABASE_URL** and **SUPABASE_SERVICE_ROLE_KEY** to the function. Use test credentials and an owner-controlled inbox in a disposable rehearsal. Deploy only to the recovery destination once that rehearsal passes.
+5. **Deploy registration.** Keep **RESEND_API_KEY** unset until Resend access and DNS verification are available. When ready, set it through Supabase Edge Function Secrets. Optional overrides are **RESEND_FROM_EMAIL** and **REGISTRATION_NOTIFICATION_EMAIL**, which default to the existing RED FITNESS sender and **halo@redfitness.co.id** inbox. Verify the sending domain and recipient under owner control. Supabase supplies **SUPABASE_URL** and **SUPABASE_SERVICE_ROLE_KEY** to the function. Use test credentials and an owner-controlled inbox in a disposable rehearsal. Deploy only to the recovery destination once that rehearsal passes.
 
    ~~~sh
    supabase functions deploy send-registration-email --project-ref ftmpnvxaukqzpburspnl --no-verify-jwt
    ~~~
 
-   In the rehearsal, smoke test the Auth login and roles, public reads, scoped upload and public delivery, Free Trial insert/acknowledgment, retry and isolated notification failure. The public endpoint handles callers with legacy anon or newer publishable API keys. Verify the actual gateway path for the selected browser key. Confirm client database inserts are denied. Check fixed operational error messages and use synthetic data throughout.
+   In the rehearsal, smoke test the Auth login and roles, public reads, scoped upload and public delivery, Free Trial insert/acknowledgment, retry and isolated notification failure. The public endpoint handles callers with legacy anon or newer publishable API keys. Verify the actual gateway path for the selected browser key. Confirm client database inserts are denied. Check fixed operational error messages when email is configured. Use synthetic data throughout.
 
 6. **Stage Vercel and editorial.** Set browser variables **VITE_SUPABASE_URL** and **VITE_SUPABASE_PUBLISHABLE_KEY** to the recovery destination in the approved test scope. Keep **EDITORIAL_RUNTIME_SERVICE_KEY** server-only and bind it to the same project. Before enabling the runtime catalog, verify the restored catalog and article routes, publication dates, aliases, author pages and withdrawn history against owner records. To activate database-first publishing, set **EDITORIAL_RUNTIME_ENABLED=true** on Vercel and build with **VITE_EDITORIAL_RUNTIME_PUBLISHING=true**. Leave **VITE_EDITORIAL_DIRECT_PUBLISHING** and **EDITORIAL_PUBLISH_ENABLED** off for that path. Keep **INDEXNOW_KEY** server-side and verify the existing IndexNow endpoint after the approved release. Normal Vercel Preview builds deliberately suppress actual Free Trial submission. Use direct destination function rehearsal or an isolated production-mode environment for that check.
 
@@ -145,4 +162,4 @@ values ('DESTINATION_AUTH_USER_UUID'::uuid, 'APPROVED_ROLE');
 | Production-mode Vite build with fixture configuration | PASS, with existing chunk-size warnings |
 | Managed Supabase Auth, Storage API, Edge gateway and live Resend delivery | BLOCKED in R1, requires the owner-operated rehearsal above |
 
-For a repeatable SQL rehearsal on a newly created isolated PostgreSQL 17 instance, apply **tests/recovery-postgres-bootstrap.sql** followed by the seven migrations in filename order with **ON_ERROR_STOP=1**. Apply **clubs**, **cms** and **editorial-drafts** seeds twice. Apply **tests/recovery-fixtures.sql**, then **tests/recovery-policies.sql**, **tests/editorial-direct-publishing.sql** and **tests/editorial-public-catalog.sql**. Rehearse **editorial-catalog** afterward because the compatibility tests start with an empty public catalog. Never apply the PostgreSQL bootstrap or test fixtures to a managed project.
+For a repeatable SQL rehearsal on a newly created isolated PostgreSQL 17 instance, apply **tests/recovery-postgres-bootstrap.sql** followed by the eight migrations in filename order with **ON_ERROR_STOP=1**. Apply **clubs**, **cms** and **editorial-drafts** seeds twice. Apply **tests/recovery-fixtures.sql**, then **tests/recovery-policies.sql**, **tests/editorial-direct-publishing.sql** and **tests/editorial-public-catalog.sql**. Rehearse **editorial-catalog** afterward because the compatibility tests start with an empty public catalog. On an empty disposable registration table, apply **tests/registration-rate-limit.sql** to exercise both quota limits and saved retries. Never apply the PostgreSQL bootstrap or test fixtures to a managed project.

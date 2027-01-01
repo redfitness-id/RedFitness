@@ -4,11 +4,10 @@ import { escapeHtml, registrationHandler } from './handler.mjs';
 const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
+const resendApiKey = Deno.env.get('RESEND_API_KEY')?.trim();
 const report = (message: string) => console.error(message);
 
-async function sendEmail(payload: object) {
-  const apiKey = Deno.env.get('RESEND_API_KEY');
-  if (!apiKey) throw new Error('Missing notification configuration');
+async function sendEmail(apiKey: string, payload: object) {
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -28,7 +27,7 @@ type Submission = {
   p_source: string;
 };
 
-async function notify(submission: Submission) {
+async function notify(apiKey: string, submission: Submission) {
   let rawClub = '';
   if (submission.p_club_id) {
     const { data } = await supabase.from('clubs').select('name')
@@ -111,7 +110,7 @@ async function notify(submission: Submission) {
       `,
     },
   ];
-  const results = await Promise.allSettled(messages.map(sendEmail));
+  const results = await Promise.allSettled(messages.map(message => sendEmail(apiKey, message)));
   if (results[0].status === 'rejected') report('Registration confirmation email failed');
   if (results[1].status === 'rejected') report('Registration staff notification failed');
 }
@@ -123,6 +122,6 @@ Deno.serve(registrationHandler({
     if (error) throw error;
     return data;
   },
-  notify,
+  notify: resendApiKey ? (submission: Submission) => notify(resendApiKey, submission) : undefined,
   report,
 }));

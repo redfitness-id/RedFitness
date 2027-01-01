@@ -9,8 +9,8 @@ const tooLarge = Symbol('Body exceeds size limit');
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const emailAddress = /^[^\s@<>,;:"()[\]\\]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
 
-function reply(body, status) {
-  return Response.json(body, { status, headers: { ...corsHeaders, 'Cache-Control': 'no-store' } });
+function reply(body, status, headers = {}) {
+  return Response.json(body, { status, headers: { ...corsHeaders, 'Cache-Control': 'no-store', ...headers } });
 }
 
 async function readBody(request) {
@@ -92,6 +92,12 @@ export function registrationHandler({ record, notify, report }) {
     try {
       inserted = await record(submission);
     } catch (error) {
+      if (error?.code === 'PT429') {
+        return reply({ error: 'Registration rate limit reached' }, 429, {
+          'Retry-After': '900',
+          'Access-Control-Expose-Headers': 'Retry-After',
+        });
+      }
       if (error?.code === '23503') return reply({ error: 'Invalid club' }, 400);
       report('Registration persistence failed');
       return reply({ error: 'Registration could not be confirmed' }, 503);
@@ -100,7 +106,7 @@ export function registrationHandler({ record, notify, report }) {
       report('Unexpected registration acknowledgment');
       return reply({ error: 'Registration could not be confirmed' }, 503);
     }
-    if (inserted) {
+    if (inserted && notify) {
       try {
         await notify(submission);
       } catch {
